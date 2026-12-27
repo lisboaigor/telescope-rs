@@ -5,7 +5,7 @@
 
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -151,7 +151,7 @@ pub fn cursor(address: &Path) -> Result<Option<Location>, EditorError> {
 fn ask(address: &Path, function: &str, arguments: &str) -> Result<String, EditorError> {
     let code = format!("(function(a)\n{WINDOW}\n{function}\nend)(_A)");
     let expression = format!("luaeval({}, {arguments})", quoted(&code));
-    let output = Command::new("nvim")
+    let output = telescope_rs_core::program::command("nvim")
         .arg("--server")
         .arg(address)
         .arg("--remote-expr")

@@ -329,6 +329,10 @@ understood is not overwritten.
 
 ![Choosing a theme](assets/screens/themes.png)
 
+On Windows, the files that these documents place in `~/.config/telescope-rs` are in
+`%APPDATA%\telescope-rs`, and those of `~/.cache` in `%LOCALAPPDATA%`; `XDG_CONFIG_HOME` and
+`XDG_CACHE_HOME` still come first.
+
 A theme is a TOML file in `~/.config/telescope-rs/themes/`, or in the same place inside of
 `$XDG_CONFIG_HOME`. Its name is that of the file. The ones of the program are in
 [`crates/tui/themes`](../crates/tui/themes) and are good examples; `neon`, the default, is in

@@ -152,8 +152,17 @@ pub fn line(source: &str, index: u32) -> &str {
 #[must_use]
 pub fn uri(path: &Path) -> Option<Uri> {
     let mut text = String::from("file://");
-    for byte in path.to_str()?.bytes() {
+    let mut whole = path.to_str()?.to_owned();
+    if cfg!(windows) {
+        whole = whole.replace('\\', "/");
+    }
+    // A path of Windows starts by its drive: `file:///C:/code`.
+    if has_drive(&whole) {
+        text.push('/');
+    }
+    for byte in whole.bytes() {
         match byte {
+            b':' if has_drive(&whole) => text.push(':'),
             b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'/' | b'-' | b'.' | b'_' | b'~' => {
                 text.push(char::from(byte));
             }
@@ -178,7 +187,14 @@ pub fn path(uri: &Uri) -> Option<PathBuf> {
             _ => byte,
         });
     }
-    String::from_utf8(bytes).ok().map(PathBuf::from)
+    let text = String::from_utf8(bytes).ok()?;
+    let drive = text.strip_prefix('/').filter(|rest| has_drive(rest));
+    Some(PathBuf::from(drive.unwrap_or(&text)))
+}
+
+/// Whether it starts as `C:` does.
+fn has_drive(path: &str) -> bool {
+    matches!(path.as_bytes(), [letter, b':', ..] if letter.is_ascii_alphabetic())
 }
 
 #[cfg(test)]
@@ -212,5 +228,14 @@ mod tests {
         );
         assert_eq!(path(&address).as_deref(), Some(original));
         assert_eq!(path(&"untitled:x".parse().unwrap()), None);
+    }
+
+    #[test]
+    fn a_drive_of_windows_is_part_of_the_address() {
+        let address = uri(Path::new("C:/code/a.rs")).unwrap();
+        assert_eq!(address.as_str(), "file:///C:/code/a.rs");
+        // Some servers write the colon as any other sign.
+        let answered = "file:///C%3A/code/a.rs".parse().unwrap();
+        assert_eq!(path(&answered).as_deref(), Some(Path::new("C:/code/a.rs")));
     }
 }

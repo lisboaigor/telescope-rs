@@ -6,7 +6,7 @@ use std::thread;
 use crate::imports::Reading;
 use crate::model::{ImportGraph, Languages, Layering, Project};
 use crate::rules::{self, RulesError};
-use crate::{imports, layers, query};
+use crate::{imports, layers, paths, query};
 
 pub mod card;
 pub mod churn;
@@ -66,9 +66,7 @@ pub fn scan_in_steps(
     progress: impl Fn(usize) + Sync,
     found: impl FnOnce(Project),
 ) -> Result<(Project, Vec<Reading>), ScanError> {
-    let root = root
-        .canonicalize()
-        .map_err(|source| walk::root_error(root, source))?;
+    let root = paths::canonical(root).map_err(|source| walk::root_error(root, source))?;
     let paths = walk::source_files(&root, languages)?;
     let (modules, folders, mut files) = modules::group(&root, languages, &paths);
     found(assemble(Project {

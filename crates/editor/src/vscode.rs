@@ -2,7 +2,7 @@
 //! cursor.
 
 use std::io::ErrorKind;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use telescope_rs_core::model::Location;
 
@@ -25,7 +25,7 @@ pub fn open(location: &Location) -> Result<(), EditorError> {
         in_characters(&line, location.column)
     });
     target.push(format!(":{}:{column}", location.line));
-    let output = Command::new("code")
+    let output = telescope_rs_core::program::command("code")
         .arg("--reuse-window")
         .arg("--goto")
         .arg(target)

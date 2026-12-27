@@ -12,8 +12,16 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    # A test that waits for ever must not hold the runner.
+    timeout-minutes: 20
     steps:
+      # The tests compare files as they are committed.
+      - run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with:
           # To compare with the base of the pull request.
@@ -26,6 +34,7 @@ jobs:
         run: cargo run -q -- check .
       - name: Nothing new against the rules
         if: github.event_name == 'pull_request'
+        shell: bash
         run: cargo run -q -- check --base "origin/$BASE" .
         env:
           BASE: ${{ github.base_ref }}

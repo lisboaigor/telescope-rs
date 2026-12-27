@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use telescope_rs_core::model::{
     ApiChange, ApiKind, Diff, FileId, Project, Pull, Review, ReviewState, Skip, Step,
 };
+use telescope_rs_core::paths;
 use telescope_rs_core::query::{self, Impact};
 use telescope_rs_core::review::act::Verdict;
 
@@ -282,7 +283,7 @@ fn short(path: &Path) -> String {
 fn ending(path: &Path, count: usize) -> String {
     let parts: Vec<_> = path.iter().collect();
     let last: PathBuf = parts[parts.len().saturating_sub(count)..].iter().collect();
-    last.display().to_string()
+    paths::slashed(&last)
 }
 
 /// Files whose short names are the same get as many folders as it takes to differ.

@@ -17,6 +17,8 @@ pub mod layers;
 pub mod lsp;
 mod manifest;
 pub mod model;
+pub mod paths;
+pub mod program;
 pub mod query;
 pub mod review;
 pub mod rules;

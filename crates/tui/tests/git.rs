@@ -548,12 +548,21 @@ fn a_stretch_of_the_review_is_marked_as_read() {
 
     let mut app = press(app, &[Action::ShowDiff]);
     // Down to the row of the file, past what comes before it.
-    while !app.panel.as_ref().is_some_and(|panel| {
-        let row = &panel.rows[panel.selected];
-        row.text.ends_with("src/cart/cart.ts")
-    }) {
-        app = press(app, &[DOWN]);
+    // As many steps as there are rows: a row that is not there fails, and does not hang.
+    let rows = app.panel.as_ref().map_or(0, |panel| panel.rows.len());
+    let at_file = |app: &App| {
+        app.panel.as_ref().is_some_and(|panel| {
+            panel.rows[panel.selected]
+                .text
+                .ends_with("src/cart/cart.ts")
+        })
+    };
+    for _ in 0..rows {
+        if !at_file(&app) {
+            app = press(app, &[DOWN]);
+        }
     }
+    assert!(at_file(&app), "{}", screen(&app));
     // What came and what went are both counted.
     assert_shows(&app, &["+2 −1"]);
     // Into the code beside the list, without another window.

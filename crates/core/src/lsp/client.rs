@@ -7,7 +7,7 @@
 use std::collections::HashSet;
 use std::io::{BufReader, ErrorKind};
 use std::path::Path;
-use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+use std::process::{Child, ChildStdin, ChildStdout, Stdio};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::thread;
@@ -46,7 +46,7 @@ pub fn spawn(
     let Some((program, arguments)) = command.split_first() else {
         return Err(LspError::ServerNotFound(String::new()));
     };
-    let mut process = Command::new(program)
+    let mut process = crate::program::command(program)
         .args(arguments)
         .current_dir(root)
         .stdin(Stdio::piped())

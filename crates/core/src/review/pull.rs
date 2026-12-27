@@ -3,7 +3,6 @@
 
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::thread;
 
 use serde::Deserialize;
@@ -155,7 +154,7 @@ pub fn base(root: &Path, number: u64) -> Result<String, PullError> {
 }
 
 pub(super) fn run(root: &Path, arguments: &[&str]) -> Result<String, PullError> {
-    let output = Command::new("gh")
+    let output = crate::program::command("gh")
         .args(arguments)
         .current_dir(root)
         .env("GH_PROMPT_DISABLED", "1")

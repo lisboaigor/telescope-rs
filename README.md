@@ -74,7 +74,7 @@
 
 ## ⚡ Requirements
 
-- Linux or macOS
+- Linux, macOS or Windows
 - To build it: [Rust](https://rustup.rs) 1.88 or newer, and a C compiler for the grammars
 - [Git](https://git-scm.com)
 - A terminal with true color (with 256 colors the closest ones are used)
@@ -97,6 +97,9 @@ tscope ~/path/to/project
 
 On macOS, a package downloaded with the browser is not signed: allow the program with
 `xattr -d com.apple.quarantine ~/.local/bin/tscope`.
+
+On Windows, take the `.zip`, and put `tscope.exe` in a folder of your `PATH`. A Neovim that is
+already open is not found there yet.
 
 Or build it from the source:
 

@@ -17,6 +17,7 @@ use telescope_rs_core::explorer::{Event, Explorer, Options};
 use telescope_rs_core::languages;
 use telescope_rs_core::lsp::host::Host;
 use telescope_rs_core::model::Location;
+use telescope_rs_core::paths;
 use telescope_rs_core::review::act::{self, Act, ActError, Standing};
 use telescope_rs_core::review::{copy, pull};
 use telescope_rs_core::scan::diff::Against;
@@ -95,7 +96,7 @@ const LOOK: Duration = Duration::from_secs(3);
 
 /// Tells the loop, and the host, when a Neovim on the project appears or goes away.
 fn look_for_neovim(root: &Path, neovim: &host::Address, sender: &Sender<Message>) {
-    let Ok(root) = root.canonicalize() else {
+    let Ok(root) = paths::canonical(root) else {
         return;
     };
     let folder = std::env::var_os("XDG_RUNTIME_DIR").map_or_else(std::env::temp_dir, PathBuf::from);
@@ -116,7 +117,7 @@ fn look_for_neovim(root: &Path, neovim: &host::Address, sender: &Sender<Message>
 
 /// The same place, by the path of the file without links, as the project has it.
 fn real_path(mut location: Location) -> Location {
-    if let Ok(path) = location.path.canonicalize() {
+    if let Ok(path) = paths::canonical(&location.path) {
         location.path = path;
     }
     location

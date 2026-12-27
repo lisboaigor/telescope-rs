@@ -610,7 +610,8 @@ fn files_without_code_say_why() {
     let path: PathBuf = app.project.as_ref().unwrap().root.join("src/b/empty.ts");
     fs::remove_file(path).unwrap();
     let gone = press(on(app), &[V, KeyCode::Down]);
-    assert_shows(&gone, &["No such file"]);
+    // The words are of the system; the number is the same on all of them.
+    assert_shows(&gone, &["(os error 2)"]);
 }
 
 #[test]

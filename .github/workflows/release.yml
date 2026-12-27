@@ -22,29 +22,39 @@ jobs:
           - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
           - { os: macos-latest, target: aarch64-apple-darwin }
           - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
     env:
       TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v4
       - name: The tag says the version of the program
+        shell: bash
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           test "$GITHUB_REF_NAME" = "v$version"
       - run: rustup toolchain install stable --target "$TARGET"
       - run: cargo build --release --locked --target "$TARGET" -p telescope-rs-tui
       - name: Package
+        shell: bash
         run: |
           name="telescope-rs-$GITHUB_REF_NAME-$TARGET"
           mkdir -p "dist/$name"
-          cp "target/$TARGET/release/tscope" README.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
+          exe=""; case "$TARGET" in *windows*) exe=".exe";; esac
+          cp "target/$TARGET/release/tscope$exe" README.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
           cp -R languages themes-gpl "dist/$name/"
           cp -R crates/tui/themes/licenses "dist/$name/theme-licenses"
-          tar -C dist -czf "dist/$name.tar.gz" "$name"
+          if [ -n "$exe" ]; then
+            (cd dist && 7z a "$name.zip" "$name")
+          else
+            tar -C dist -czf "dist/$name.tar.gz" "$name"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
-          path: dist/*.tar.gz
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
           if-no-files-found: error
 
   publish:
@@ -57,7 +67,7 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - run: sha256sum *.tar.gz > SHA256SUMS
+      - run: sha256sum *.tar.gz *.zip > SHA256SUMS
         working-directory: dist
       - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "telescope-rs $GITHUB_REF_NAME"
         env:

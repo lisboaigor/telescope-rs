@@ -112,6 +112,11 @@ The program is under **MIT or Apache 2.0**, at the choice of who uses it, as is 
 What is built into it may not ask for more than that: themes under the GNU GPL are kept apart, in
 [`themes-gpl`](../themes-gpl/README.md).
 
+## Systems
+
+Linux, macOS and Windows, asked for by the owner on 2026-12-27. On Windows a Neovim that is already
+open is not found: its servers are named pipes, which are not looked for yet.
+
 ## Out of scope for now
 
 Editing, renaming or moving files; remote projects; a real second UI.

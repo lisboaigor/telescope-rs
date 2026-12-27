@@ -6,27 +6,33 @@ use std::path::{Path, PathBuf};
 
 use toml::Table;
 
-/// `$XDG_CONFIG_HOME/telescope-rs`, or inside `~/.config`.
+/// `$XDG_CONFIG_HOME/telescope-rs`, or inside `~/.config`; on Windows, inside `%APPDATA%`.
 #[must_use]
 pub fn folder() -> Option<PathBuf> {
-    let absolute = |name: &str| {
-        let path = PathBuf::from(std::env::var_os(name)?);
-        path.is_absolute().then_some(path)
-    };
-    let settings = absolute("XDG_CONFIG_HOME").or_else(|| Some(absolute("HOME")?.join(".config")));
-    Some(settings?.join("telescope-rs"))
+    base("XDG_CONFIG_HOME", ".config", "APPDATA")
 }
 
-/// `$XDG_CACHE_HOME/telescope-rs`, or inside `~/.cache`: what can be made again, as the copies
-/// for the pull requests.
+/// `$XDG_CACHE_HOME/telescope-rs`, or inside `~/.cache`, on Windows inside `%LOCALAPPDATA%`: what
+/// can be made again, as the copies for the pull requests.
 #[must_use]
 pub fn cache() -> Option<PathBuf> {
+    base("XDG_CACHE_HOME", ".cache", "LOCALAPPDATA")
+}
+
+/// The folder of the program: in `asked` if the user says so, or in the usual place of the system.
+fn base(asked: &str, in_home: &str, on_windows: &str) -> Option<PathBuf> {
     let absolute = |name: &str| {
         let path = PathBuf::from(std::env::var_os(name)?);
         path.is_absolute().then_some(path)
     };
-    let cache = absolute("XDG_CACHE_HOME").or_else(|| Some(absolute("HOME")?.join(".cache")));
-    Some(cache?.join("telescope-rs"))
+    let usual = || {
+        if cfg!(windows) {
+            absolute(on_windows)
+        } else {
+            Some(absolute("HOME")?.join(in_home))
+        }
+    };
+    Some(absolute(asked).or_else(usual)?.join("telescope-rs"))
 }
 
 /// Folder of the languages that the user added.

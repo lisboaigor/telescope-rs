@@ -391,6 +391,8 @@ fn only_the_theme_changes_in_the_settings() {
 }
 
 #[cfg(unix)]
+// A symbolic link needs a permission on Windows that a user does not have.
+#[cfg(unix)]
 #[test]
 fn a_linked_file_stays_a_link() {
     let folder = create("themes-link", &[("dotfiles/config.toml", "")]);

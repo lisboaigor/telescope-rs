@@ -6,6 +6,7 @@ use ratatui::style::{Color, Style};
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Widget};
 use telescope_rs_core::git::{Blame, Hunk};
+use telescope_rs_core::paths;
 use telescope_rs_core::query;
 
 use super::contents;
@@ -101,7 +102,7 @@ fn draw_header(buffer: &mut Buffer, inside: Rect, app: &App, reader: &Reader) {
     };
     let room = inside.width.saturating_sub(4);
     let path = reader.path.strip_prefix(&project.root);
-    let path = path.unwrap_or(&reader.path).display().to_string();
+    let path = paths::slashed(path.unwrap_or(&reader.path));
     let bright = Style::new().fg(theme.focus);
     write(
         buffer,

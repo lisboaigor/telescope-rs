@@ -69,14 +69,16 @@ fn source_file(
     }
     let language = languages.of(entry.path())?;
     let path = entry.path().strip_prefix(root).ok()?;
-    if path.to_str().is_none() {
+    let Some(text) = path.to_str() else {
         tracing::warn!(path = %path.display(), "path is not UTF-8; file skipped");
         return None;
-    }
+    };
     if language == Language::Unknown && !is_text(entry.path()) {
         return None;
     }
-    Some((path.to_path_buf(), language))
+    // With `/` on every system: it is what is shown, and what `git` takes.
+    let path = PathBuf::from(text.replace(std::path::MAIN_SEPARATOR, "/"));
+    Some((path, language))
 }
 
 /// Whether it is a folder with libraries.
