@@ -24,19 +24,21 @@ jobs:
           - { os: macos-latest, target: x86_64-apple-darwin }
           - { os: windows-latest, target: x86_64-pc-windows-msvc }
     runs-on: ${{ matrix.os }}
+    # PowerShell, the one of Windows, does not read `$TARGET`.
+    defaults:
+      run:
+        shell: bash
     env:
       TARGET: ${{ matrix.target }}
     steps:
       - uses: actions/checkout@v4
       - name: The tag says the version of the program
-        shell: bash
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
           test "$GITHUB_REF_NAME" = "v$version"
       - run: rustup toolchain install stable --target "$TARGET"
       - run: cargo build --release --locked --target "$TARGET" -p telescope-rs-tui
       - name: Package
-        shell: bash
         run: |
           name="telescope-rs-$GITHUB_REF_NAME-$TARGET"
           mkdir -p "dist/$name"
