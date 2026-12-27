@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/curzon.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#bfdbfe"
+soft = "#94abc0"
+dim = "#697c81"
+faint = "#2e353d"
+focus = "#bee0ec"
+outgoing = "#ffcd1c"
+incoming = "#dbbfef"
+cycle = "#f43f5e"
+ok = "#35bf86"
+hottest = "#eccdba"
+
+background = "#000000"
+horizon = "#060708"
+grid = "#171a1e"
+veil = "#000000"
+window = "#090a0b"
+card = "#111111"
+card-focus = "#4f46e5"
+
+keyword = "#eccdba"
+comment = "#697c81"
+string = "#6ee7b7"
+literal = "#e8dca0"
+type = "#ffffff"
+function = "#ffffff"

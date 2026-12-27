@@ -1,0 +1,64 @@
+name = "Swift"
+files = ["swift"]
+main = ["main.swift", "App.swift"]
+library = '^(?:(?:AppKit|AVFoundation|Combine|CoreData|CoreGraphics|CoreLocation|Darwin|Dispatch|Foundation|MapKit|Observation|os|OSLog|SwiftData|SwiftUI|Testing|UIKit|WebKit|XCTest)(?:\.|$)|(?<name>\w+))'
+
+[words]
+Interface = "protocol"
+Impl = "extension"
+
+[text]
+line_comments = ["//"]
+block_comments = [["/*", "*/"]]
+strings = ['"""', '"']
+keywords = [
+  "actor", "any", "as", "associatedtype", "async", "await", "break", "case", "catch", "class",
+  "continue", "default", "defer", "deinit", "do", "else", "enum", "extension", "fallthrough",
+  "false", "fileprivate", "final", "for", "func", "guard", "if", "import", "in", "indirect", "init",
+  "inout", "internal", "is", "lazy", "let", "mutating", "nonisolated", "open", "operator",
+  "override", "private", "protocol", "public", "repeat", "rethrows", "return", "self", "some",
+  "static", "struct", "subscript", "super", "switch", "throw", "throws", "true", "try", "typealias",
+  "unowned", "var", "weak", "where", "while",
+]
+
+[[declares]]
+kind = "Struct"
+pattern = '^[ \t]*(?:@\w+[ \t]+|(?:public|package|internal|private|fileprivate)[ \t]+)*struct[ \t]+(?<name>\w+)'
+public = '^[^\n]*\b(?:public|package)\b'
+
+[[declares]]
+kind = "Class"
+pattern = '^[ \t]*(?:@\w+[ \t]+|(?:public|open|package|internal|private|fileprivate|final|distributed)[ \t]+)*(?:class|actor)[ \t]+(?<name>[A-Z]\w*)'
+public = '^[^\n]*\b(?:public|open|package)\b'
+
+[[declares]]
+kind = "Enum"
+pattern = '^[ \t]*(?:@\w+[ \t]+|(?:public|package|internal|private|fileprivate|indirect)[ \t]+)*enum[ \t]+(?<name>\w+)'
+public = '^[^\n]*\b(?:public|package)\b'
+
+[[declares]]
+kind = "Interface"
+pattern = '^[ \t]*(?:@\w+[ \t]+|(?:public|package|internal|private|fileprivate)[ \t]+)*protocol[ \t]+(?<name>\w+)'
+public = '^[^\n]*\b(?:public|package)\b'
+
+[[declares]]
+kind = "Impl"
+pattern = '^[ \t]*(?:@\w+[ \t]+|(?:public|package|internal|private|fileprivate)[ \t]+)*extension[ \t]+(?<name>[\w.]+)'
+
+[[declares]]
+kind = "Function"
+pattern = '^[ \t]*(?:@\w+[ \t]+|(?:public|open|package|internal|private|fileprivate|final|static|class|override|mutating|nonisolated)[ \t]+)*func[ \t]+(?<name>\w+)'
+public = '^[^\n]*\b(?:public|open|package)\b'
+
+[[imports]]
+pattern = '^[ \t]*(?:@\w+[ \t]+)*import[ \t]+(?:(?:struct|class|enum|protocol|func|var|let|typealias)[ \t]+)?(?<path>[\w.]+)'
+to = "package"
+
+# A target of a package is a folder in `Sources`, and everything in it is in sight.
+[package]
+path = '(?:^|/)Sources/(?<name>[^/]+)/'
+shares_all = true
+
+[[manifests]]
+file = "Package.swift"
+name = 'Package\(\s*name:[ \t]*"(?<name>[^"]+)"'

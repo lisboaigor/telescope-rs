@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/night_rider.toml
+# Author: F.Nomeniavo Joe
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c9cbdb"
+soft = "#9b9ab8"
+dim = "#6c6996"
+faint = "#474664"
+focus = "#71e4fe"
+outgoing = "#f1c56c"
+incoming = "#e591ff"
+cycle = "#ff709d"
+ok = "#45f5cf"
+hottest = "#f89b84"
+
+background = "#1e1c3f"
+horizon = "#1b1939"
+grid = "#333152"
+veil = "#100f23"
+window = "#1a1836"
+card = "#222246"
+card-focus = "#625d88"
+
+keyword = "#ac70fc"
+comment = "#6c6996"
+string = "#74fee1"
+literal = "#da65ba"
+type = "#e591ff"
+function = "#d8608c"

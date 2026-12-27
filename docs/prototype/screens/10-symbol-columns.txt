@@ -1,0 +1,42 @@
+ ◆ project-explorer   shop-platform › checkout › cart › cartStore.ts        16 modules · 2,332 files · made up              ● nvim connected (simul.)
+┏━━·Symbols: cartStore.ts  ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ━━┓ ╭─ Symbol ───────────────────────── 1 ─╮
+                                                                                                             │                                      │
+  ▲ Who calls (3)                     Symbols of the file (11)            ▼ What it calls (2)                │ CartStore.addItem                    │
+                                                                                                             │ method · line 27                     │
+   CartTotals.load                ──┐  interface CartState              ┌─ index.createCart                  │ checkout/cart/cartStore.ts           │
+   CartPage.load                  ──┤    · items                        ├─ CartStore.applyCoupon             │                                      │
+   CartDrawer.load                ──┤    · coupon                       │                                    │ Query used                           │
+                                    │  class CartStore                  │                                    │ callHierarchy/incomingCalls          │
+                                    │    · items                        │                                    │                                      │
+                                    │    · coupon                       │                                    │ Who calls: 3                         │
+                                    └─   addItem()                    ──┘                                    │ What it calls: 2                     │
+                                         removeItem()                                                        │                                      │
+                                         applyCoupon()                                                       │                                      │
+                                         total()                                                             │                                      │
+                                       useCart()                                                             │                                      │
+                                                                                                             │                                      │
+                                                                                                             │                                      │
+                                                                                                             │                                      │
+                                                                                                             │                                      │
+                                                                                                             │ enter opens in the editor            │
+                                                                                                             │ ← → changes column                   │
+                                                                                                             │ esc goes back                        │
+                                                                                                             │                                      │
+                                                                                                             ╰──────────────────────────────────────╯
+                                                                                                               ·     ·     ·     ·     ·     ·     ·
+
+
+                                                                                                               ·     ·     ·     ·     ·     ·     ·
+                                                                                                             ╭─ LSP via Neovim ───────────────── 2 ─╮
+                                                                                                             │                                      │
+                                                                                                             │ ✓ connected to the Neovim socket     │
+                                                                                                             │ · waiting for events                 │
+                                                                                                             │                                      │
+                                                                                                             ╰──────────────────────────────────────╯
+
+
+                                                                                                               ·     ·     ·     ·     ·     ·     ·
+┗━━                                                                                                      ━━┛
+
+  NORMAL   only the links of the selected symbol
+  ←↑↓→  move   enter  open   esc  back   /  search   f  files   s  symbols   c  heat   o  editor   e  cursor   1   2  windows   w  move

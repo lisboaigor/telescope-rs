@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/zenburn.toml
+# Author: Jakob Jordan
+# License: GNU GPL. See licenses/zenburn.txt
+
+text = "#dcdccc"
+soft = "#aebea6"
+dim = "#7f9f7f"
+faint = "#656561"
+focus = "#8cd0d3"
+outgoing = "#dfcfaf"
+incoming = "#e0c1ef"
+cycle = "#e37170"
+ok = "#9ece9e"
+hottest = "#dfaf8f"
+
+background = "#3f3f3f"
+horizon = "#393939"
+grid = "#525250"
+veil = "#232323"
+window = "#363636"
+card = "#2c2e2e"
+card-focus = "#597071"
+
+keyword = "#f0dfaf"
+comment = "#7f9f7f"
+string = "#cc9393"
+literal = "#dca3a3"
+type = "#dfdfbf"
+function = "#efef8f"

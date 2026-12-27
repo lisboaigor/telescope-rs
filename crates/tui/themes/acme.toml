@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/acme.toml
+# Author: Two-Six
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#000000"
+soft = "#032c02"
+dim = "#065905"
+faint = "#c2c2b2"
+focus = "#006986"
+outgoing = "#a27535"
+incoming = "#7c4095"
+cycle = "#a0342f"
+ok = "#065905"
+hottest = "#a15432"
+
+background = "#ffffea"
+horizon = "#f9f9e4"
+grid = "#e0e0ce"
+veil = "#d1d1c0"
+window = "#f6f6e2"
+card = "#aeeeee"
+card-focus = "#a8ccc8"
+
+keyword = "#000000"
+comment = "#065905"
+string = "#a0342f"
+literal = "#000000"
+type = "#000000"
+function = "#000000"

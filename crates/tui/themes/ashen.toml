@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ashen.toml
+# Author: Daniel Fichtinger
+# License: MIT. See licenses/ashen.txt
+
+text = "#b4b4b4"
+soft = "#949494"
+dim = "#737373"
+faint = "#393939"
+focus = "#4a8b8b"
+outgoing = "#e5a72a"
+incoming = "#a36abc"
+cycle = "#c53030"
+ok = "#4b9a50"
+hottest = "#d87c4a"
+
+background = "#121212"
+horizon = "#101010"
+grid = "#252525"
+veil = "#0a0a0a"
+window = "#0f0f0f"
+card = "#1d1d1d"
+card-focus = "#253b3b"
+
+keyword = "#b14242"
+comment = "#737373"
+string = "#df6464"
+literal = "#4a8b8b"
+type = "#4a8b8b"
+function = "#b4b4b4"

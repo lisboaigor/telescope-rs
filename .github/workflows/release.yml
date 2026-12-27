@@ -1,0 +1,64 @@
+# A tag `vX.Y.Z` builds the program for each system and publishes it as a release.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          # The oldest Ubuntu of the runners, to ask for as old a glibc as possible.
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+    runs-on: ${{ matrix.os }}
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag says the version of the program
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "$GITHUB_REF_NAME" = "v$version"
+      - run: rustup toolchain install stable --target "$TARGET"
+      - run: cargo build --release --locked --target "$TARGET" -p telescope-rs-tui
+      - name: Package
+        run: |
+          name="telescope-rs-$GITHUB_REF_NAME-$TARGET"
+          mkdir -p "dist/$name"
+          cp "target/$TARGET/release/tscope" README.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
+          cp -R languages themes-gpl "dist/$name/"
+          cp -R crates/tui/themes/licenses "dist/$name/theme-licenses"
+          tar -C dist -czf "dist/$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: sha256sum *.tar.gz > SHA256SUMS
+        working-directory: dist
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "telescope-rs $GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/flynt_dark.toml
+# Author: Flynt Theme
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#f5edd8"
+soft = "#afa798"
+dim = "#696158"
+faint = "#47443d"
+focus = "#427bae"
+outgoing = "#c69f2a"
+incoming = "#b43c7c"
+cycle = "#c6372a"
+ok = "#93ae42"
+hottest = "#ba6836"
+
+background = "#100e0c"
+horizon = "#0e0d0b"
+grid = "#2b2924"
+veil = "#090807"
+window = "#0e0c0a"
+card = "#1c1916"
+card-focus = "#322f2b"
+
+keyword = "#79685a"
+comment = "#696158"
+string = "#427bae"
+literal = "#48a8a0"
+type = "#60a848"
+function = "#c69f2a"

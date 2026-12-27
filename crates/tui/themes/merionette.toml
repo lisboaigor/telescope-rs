@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/merionette.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#cebabf"
+soft = "#d0858f"
+dim = "#d2505f"
+faint = "#443839"
+focus = "#65aba3"
+outgoing = "#eb842b"
+incoming = "#ce8b9f"
+cycle = "#d95362"
+ok = "#6db269"
+hottest = "#ff7550"
+
+background = "#190f0f"
+horizon = "#170e0e"
+grid = "#2f2424"
+veil = "#0e0808"
+window = "#150d0d"
+card = "#442022"
+card-focus = "#334441"
+
+keyword = "#eb842b"
+comment = "#d2505f"
+string = "#ce8b9f"
+literal = "#ff7550"
+type = "#65aba3"
+function = "#8ea84d"

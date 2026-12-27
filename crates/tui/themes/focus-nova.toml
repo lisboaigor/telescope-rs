@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/focus_nova.toml
+# Author: Ahmir Postell
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#dcdcdc"
+soft = "#aeaeb5"
+dim = "#81818f"
+faint = "#4c4c58"
+focus = "#7dcfff"
+outgoing = "#f9e2af"
+incoming = "#cba6f7"
+cycle = "#ff6e7f"
+ok = "#c0fca0"
+hottest = "#fca86f"
+
+background = "#1e1e2e"
+horizon = "#1b1b29"
+grid = "#353543"
+veil = "#101019"
+window = "#1a1a28"
+card = "#3b3b4d"
+card-focus = "#5a5a72"
+
+keyword = "#ff6e7f"
+comment = "#81818f"
+string = "#c0fca0"
+literal = "#cba6f7"
+type = "#f9e2af"
+function = "#c0fca0"

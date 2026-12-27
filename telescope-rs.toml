@@ -1,0 +1,6 @@
+# The rules of this project, checked in the CI: see docs/integrations.md#rules.
+
+[[forbid]]
+from = "telescope-rs-core"
+to = ["telescope-rs-tui", "telescope-rs-editor"]
+because = "the core does not know the UI"

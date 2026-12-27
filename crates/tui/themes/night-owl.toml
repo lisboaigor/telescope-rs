@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/night_owl.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d6deeb"
+soft = "#9eacb3"
+dim = "#677a7a"
+faint = "#344656"
+focus = "#82aaff"
+outgoing = "#ecc48d"
+incoming = "#c792ea"
+cycle = "#ff5874"
+ok = "#addb67"
+hottest = "#f78c6c"
+
+background = "#011627"
+horizon = "#011423"
+grid = "#1b2e3f"
+veil = "#010c15"
+window = "#011322"
+card = "#2d2c5d"
+card-focus = "#2d4870"
+
+keyword = "#c792ea"
+comment = "#677a7a"
+string = "#ecc48d"
+literal = "#d6deeb"
+type = "#addb67"
+function = "#82aaff"

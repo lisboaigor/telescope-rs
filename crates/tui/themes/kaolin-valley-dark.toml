@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/kaolin-valley-dark.toml
+# Author: thlsrms
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#cea2ca"
+soft = "#a28995"
+dim = "#767061"
+faint = "#4e414a"
+focus = "#7ed7e6"
+outgoing = "#cfb05f"
+incoming = "#7d708a"
+cycle = "#e84c58"
+ok = "#91f368"
+hottest = "#ee7042"
+
+background = "#262221"
+horizon = "#221f1e"
+grid = "#3a3135"
+veil = "#151312"
+window = "#211d1c"
+card = "#2e2a29"
+card-focus = "#446064"
+
+keyword = "#49bdb0"
+comment = "#767061"
+string = "#cea2ca"
+literal = "#53e6b5"
+type = "#eed891"
+function = "#7ed7e6"

@@ -1,0 +1,198 @@
+<div align="center">
+  <img src="docs/assets/logo.svg" width="140" height="140" alt="">
+</div>
+
+<h1 align="center">telescope-rs</h1>
+
+<h4 align="center">
+  <a href="#️-installation">Install</a>
+  ·
+  <a href="#-first-steps">First steps</a>
+  ·
+  <a href="docs/languages.md">Languages</a>
+  ·
+  <a href="docs/integrations.md">Integrations</a>
+  ·
+  <a href="docs/screens.md">Screens and keys</a>
+</h4>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT%20or%20Apache%202.0-cba6f7?style=for-the-badge&labelColor=302D41" alt="MIT or Apache 2.0">
+  <img src="https://img.shields.io/badge/Rust-2024-fab387?style=for-the-badge&logo=rust&logoColor=D9E0EE&labelColor=302D41" alt="Rust 2024">
+  <img src="https://img.shields.io/badge/interface-terminal-8bd5ca?style=for-the-badge&logo=gnubash&logoColor=D9E0EE&labelColor=302D41" alt="Terminal interface">
+  <img src="https://img.shields.io/badge/your%20code-read%20only-a6da95?style=for-the-badge&labelColor=302D41" alt="Your code is only read">
+</p>
+
+<h3 align="center">See the whole project before you read a line of it.</h3>
+
+<p align="center">
+  Map the modules, dive into the code and review every change, without leaving your terminal.
+</p>
+
+## 🌟 Preview
+
+![The module map, the code and the review of a change, each in a theme](docs/assets/overview.png)
+
+## ✨ Features
+
+**Understand a project**
+
+- A map of the modules in layers, with the cycles marked
+- Imports, folders, contents and code of each file, one key apart
+- Where to start reading, what a change reaches and why there is a cycle
+- Heat map of what changes most, and what changes together without an import
+- Keys of Neovim in the code, symbols from a language server when there is one
+
+![The import graph of a file](docs/assets/screens/imports.png)
+
+**Review what changed**
+
+- What is not committed, a branch or a pull request, the riskiest files first
+- The code beside the list, and what you already read stays read
+- Clues of what is often wrong, public declarations that changed and who names them
+- Lines that no test ran, when the project has a coverage report
+- Approve, ask for changes, comment and merge, each after a confirmation
+- [Why it works this way](docs/reviewing-ai-code.md): reviewing code written by AI
+
+![The review of a pull request](docs/assets/screens/pr.png)
+
+**Work with git**
+
+- Commit graph, branches, tags, stashes, worktrees, history and authors
+- Pull requests opened in a copy, so your branch stays as it is, and their GitHub Actions
+
+![The commit graph](docs/assets/screens/git.png)
+
+**Make it yours**
+
+- Rust, TypeScript and JavaScript built in, and [any other language you add](docs/languages.md)
+- More than two hundred themes and your own, windows that move, and the mouse
+- Rules about who may import whom, [checked in the CI](docs/integrations.md#rules)
+- Neovim and VS Code open what you find
+
+![Choosing a theme](docs/assets/screens/themes.png)
+
+## ⚡ Requirements
+
+- Linux or macOS
+- To build it: [Rust](https://rustup.rs) 1.88 or newer, and a C compiler for the grammars
+- [Git](https://git-scm.com)
+- A terminal with true color (with 256 colors the closest ones are used)
+- Optional:
+  - [GitHub CLI](https://cli.github.com) (`gh`), for pull requests and Actions
+  - `rust-analyzer` and `typescript-language-server`, for precise symbols
+  - [Neovim](https://neovim.io) or [VS Code](https://code.visualstudio.com), to open what you find
+
+## 🛠️ Installation
+
+Download the package of your system from the
+[latest release](https://github.com/lisboaigor/telescope-rs/releases/latest), for Linux or macOS,
+on x86_64 or ARM, and put the program in a folder of your `PATH`:
+
+```shell
+tar -xzf telescope-rs-v*.tar.gz
+install telescope-rs-v*/tscope ~/.local/bin/
+tscope ~/path/to/project
+```
+
+On macOS, a package downloaded with the browser is not signed: allow the program with
+`xattr -d com.apple.quarantine ~/.local/bin/tscope`.
+
+Or build it from the source:
+
+```shell
+cargo install --git https://github.com/lisboaigor/telescope-rs telescope-rs-tui --locked
+```
+
+To try it from a copy of the repository, without installing:
+
+```shell
+cargo run --release -- ~/path/to/project
+```
+
+The explored project is only read, never changed. The one exception is what you confirm on a pull
+request at GitHub.
+
+## 📦 First steps
+
+| Key     | What it does                              |
+| ------- | ----------------------------------------- |
+| `enter` | Opens what is in focus                    |
+| `esc`   | Goes back                                 |
+| `/`     | Searches modules, folders and files       |
+| `i`     | Says where to start reading               |
+| `v`     | Reads the code                            |
+| `d`     | Reviews what changed                      |
+| `G`     | Git: history, branches, pull requests     |
+| `T`     | Themes                                    |
+| `?`     | Every key                                 |
+| `:q`    | Quits                                     |
+
+### Review a change
+
+Give the folder first, then what to compare with, and press `d`:
+
+```shell
+tscope . --diff          # what is not committed
+tscope . --diff main     # the branch and what is not committed
+tscope . --pr            # the pull request of the current branch
+```
+
+Any open pull request is in the `PRs` tab of the git dialog (`G`).
+
+### Commands
+
+| Command                                  | What it does                                              |
+| ---------------------------------------- | --------------------------------------------------------- |
+| `tscope <folder>`                        | Opens the project. Without a folder, the current one      |
+| `tscope --churn-days 30 <folder>`        | Period of the heat map, 90 days if not said               |
+| `tscope --theme nord <folder>`           | Opens with another [theme](docs/integrations.md#themes)   |
+| `tscope --export mermaid <folder>`       | Prints the diagram of the modules                         |
+| `tscope --export json <folder>`          | Prints all that is known; with `--diff`, also the changes |
+| `tscope language add <file>`             | Adds a language; the ready ones are in [`languages/`](languages) |
+| `tscope check <folder>`                  | Checks the rules about who may import whom                |
+| `tscope check --base main <folder>`       | The same, failing only on what is new: for the CI        |
+| `tscope trend <folder>`                  | Size, long and repeated code and cycles, week by week     |
+
+## 🗒️ Documentation
+
+| Document                                     | About                                  |
+| -------------------------------------------- | -------------------------------------- |
+| [Screens](docs/screens.md)                   | Each screen, its keys and limits       |
+| [Integrations](docs/integrations.md)         | Imports, LSP, editors, git and rules   |
+| [Languages](docs/languages.md)               | How to add one                         |
+| [Architecture](docs/architecture.md)         | How it is built                        |
+| [Decisions](docs/adr)                        | Why it is this way                     |
+
+## 🚀 Contributing
+
+The code has three crates:
+
+| Crate           | Role                                                        |
+| --------------- | ----------------------------------------------------------- |
+| `crates/core`   | Understands the project. Knows no UI                        |
+| `crates/editor` | Talks to Neovim and VS Code                                 |
+| `crates/tui`    | Terminal UI, the first one. Builds the `tscope` program |
+
+Read [`CLAUDE.md`](CLAUDE.md) for the rules of the code, then check your change:
+
+```shell
+cargo fmt --all --check
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
+```
+
+## ⭐ Credits
+
+- [Ratatui](https://ratatui.rs) and [tree-sitter](https://tree-sitter.github.io), on which it is built
+- [Helix](https://helix-editor.com), where many of the themes come from
+- [GitLens](https://www.gitkraken.com/gitlens), the reference for the git features
+
+## 📄 License
+
+[MIT](LICENSE-MIT) or [Apache 2.0](LICENSE-APACHE), at your choice. What you contribute is under
+both, unless you say otherwise.
+
+The themes that come from other projects keep their own licenses, written in each file, with the texts in
+[`themes/licenses`](crates/tui/themes/licenses). The ones under the GNU GPL are not built into the
+program and stay in [`themes-gpl`](themes-gpl/README.md).

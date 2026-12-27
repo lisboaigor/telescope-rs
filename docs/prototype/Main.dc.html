@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>Module map in the terminal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+body{margin:0;background:#050813}
+a{color:#56b6c2}a:hover{color:#8fd3dc}
+button{cursor:pointer}
+main:focus{outline:none}
+</style>
+</helmet>
+<main ref="{{ setRoot }}" tabindex="0" aria-label="Terminal interface. Arrows move, Enter opens, Esc goes back." onKeyDown="{{ onKey }}" onMouseDown="{{ keepFocus }}" style="width: 100%; height: 100vh; min-height: 560px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #050813; color: #dce7ff; font-family: 'JetBrains Mono', Menlo, Consolas, monospace; user-select: none">
+  <div data-screen="1" style="{{ screenStyle }}">
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="42">
+      <div style="height: 1.25em; white-space: pre"><sc-for list="{{ r.segs }}" as="s" hint-placeholder-count="1"><sc-if value="{{ s.go }}" hint-placeholder-val="{{ false }}"><button type="button" tabindex="-1" onClick="{{ s.go }}" style="{{ s.style }}">{{ s.text }}</button></sc-if><sc-if value="{{ s.plain }}" hint-placeholder-val="{{ true }}"><span style="{{ s.style }}">{{ s.text }}</span></sc-if></sc-for></div>
+    </sc-for>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const LAYERS = ['Entries', 'Domain', 'Support', 'Base'];
+// folder: [files, commits in 90 days, external dependencies, internal dependencies]
+const M = {
+  web: { layer: 0, subs: { pages: [180, 140, { checkout: 34, catalog: 52, users: 18, ui: 90, search: 12 }, ['layout', 'state']], layout: [60, 22, { ui: 41 }, []], state: [45, 58, { 'api-client': 33, core: 14 }, []] } },
+  admin: { layer: 0, subs: { dashboards: [95, 31, { orders: 29, inventory: 17, ui: 44 }, ['forms']], forms: [70, 19, { catalog: 23, users: 16, ui: 38 }, []] } },
+  'mobile-api': { layer: 0, subs: { routes: [88, 77, { checkout: 19, catalog: 27, orders: 15, users: 12 }, ['middleware']], middleware: [24, 9, { core: 21, infra: 8 }, []] } },
+  workers: { layer: 0, subs: { jobs: [64, 26, { orders: 22, notifications: 18, inventory: 11, infra: 25 }, []], schedulers: [18, 4, { infra: 9, core: 6 }, ['jobs']] } },
+  checkout: { layer: 1, subs: { cart: [72, 96, { catalog: 21, inventory: 9, core: 25 }, ['pricing']], pricing: [58, 132, { catalog: 14, core: 19 }, []], flow: [40, 88, { payments: 24, orders: 17, 'api-client': 8 }, ['cart']] } },
+  catalog: { layer: 1, subs: { products: [130, 45, { search: 16, core: 40, infra: 18 }, []], categories: [44, 8, { core: 12 }, ['products']], media: [36, 11, { infra: 22 }, []] } },
+  orders: { layer: 1, subs: { lifecycle: [90, 67, { payments: 13, inventory: 15, notifications: 11, core: 28 }, []], invoices: [34, 14, { infra: 10, core: 9 }, ['lifecycle']] } },
+  payments: { layer: 1, subs: { gateways: [52, 39, { 'api-client': 26, core: 14 }, []], webhooks: [21, 51, { orders: 7, infra: 12 }, ['gateways']] } },
+  users: { layer: 1, subs: { auth: [48, 23, { core: 22, infra: 14 }, []], profile: [39, 12, { notifications: 6, core: 11 }, ['auth']] } },
+  search: { layer: 2, subs: { indexer: [33, 17, { infra: 19, core: 8 }, []], query: [27, 12, { infra: 11 }, ['indexer']] } },
+  inventory: { layer: 2, subs: { reservations: [41, 36, { infra: 16, core: 13 }, []], sync: [19, 8, { 'api-client': 12 }, ['reservations']] } },
+  notifications: { layer: 2, subs: { channels: [30, 10, { 'api-client': 9, infra: 13 }, []], templates: [55, 29, { core: 7 }, []] } },
+  'api-client': { layer: 3, subs: { http: [26, 6, { core: 15 }, []], generated: [210, 18, { core: 4 }, ['http']] } },
+  ui: { layer: 3, subs: { components: [240, 72, { core: 17 }, ['tokens']], tokens: [28, 15, {}, []] } },
+  core: { layer: 3, subs: { domain: [120, 33, {}, []], utils: [85, 21, {}, []] } },
+  infra: { layer: 3, subs: { database: [66, 14, { core: 18 }, []], queue: [29, 7, { core: 6 }, []], logging: [15, 3, {}, []] } }
+};
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const IDS = Object.keys(M);
+IDS.forEach((id) => {
+  const m = M[id];
+  m.files = sum(Object.values(m.subs).map((s) => s[0]));
+  m.churn = sum(Object.values(m.subs).map((s) => s[1]));
+  m.deps = {};
+  Object.values(m.subs).forEach((s) => Object.entries(s[2]).forEach(([d, n]) => { m.deps[d] = (m.deps[d] || 0) + n; }));
+});
+const usersOf = (id) => IDS.filter((k) => M[k].deps[id]);
+const CYCLES = [];
+IDS.forEach((a) => Object.keys(M[a].deps).forEach((b) => { if (a < b && M[b].deps[a]) CYCLES.push([a, b]); }));
+const inCycle = (a, b) => CYCLES.some((c) => c.includes(a) && c.includes(b));
+
+const COLS = 150, ROWS = 42, BW = 16, MAIN = 108;
+const C = { fg: '#dce7ff', dim: '#8595bd', faint: '#3a4c7a', cyan: '#4de3ff', yellow: '#ffcb6b', magenta: '#d79bff', red: '#ff6b81', green: '#7bf1b5', bg: '#050813' };
+// bits: cima 1, baixo 2, esquerda 4, direita 8
+const LINE = [' ', '│', '│', '│', '─', '┘', '┐', '┤', '─', '└', '┌', '├', '─', '┴', '┬', '┼'];
+const EDITOR_FILES = [['checkout', 'cart'], ['payments', 'gateways'], ['catalog', 'products'], ['core', 'domain'], ['web', 'pages']];
+
+// made-up files, in line with the counts of the modules
+const NAMES = {
+  'checkout/cart': ['index', 'cartStore', 'addItem', 'removeItem', 'cartTotals', 'CartPage', 'CartDrawer', 'useCart', 'cartApi', 'coupons'],
+  'checkout/pricing': ['index', 'calculatePrice', 'discounts', 'taxes', 'shipping', 'priceTable'],
+  'checkout/flow': ['index', 'CheckoutPage', 'steps', 'submitOrder', 'paymentStep', 'addressStep']
+};
+const WORDS = ['service', 'handler', 'types', 'repository', 'mapper', 'validator', 'client', 'config', 'events', 'helpers'];
+const LIST = {}, IMP = {}, BY = {};
+IDS.forEach((m) => Object.entries(M[m].subs).forEach(([s, info]) => {
+  const key = m + '/' + s;
+  const base = NAMES[key] || ['index', ...WORDS.map((w) => s.replace(/s$/, '') + w[0].toUpperCase() + w.slice(1))];
+  LIST[key] = Array.from({ length: info[0] }, (_, i) => key + '/' + (i < base.length ? base[i] : base[1 + (i % (base.length - 1))] + Math.floor(i / base.length + 1)) + '.ts');
+}));
+const link = (a, b) => {
+  if (a === b) return;
+  const to = IMP[a] || (IMP[a] = []);
+  if (to.includes(b)) return;
+  to.push(b);
+  (BY[b] || (BY[b] = [])).push(a);
+};
+IDS.forEach((m) => Object.entries(M[m].subs).forEach(([s, info]) => {
+  const files = LIST[m + '/' + s];
+  files.forEach((f, i) => { if (i) link(f, files[Math.floor((i - 1) / 3)]); });
+  Object.entries(info[2]).forEach(([d, n]) => {
+    const subs = Object.keys(M[d].subs);
+    for (let i = 0; i < n; i++) link(files[(i * 7 + 1) % files.length], LIST[d + '/' + subs[i % subs.length]][(i * 3) % 6]);
+  });
+  info[3].forEach((t) => { for (let i = 0; i < 6; i++) link(files[(i * 5 + 2) % files.length], LIST[m + '/' + t][i % 3]); });
+}));
+const folderOf = (f) => f.split('/').slice(0, 2).join('/');
+const nameOf = (f) => f.split('/')[2];
+
+// made-up symbols, in the shape documentSymbol would give
+const Pascal = (t) => t[0].toUpperCase() + t.slice(1);
+const symbolCache = {};
+function symbolsOf(f) {
+  if (symbolCache[f]) return symbolCache[f];
+  const base = nameOf(f).replace('.ts', '');
+  const out = [];
+  const add = (kind, name, depth, owner) => out.push({ kind, name, depth, owner });
+  if (base === 'index') {
+    const P = Pascal(f.split('/')[1]);
+    add('function', 'create' + P, 0);
+    add('function', 'register' + P, 0);
+    add('type', P + 'Config', 0);
+  } else if (f === 'checkout/cart/cartStore.ts') {
+    add('interface', 'CartState', 0);
+    add('field', 'items', 1, 'CartState');
+    add('field', 'coupon', 1, 'CartState');
+    add('class', 'CartStore', 0);
+    ['items', 'coupon'].forEach((n) => add('field', n, 1, 'CartStore'));
+    ['addItem', 'removeItem', 'applyCoupon', 'total'].forEach((n) => add('method', n, 1, 'CartStore'));
+    add('function', 'useCart', 0);
+  } else {
+    const P = Pascal(base);
+    add('interface', P + 'Port', 0);
+    add('field', 'id', 1, P + 'Port');
+    add('class', P, 0);
+    add('field', 'config', 1, P);
+    ['load', 'save', 'validate'].forEach((n) => add('method', n, 1, P));
+    add('function', 'create' + P, 0);
+  }
+  return (symbolCache[f] = out);
+}
+const callable = (s) => s.kind === 'method' || s.kind === 'function';
+const labelOf = (f, i) => { const s = symbolsOf(f)[i]; return (s.owner ? s.owner : nameOf(f).replace('.ts', '')) + '.' + s.name; };
+let graph = null;
+function calls() {
+  if (graph) return graph;
+  const out = {}, inn = {};
+  const call = (a, b) => {
+    if (a === b) return;
+    if ((out[a] || []).includes(b)) return;
+    (out[a] || (out[a] = [])).push(b);
+    (inn[b] || (inn[b] = [])).push(a);
+  };
+  const ids = (f) => symbolsOf(f).map((s, i) => (callable(s) ? f + '#' + i : null)).filter(Boolean);
+  Object.values(LIST).forEach((files) => files.forEach((f) => {
+    const own = ids(f);
+    (IMP[f] || []).forEach((to, j) => { const t = ids(to); call(own[j % own.length], t[j % t.length]); });
+    if (own.length > 2) call(own[0], own[2]);
+  }));
+  return (graph = { out, inn });
+}
+function relations(f, i) {
+  const list = symbolsOf(f), s = list[i];
+  const ref = (id) => { const [file, k] = id.split('#'); return { file, i: +k, label: labelOf(file, +k) }; };
+  const users = () => (BY[f] || []).map((file) => { const k = symbolsOf(file).findIndex(callable); return { file, i: k, label: labelOf(file, k) }; });
+  if (callable(s)) {
+    const g = calls();
+    return { up: '▲ Who calls', left: (g.inn[f + '#' + i] || []).map(ref), down: '▼ What it calls', right: (g.out[f + '#' + i] || []).map(ref), request: 'callHierarchy/incomingCalls' };
+  }
+  const find = (kind) => list.map((x, k) => ({ x, k })).filter(({ x }) => x.kind === kind).map(({ k }) => ({ file: f, i: k, label: list[k].name }));
+  if (s.kind === 'class') return { up: '▲ Used by', left: users(), down: '▼ Implements', right: find('interface'), request: 'textDocument/references' };
+  if (s.kind === 'field') {
+    const methods = list.map((x, k) => ({ x, k })).filter(({ x }) => x.owner === s.owner && x.kind === 'method').map(({ k }) => ({ file: f, i: k, label: labelOf(f, k) }));
+    return { up: '▲ Used at', left: methods, down: '▼ Depends on', right: [], request: 'textDocument/references' };
+  }
+  return { up: s.kind === 'interface' ? '▲ Implemented by' : '▲ Used by', left: s.kind === 'interface' ? find('class') : users(), down: '▼ Depends on', right: [], request: s.kind === 'interface' ? 'textDocument/implementation' : 'textDocument/references' };
+}
+
+
+// ── stage: background, shadows, cards and floating windows ──
+const SURF = '#0e1830', SURF_ON = '#10304a', ROW_ON = '#173a56', KEY = '#182a4e';
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mixCache = {};
+const mix = (a, b, t) => {
+  const key = a + b + t.toFixed(2);
+  if (mixCache[key]) return mixCache[key];
+  const A = rgb(a), B = rgb(b);
+  return (mixCache[key] = '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''));
+};
+const VOID = '#02030a';
+const skyAt = (y) => mix('#050813', '#0d1330', Math.round((y / ROWS) * 10) / 10);
+
+function stage(wins, state) {
+  const buf = Array.from({ length: ROWS }, (_, y) => Array.from({ length: COLS }, (_, x) => {
+    const dot = x % 6 === 3 && y % 3 === 1;
+    return { ch: dot ? '·' : ' ', fg: '#26345c', bg: skyAt(y), go: null };
+  }));
+  const queue = wins.map(() => ({ panel: null, ops: [], bottom: 0 }));
+  const raw = (x, y, text, fg, bg, go) => {
+    [...text].forEach((ch, i) => { const c = buf[y] && buf[y][x + i]; if (c) buf[y][x + i] = { ch, fg, bg: bg || c.bg, go }; });
+  };
+  const put = (x, y, text, fg = C.fg, bg = '', go = null) => {
+    const w = wins.findIndex((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+    if (w < 0) return raw(x, y, text, fg, bg, go);
+    queue[w].ops.push([x - wins[w].x, y - wins[w].y, text, fg, bg, go]);
+    if (text.trim()) queue[w].bottom = Math.max(queue[w].bottom, y - wins[w].y);
+  };
+  const each = (x, y, w, h, fn) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (buf[j] && buf[j][i]) fn(buf[j][i], i, j); };
+  const shade = (x, y, w, h, t = 0.6) => each(x, y, w, h, (c) => { c.bg = mix(c.bg, VOID, t); c.fg = mix(c.fg, VOID, t); });
+  const shadow = (x, y, w, h, d = 1) => { shade(x + w, y + 1, d, h - 1); shade(x + d, y + h, w, 1); };
+  const fill = (x, y, w, h, bg) => each(x, y, w, h, (c) => { c.ch = ' '; c.bg = bg; c.go = null; });
+  const halo = (x, y, w, h, color) => {
+    each(x - 3, y - 1, w + 6, h + 2, (c, i, j) => {
+      const near = i >= x - 1 && i <= x + w && j >= y - 1 && j <= y + h;
+      c.bg = mix(c.bg, color, near ? 0.2 : 0.1);
+    });
+  };
+  const outline = (x, y, w, h, from, to, heavy, go = null) => {
+    const [tl, tr, bl, br, hz, vt] = heavy ? ['┏', '┓', '┗', '┛', '━', '┃'] : ['╭', '╮', '╰', '╯', '─', '│'];
+    for (let i = 0; i < w; i++) {
+      const color = from === to ? from : mix(from, to, Math.round((i / (w - 1)) * 6) / 6);
+      raw(x + i, y, i === 0 ? tl : i === w - 1 ? tr : hz, color, '', go);
+      raw(x + i, y + h - 1, i === 0 ? bl : i === w - 1 ? br : hz, color, '', go);
+    }
+    for (let j = 1; j < h - 1; j++) { raw(x, y + j, vt, from, '', go); raw(x + w - 1, y + j, vt, to, '', go); }
+  };
+  // card: raised surface, shadow and, in focus, a halo
+  const card = (x, y, w, h, color, on, go = null, lit = on) => {
+    if (on) halo(x, y, w, h, color);
+    else shadow(x, y, w, h);
+    fill(x, y, w, h, lit ? SURF_ON : SURF);
+    outline(x, y, w, h, color, color, on, go);
+  };
+  const sheet = (x, y, w, h) => { shadow(x, y, w, h); fill(x, y, w, h, SURF); };
+  // main area: only the corners, as a sight
+  const hud = (x, y, w, h, title) => {
+    [[x, y, '┏━━', 0], [x + w - 3, y, '━━┓', 0], [x, y + h - 1, '┗━━', 0], [x + w - 3, y + h - 1, '━━┛', 0]].forEach(([a, b, t]) => raw(a, b, t, '#3b6ea8', '', null));
+    raw(x + 4, y, title, C.cyan, '', null);
+  };
+  const windowAt = (x, y, w, h, title, tag, active) => {
+    shadow(x, y, w, h, 2);
+    if (active) halo(x, y, w, h, C.cyan);
+    fill(x, y, w, h, SURF);
+    outline(x, y, w, h, C.cyan, '#a56bff', active);
+    raw(x + 2, y, ' ' + title + ' ', active ? C.bg : C.fg, active ? C.cyan : '#23407a', null);
+    if (tag) raw(x + w - 5, y, ' ' + tag + ' ', C.cyan, KEY, null);
+  };
+  const frame = (x, y, w, h, title) => {
+    const i = wins.findIndex((r) => r.x === x && r.y === y);
+    if (i < 0) hud(x, y, w, h, title);
+    else queue[i].panel = title;
+  };
+  // draws the windows over everything, the active one last
+  const flush = () => {
+    const order = wins.map((_, i) => i).filter((i) => !state.hide[i] && queue[i].panel).sort((a, b) => (a === state.top) - (b === state.top));
+    state.rects = [];
+    order.forEach((i) => {
+      const r = wins[i], q = queue[i];
+      const h = r.tall ? r.h : Math.min(r.h, q.bottom + 3);
+      const x = Math.max(0, Math.min(COLS - r.w, r.x + state.pos[i][0])), y = Math.max(1, Math.min(ROWS - 3 - h, r.y + state.pos[i][1]));
+      windowAt(x, y, r.w, h, q.panel, String(i + 1), state.active === i);
+      q.ops.forEach(([dx, dy, ...rest]) => { if (dy < h - 1) raw(x + dx, y + dy, ...rest); });
+      state.rects.push({ i, x, y, w: r.w, h });
+    });
+  };
+  return { buf, put, raw, shade, shadow, fill, card, sheet, frame, windowAt, flush };
+}
+const freshWins = (n) => ({ pos: Array.from({ length: n }, () => [0, 0]), hide: Array(n).fill(false), active: null, top: 0, rects: [] });
+
+// window keys: a number shows or hides, w chooses, arrows move
+function windowKey(self, k) {
+  const w = self.state.wins, n = w.pos.length;
+  const set = (p) => { self.setState({ wins: { ...w, ...p } }); return true; };
+  if (/^[1-9]$/.test(k) && +k <= n) return set({ hide: w.hide.map((h, i) => (i === k - 1 ? !h : h)), active: w.active === k - 1 ? null : w.active });
+  if (k === '0') return set(freshWins(n));
+  if (k === 'w') {
+    let i = w.active === null ? 0 : w.active + 1;
+    while (i < n && w.hide[i]) i++;
+    return set(i < n ? { active: i, top: i } : { active: null });
+  }
+  if (w.active === null) return false;
+  if (k === 'Escape' || k === 'Enter') return set({ active: null });
+  const d = { ArrowLeft: [-3, 0], h: [-3, 0], ArrowRight: [3, 0], l: [3, 0], ArrowUp: [0, -1], k: [0, -1], ArrowDown: [0, 1], j: [0, 1] }[k];
+  if (!d) return false;
+  return moveWindow(self, w.active, d[0], d[1]);
+}
+// starts where the window is on screen, not to pile up past the edge
+function moveWindow(self, i, dx, dy) {
+  const w = self.state.wins, r = w.rects.find((q) => q.i === i), home = self.wins[i];
+  if (!r) return false;
+  const x = Math.max(0, Math.min(COLS - r.w, r.x + dx)), y = Math.max(1, Math.min(ROWS - 3 - r.h, r.y + dy));
+  self.setState({ wins: { ...w, top: i, pos: w.pos.map((p, j) => (j === i ? [x - home.x, y - home.y] : p)) } });
+  return true;
+}
+// drag by the title bar
+function dragWindow(self, e) {
+  const screen = self.root && self.root.querySelector('[data-screen]');
+  if (!screen) return;
+  const cell = (ev) => { const b = screen.getBoundingClientRect(); return [Math.floor(((ev.clientX - b.left) / b.width) * COLS), Math.floor(((ev.clientY - b.top) / b.height) * ROWS)]; };
+  let [px, py] = cell(e);
+  const hit = [...self.state.wins.rects].reverse().find((r) => px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h);
+  if (!hit || py !== hit.y) return;
+  const doc = self.root.ownerDocument;
+  const move = (ev) => { const [x, y] = cell(ev); if (x !== px || y !== py) { moveWindow(self, hit.i, x - px, y - py); px = x; py = y; } };
+  const up = () => { doc.removeEventListener('mousemove', move); doc.removeEventListener('mouseup', up); };
+  doc.addEventListener('mousemove', move);
+  doc.addEventListener('mouseup', up);
+}
+
+class Component extends DCLogic {
+  wins = [{ x: 109, y: 1, w: 40, h: 28 }, { x: 109, y: 29, w: 40, h: 10 }];
+  state = { sel: 'orders', open: null, heat: false, search: null, query: '', follow: 0, size: { w: 1440, h: 900 },
+    log: ['✓ connected to the Neovim socket', '· waiting for events'],
+    file: null, col: 1, side: 0, past: [], sym: null, trail: [], wins: freshWins(2) };
+
+  setRoot = (el) => {
+    if (!el || el === this.root) return;
+    if (this.ro) this.ro.disconnect();
+    this.root = el;
+    this.ro = new ResizeObserver(() => this.setState({ size: { w: el.clientWidth, h: el.clientHeight } }));
+    this.ro.observe(el);
+    el.focus({ preventScroll: true });
+  };
+  componentWillUnmount() { if (this.ro) this.ro.disconnect(); }
+  keepFocus = (e) => { e.preventDefault(); this.root.focus({ preventScroll: true }); dragWindow(this, e); };
+  say(line) { this.setState((s) => ({ log: [...s.log, line].slice(-6) })); }
+
+  // boxes of the current screen, by row
+  layersNow() {
+    const { open } = this.state;
+    if (!open) return LAYERS.map((name, i) => ({ name, ids: IDS.filter((k) => M[k].layer === i) }));
+    const users = usersOf(open);
+    return [
+      { name: 'Used by', ids: users },
+      { name: 'Inside ' + open, ids: Object.keys(M[open].subs).map((s) => open + '/' + s) },
+      { name: open + ' uses', ids: Object.keys(M[open].deps).filter((d) => !users.includes(d)) }
+    ];
+  }
+  edgesNow() {
+    const { open } = this.state;
+    const out = [];
+    if (!open) { IDS.forEach((a) => Object.entries(M[a].deps).forEach(([b, n]) => out.push([a, b, n]))); return out; }
+    const names = Object.keys(M[open].subs);
+    names.forEach((s) => {
+      const sub = M[open].subs[s];
+      Object.entries(sub[2]).forEach(([d, n]) => out.push([open + '/' + s, d, n]));
+      sub[3].forEach((t) => out.push([open + '/' + s, open + '/' + t, 6]));
+    });
+    usersOf(open).forEach((u) => out.push([u, open + '/' + names[0], M[u].deps[open]]));
+    return out;
+  }
+
+  showSymbols(f, i, keepTrail) {
+    const list = symbolsOf(f);
+    const at = i ?? Math.max(0, list.findIndex((s) => s.kind === 'method' || s.kind === 'function'));
+    this.setState((st) => ({ file: f, sym: at, col: 1, side: 0, trail: keepTrail ? [...st.trail, [st.file, st.sym]] : [], open: f.split('/')[0], sel: folderOf(f) }));
+    if (!keepTrail) this.say('→ textDocument/documentSymbol');
+    this.say('→ ' + relations(f, at).request);
+  }
+  symMove(dx, dy) {
+    const { file, sym, col, side } = this.state;
+    const rel = relations(file, sym);
+    if (dx) {
+      const next = Math.max(0, Math.min(2, col + dx));
+      if (next === 1 || (next === 0 ? rel.left : rel.right).length) this.setState({ col: next, side: 0 });
+      return;
+    }
+    if (col === 1) return this.setState({ sym: Math.max(0, Math.min(symbolsOf(file).length - 1, sym + dy)) });
+    const list = col === 0 ? rel.left : rel.right;
+    this.setState({ side: Math.max(0, Math.min(list.length - 1, side + dy)) });
+  }
+  showSymbolAt(i) {
+    this.setState({ sym: i, col: 1, side: 0 });
+    this.say('→ ' + relations(this.state.file, i).request);
+  }
+  showFiles(id) {
+    const [m, s] = id.split('/');
+    const key = m + '/' + (s || Object.keys(M[m].subs)[0]);
+    this.setState({ file: LIST[key][0], col: 1, side: 0, past: [], sym: null, open: m, sel: key, search: null });
+  }
+  jump(f) {
+    this.setState((st) => ({ file: f, sym: null, col: 1, side: 0, past: [...st.past, st.file], open: f.split('/')[0], sel: folderOf(f) }));
+  }
+  fileMove(dx, dy) {
+    const { file, col, side } = this.state;
+    if (dx) {
+      const next = Math.max(0, Math.min(2, col + dx));
+      const list = next === 0 ? BY[file] : next === 2 ? IMP[file] : null;
+      if (list === null || (list && list.length)) this.setState({ col: next, side: 0 });
+      return;
+    }
+    if (col === 1) {
+      const files = LIST[folderOf(file)];
+      const i = Math.max(0, Math.min(files.length - 1, files.indexOf(file) + dy));
+      return this.setState({ file: files[i] });
+    }
+    const list = (col === 0 ? BY[file] : IMP[file]) || [];
+    this.setState({ side: Math.max(0, Math.min(list.length - 1, side + dy)) });
+  }
+  enter() {
+    const { sel, open, file, col, side } = this.state;
+    const { sym } = this.state;
+    if (file && sym !== null) {
+      if (col === 1) return this.openInEditor();
+      const rel = relations(file, sym);
+      const to = (col === 0 ? rel.left : rel.right)[side];
+      return this.showSymbols(to.file, to.i, true);
+    }
+    if (file) {
+      if (col === 1) return this.showSymbols(file);
+      return this.jump((col === 0 ? BY[file] : IMP[file])[side]);
+    }
+    if (sel.includes('/')) return this.showFiles(sel);
+    if (open === sel) return;
+    this.setState({ open: sel, sel: sel + '/' + Object.keys(M[sel].subs)[0] });
+  }
+  back() {
+    const { open, file, past, sym, trail } = this.state;
+    if (file && sym !== null) {
+      if (!trail.length) return this.setState({ sym: null, col: 1, side: 0 });
+      const [f, i] = trail[trail.length - 1];
+      return this.setState({ file: f, sym: i, col: 1, side: 0, trail: trail.slice(0, -1), open: f.split('/')[0], sel: folderOf(f) });
+    }
+    if (file && past.length) {
+      const prev = past[past.length - 1];
+      return this.setState({ file: prev, col: 1, side: 0, past: past.slice(0, -1), open: prev.split('/')[0], sel: folderOf(prev) });
+    }
+    if (file) return this.setState({ file: null });
+    if (open) this.setState({ open: null, sel: open });
+  }
+  openInEditor() {
+    if (this.state.file) return this.say('→ open src/' + this.state.file + (this.state.sym === null ? '' : ':' + (this.state.sym * 4 + 3)));
+    const id = this.state.sel;
+    const [m, s] = id.split('/');
+    this.say('→ open src/' + m + '/' + (s || Object.keys(M[m].subs)[0]) + '/index.ts');
+  }
+  followCursor() {
+    const [m, s] = EDITOR_FILES[this.state.follow % EDITOR_FILES.length];
+    if (this.state.file) {
+      const f = LIST[m + '/' + s][1];
+      this.setState((st) => ({ follow: st.follow + 1 }));
+      this.jump(f);
+      return this.say('← cursor in src/' + f);
+    }
+    this.setState((st) => ({ follow: st.follow + 1, open: st.open ? m : null, sel: st.open ? m + '/' + s : m }));
+    this.say('← cursor in src/' + m + '/' + s + '/');
+  }
+  matches(q) {
+    const all = [...IDS];
+    IDS.forEach((m) => Object.keys(M[m].subs).forEach((s) => all.push(m + '/' + s)));
+    Object.values(LIST).forEach((l) => all.push(...l));
+    return q ? all.filter((id) => id.toLowerCase().includes(q.toLowerCase())) : [];
+  }
+  goTo(id) {
+    const [m, s, f] = id.split('/');
+    if (f) { this.showFiles(m + '/' + s); return this.setState({ file: id, query: '' }); }
+    this.setState({ file: null, sym: null, open: s ? m : null, sel: id, search: null, query: '' });
+  }
+
+  move(dx, dy) {
+    const layers = this.layersNow();
+    const { sel } = this.state;
+    let row = layers.findIndex((l) => l.ids.includes(sel));
+    if (row < 0) row = 0;
+    const col = Math.max(0, layers[row].ids.indexOf(sel));
+    if (dx) {
+      const n = layers[row].ids.length;
+      return this.setState({ sel: layers[row].ids[(col + dx + n) % n] });
+    }
+    const next = layers[row + dy];
+    if (!next || !next.ids.length) return;
+    const mid = (l, i) => this.colX(l.ids.length, i);
+    const x = mid(layers[row], col);
+    let best = 0;
+    next.ids.forEach((_, i) => { if (Math.abs(mid(next, i) - x) < Math.abs(mid(next, best) - x)) best = i; });
+    this.setState({ sel: next.ids[best] });
+  }
+  colX(n, i) {
+    const gap = n > 5 ? 2 : 5;
+    const total = n * BW + (n - 1) * gap;
+    return Math.floor((MAIN - total) / 2) + i * (BW + gap);
+  }
+
+  onKey = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab') return;
+    const k = e.key;
+    const { search } = this.state;
+    if (search !== null) {
+      e.preventDefault();
+      if (k === 'Escape') this.setState({ search: null, query: '' });
+      else if (k === 'Enter') { const hit = this.matches(search)[0]; if (hit) this.goTo(hit); else this.setState({ search: null }); }
+      else if (k === 'Backspace') this.setState({ search: search.slice(0, -1) });
+      else if (k.length === 1) this.setState({ search: search + k });
+      return;
+    }
+    if (windowKey(this, k)) { e.preventDefault(); return; }
+    const step = (dx, dy) => (!this.state.file ? this.move(dx, dy) : this.state.sym === null ? this.fileMove(dx, dy) : this.symMove(dx, dy));
+    const map = {
+      ArrowLeft: () => step(-1, 0), h: () => step(-1, 0),
+      ArrowRight: () => step(1, 0), l: () => step(1, 0),
+      ArrowUp: () => step(0, -1), k: () => step(0, -1),
+      ArrowDown: () => step(0, 1), j: () => step(0, 1),
+      f: () => { if (!this.state.file) this.showFiles(this.state.sel); else this.setState({ sym: null, col: 1, side: 0 }); },
+      s: () => { const { file, sym } = this.state; if (file && sym === null) this.showSymbols(file); },
+      Enter: () => this.enter(), Escape: () => this.back(), Backspace: () => this.back(),
+      '/': () => this.setState({ search: '' }),
+      c: () => this.setState((s) => ({ heat: !s.heat })),
+      o: () => this.openInEditor(),
+      e: () => this.followCursor()
+    };
+    if (map[k]) { e.preventDefault(); map[k](); }
+  };
+
+  renderVals() {
+    const { sel, open, heat, search, size } = this.state;
+    const { buf, put, raw, shade, fill, card, sheet, frame, windowAt, flush } = stage(this.wins, this.state.wins);
+    const fit = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+    const center = (t, n) => { const s = fit(t, n); const l = Math.floor((n - s.length) / 2); return ' '.repeat(l) + s + ' '.repeat(n - l - s.length); };
+
+    // title bar
+    fill(0, 0, COLS, 1, '#0a1226');
+    put(0, 0, ' ◆ project-explorer ', C.bg, C.cyan);
+    const crumbs = ['shop-platform', ...(this.state.file ? this.state.file.split('/') : open ? [open] : [])];
+    put(22, 0, crumbs.join(' › '), C.fg);
+    put(76, 0, IDS.length + ' modules · ' + sum(IDS.map((k) => M[k].files)).toLocaleString('en-US') + ' files · made up', C.dim);
+    put(COLS - 27, 0, ' ● nvim connected (simul.) ', C.green);
+    const { file, col, side, sym } = this.state;
+    frame(0, 1, MAIN, ROWS - 4, sym !== null && file ? 'Symbols: ' + nameOf(file) : file ? 'Files: ' + folderOf(file) + '/' : open ? 'Module: ' + open : 'Module map');
+
+      // links of the selected file, through a trunk in each gap
+      const wires = (cy, ys, itemX1, itemX2, bus, endX1, endX2, color) => {
+        if (!ys.length) return;
+        const bits = {};
+        const mark = (x, y, b) => { bits[x + ',' + y] = (bits[x + ',' + y] || 0) | b; };
+        const hl = (a, b, y) => { for (let x = a; x <= b; x++) mark(x, y, (x > a ? 4 : 0) | (x < b ? 8 : 0)); };
+        const top = Math.min(cy, ...ys), bottom = Math.max(cy, ...ys);
+        for (let y = top; y <= bottom; y++) mark(bus, y, (y > top ? 1 : 0) | (y < bottom ? 2 : 0));
+        ys.forEach((y) => hl(Math.min(itemX1, itemX2), Math.max(itemX1, itemX2), y));
+        hl(Math.min(endX1, endX2), Math.max(endX1, endX2), cy);
+        Object.entries(bits).forEach(([key, b]) => { const [x, y] = key.split(',').map(Number); put(x, y, LINE[b], color); });
+      };
+    if (!file) {
+    // positions
+    const layers = this.layersNow();
+    const tops = open ? [5, 16, 28] : [4, 12, 20, 28];
+    const box = {};
+    layers.forEach((l, row) => {
+      l.ids.forEach((id, i) => { box[id] = { x: this.colX(l.ids.length, i), y: tops[row], row }; });
+    });
+
+    // edges: only those of the selected item
+    const bits = {};
+    const color = {};
+    const mark = (x, y, b, col) => { const key = x + ',' + y; bits[key] = (bits[key] || 0) | b; color[key] = col; };
+    const hline = (x1, x2, y, col) => { const a = Math.min(x1, x2), b = Math.max(x1, x2); for (let x = a; x <= b; x++) mark(x, y, (x > a ? 4 : 0) | (x < b ? 8 : 0), col); };
+    const vline = (y1, y2, x, col) => { const a = Math.min(y1, y2), b = Math.max(y1, y2); for (let y = a; y <= b; y++) mark(x, y, (y > a ? 1 : 0) | (y < b ? 2 : 0), col); };
+    const blocked = (x, r1, r2) => Object.values(box).some((b) => b.row > r1 && b.row < r2 && x >= b.x - 1 && x <= b.x + BW);
+    const channel = (x, r1, r2) => { for (let d = 0; d < MAIN; d++) for (const c of [x - d, x + d]) if (c > 1 && c < MAIN - 2 && !blocked(c, r1, r2)) return c; return x; };
+    const rel = {};
+    const isCycle = (a, b) => !open && inCycle(a, b);
+    this.edgesNow().forEach(([a, b, n]) => {
+      if (a !== sel && b !== sel) return;
+      const A = box[a], B = box[b];
+      if (!A || !B) return;
+      const out = a === sel;
+      const col = isCycle(a, b) ? C.red : out ? C.yellow : C.magenta;
+      const other = out ? b : a;
+      rel[other] = { col, text: (out ? '▼ uses ' : '▲ used ') + n };
+      if (isCycle(a, b)) rel[other].text = '⇄ cycle ' + n;
+      const off = out ? 7 : 9;
+      const ax = A.x + off, bx = B.x + off;
+      if (A.row === B.row) {
+        const y = A.y + (out ? 5 : 6);
+        vline(A.y + 4, y, ax, col); hline(ax, bx, y, col); vline(y, B.y + 4, bx, col);
+        return;
+      }
+      const [U, L, ux, lx] = A.row < B.row ? [A, B, ax, bx] : [B, A, bx, ax];
+      const y1 = U.y + (out ? 4 : 5);
+      const y2 = L.y - (out ? 3 : 2);
+      vline(U.y + 4, y1, ux, col);
+      if (L.row - U.row === 1) {
+        hline(ux, lx, y1, col); vline(y1, L.y - 1, lx, col);
+      } else {
+        const cx = channel(Math.round((ux + lx) / 2), U.row, L.row);
+        hline(ux, cx, y1, col); vline(y1, y2, cx, col); hline(cx, lx, y2, col); vline(y2, L.y - 1, lx, col);
+      }
+    });
+    Object.values(box).forEach((b) => { shade(b.x + 1, b.y + 4, BW, 1); shade(b.x + BW, b.y + 1, 1, 3); });
+    Object.entries(bits).forEach(([key, b]) => { const [x, y] = key.split(',').map(Number); put(x, y, LINE[b], color[key]); });
+    layers.forEach((l, row) => put(3, tops[row] - 2, ' ' + l.name + ' ', C.dim, '#111b38'));
+
+    // boxes
+    const found = new Set(this.matches(search));
+    const outlineCard = (x, y, color, go) => {
+      put(x, y, '╭' + '─'.repeat(BW - 2) + '╮', color, '', go);
+      [1, 2].forEach((i) => { put(x, y + i, '│', color, '', go); put(x + BW - 1, y + i, '│', color, '', go); });
+      put(x, y + 3, '╰' + '─'.repeat(BW - 2) + '╯', color, '', go);
+    };
+    Object.entries(box).forEach(([id, b]) => {
+      const isSub = id.includes('/');
+      const [m, s] = id.split('/');
+      const info = isSub ? M[m].subs[s] : null;
+      const files = isSub ? info[0] : M[m].files;
+      const churn = isSub ? info[1] : M[m].churn;
+      const selected = id === sel;
+      const r = rel[id];
+      const cyc = !isSub && CYCLES.some((p) => p.includes(id));
+      const border = selected ? C.cyan : found.has(id) ? C.green : r ? r.col : C.faint;
+      const go = () => (selected ? this.enter() : this.setState({ sel: id }));
+      const hot = churn >= (isSub ? 80 : 150) ? '#8a2b4d' : churn >= (isSub ? 40 : 60) ? '#5b3a63' : '';
+      const rowBg = heat ? hot : '';
+      const name = (isSub ? s + '/' : id) + (cyc ? ' ⇄' : '');
+      const third = r ? r.text : heat ? churn + ' commits' : files + ' files';
+      if (selected) { card(b.x, b.y, BW, 4, C.cyan, true, go); } else { fill(b.x, b.y, BW, 4, r ? mix(SURF, r.col, 0.12) : SURF); outlineCard(b.x, b.y, border, go); }
+      put(b.x + 1, b.y + 1, center(name, BW - 2), selected ? C.bg : C.fg, selected ? C.cyan : rowBg, go);
+      put(b.x + 1, b.y + 2, center(third, BW - 2), r ? r.col : heat && hot ? C.fg : C.dim, rowBg, go);
+    });
+    put(3, ROWS - 4, ' ▼ depends on ', C.yellow); put(19, ROWS - 4, ' ▲ is used by ', C.magenta); put(36, ROWS - 4, ' ⇄ cycle ', C.red);
+
+    // details panel
+    const PX = MAIN + 1, PW = 40;
+    frame(PX, 1, PW, 28, 'Details');
+    frame(PX, 29, PW, 10, 'Editor: Neovim');
+    let y = 3;
+    const line = (t, fg, go) => { if (y < 28) put(PX + 2, y, fit(t, PW - 4), fg, '', go); y++; };
+    const pair = (name, n, fg, go, max, color) => {
+      const bar = Math.max(1, Math.round((n / max) * 10));
+      if (y < 28) { put(PX + 18, y, '━'.repeat(bar), color); put(PX + 18 + bar, y, '─'.repeat(10 - bar), C.faint); put(PX + 29, y, String(n).padStart(4), C.dim); }
+      line('  ' + fit(name, 13).padEnd(13), fg, go);
+    };
+    const [m, s] = sel.split('/');
+    const info = s ? M[m].subs[s] : null;
+    line(sel + (s ? '/' : ''), C.cyan);
+    line((s ? info[0] : M[m].files) + ' files · ' + (s ? info[1] : M[m].churn) + ' commits/90d', C.dim);
+    const sortd = (o) => Object.entries(o).sort((a, b) => b[1] - a[1]);
+    const usedBy = {};
+    this.edgesNow().forEach(([a, b, n]) => { if (b === sel) usedBy[a] = n; });
+    const deps = {};
+    this.edgesNow().forEach(([a, b, n]) => { if (a === sel) deps[b] = n; });
+    const section = (title, obj, fg) => {
+      y++; line(title + ' (' + Object.keys(obj).length + ')', fg);
+      const max = Math.max(1, ...Object.values(obj));
+      sortd(obj).slice(0, 7).forEach(([id, n]) => pair(id.replace(open + '/', './'), n, C.fg, () => this.goTo(id), max, fg));
+      const more = Object.keys(obj).length - 7;
+      if (more > 0) line('  … more ' + more, C.dim);
+    };
+    section('▼ Depends on', deps, C.yellow);
+    section('▲ Used by', usedBy, C.magenta);
+    this.state.log.forEach((t, i) => put(PX + 2, 31 + i, fit(t, PW - 4), t.startsWith('→') ? C.cyan : t.startsWith('←') ? C.green : C.dim));
+
+    } else if (sym !== null) {
+      const list = symbolsOf(file);
+      const rel = relations(file, sym);
+      const TOP = 5, H = 30, W = 32;
+      const cut = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+      const KIND = { class: C.yellow, interface: C.green, type: C.green, method: C.fg, function: C.fg, field: C.dim };
+      const text = (s) => (s.depth ? '  ' : '') + (s.kind === 'class' || s.kind === 'interface' || s.kind === 'type' ? s.kind + ' ' + s.name : s.kind === 'field' ? '· ' + s.name : s.name + '()');
+      [1, 37, 73].forEach((x) => sheet(x, 2, 34, 36));
+      put(38, 3, 'Symbols of the file (' + list.length + ')', C.cyan);
+      list.forEach((s, i) => {
+        const on = i === sym;
+        put(38, TOP + i, (' ' + text(s)).padEnd(W), on && col === 1 ? C.bg : on ? C.cyan : KIND[s.kind], on && col === 1 ? C.cyan : on ? ROW_ON : '', () => (on ? this.openInEditor() : this.showSymbolAt(i)));
+      });
+      const column = (x, title, items, at, active, color) => {
+        put(x, 3, title + ' (' + items.length + ')', color);
+        const start = Math.max(0, Math.min(at - 15, items.length - H));
+        const ys = [];
+        items.slice(start, start + H).forEach((it, i) => {
+          const on = start + i === at;
+          put(x, TOP + i, (' ' + cut(it.label, W - 2)).padEnd(W), on && active ? C.bg : on ? C.cyan : C.fg, on && active ? C.cyan : on ? ROW_ON : '', () => this.showSymbols(it.file, it.i, true));
+          ys.push(TOP + i);
+        });
+        if (start > 0) put(x, TOP - 1, ' ↑ ' + start + ' above', C.dim);
+        if (items.length > start + H) put(x, TOP + H, ' ↓ ' + (items.length - start - H) + ' below', C.dim);
+        if (!items.length) put(x, TOP, ' none', C.dim);
+        return ys;
+      };
+      const left = column(2, rel.up, rel.left, col === 0 ? side : 0, col === 0, C.magenta);
+      const right = column(74, rel.down, rel.right, col === 2 ? side : 0, col === 2, C.yellow);
+      wires(TOP + sym, left, 34, 36, 36, 36, 37, C.magenta);
+      wires(TOP + sym, right, 72, 73, 72, 70, 72, C.yellow);
+
+      const PX = MAIN + 1, PW = 40;
+      frame(PX, 1, PW, 28, 'Symbol');
+      frame(PX, 29, PW, 10, 'LSP via Neovim');
+      const line = (y, t, fg) => put(PX + 2, y, cut(t, PW - 4), fg);
+      const s = list[sym];
+      line(3, s.owner ? s.owner + '.' + s.name : s.name, C.cyan);
+      line(4, s.kind + ' · line ' + (sym * 4 + 3), C.dim);
+      line(5, file, C.dim);
+      line(7, 'Query used', C.fg);
+      line(8, rel.request, C.green);
+      line(10, rel.up.slice(2) + ': ' + rel.left.length, C.magenta);
+      line(11, rel.down.slice(2) + ': ' + rel.right.length, C.yellow);
+      const full = col === 1 ? null : (col === 0 ? rel.left : rel.right)[side];
+      if (full) { line(20, 'Selected:', C.dim); line(21, full.label, C.fg); line(22, 'enter goes to it', C.dim); }
+      else { line(20, 'enter opens in the editor', C.dim); line(21, '← → changes column', C.dim); line(22, 'esc goes back', C.dim); }
+      this.state.log.forEach((t, i) => put(PX + 2, 31 + i, cut(t, PW - 4), t.startsWith('→') ? C.cyan : t.startsWith('←') ? C.green : C.dim));
+    } else {
+      const folder = folderOf(file);
+      const files = LIST[folder];
+      const by = BY[file] || [], imp = IMP[file] || [];
+      const TOP = 5, H = 30, W = 32;
+      const short = (f) => (folderOf(f) === folder ? './' + nameOf(f) : f.split('/')[0] === folder.split('/')[0] ? f.split('/').slice(1).join('/') : f);
+      const tail = (t, n) => (t.length > n ? '…' + t.slice(t.length - n + 1) : t);
+      const windowOf = (n, i) => Math.max(0, Math.min(i - Math.floor(H / 2), n - H));
+      const column = (x, title, list, at, active, color, go) => {
+        put(x, 3, title + ' (' + list.length + ')', color);
+        const start = windowOf(list.length, at);
+        const ys = [];
+        list.slice(start, start + H).forEach((f, i) => {
+          const index = start + i, on = index === at;
+          const label = tail(x === 38 ? nameOf(f) : short(f), W - 2);
+          put(x, TOP + i, (' ' + label).padEnd(W), on && active ? C.bg : on ? C.cyan : C.fg, on && active ? C.cyan : on ? ROW_ON : '', go(f, index));
+          ys.push(TOP + i);
+        });
+        if (start > 0) put(x, TOP - 1, ' ↑ ' + start + ' above', C.dim);
+        if (list.length > start + H) put(x, TOP + H, ' ↓ ' + (list.length - start - H) + ' below', C.dim);
+        if (!list.length) put(x, TOP, ' none', C.dim);
+        return ys;
+      };
+      [1, 37, 73].forEach((x) => sheet(x, 2, 34, 36));
+      const at = files.indexOf(file);
+      const left = column(2, '▲ Who imports', by, col === 0 ? side : 0, col === 0, C.magenta, (f) => () => this.jump(f));
+      column(38, 'Files of the folder', files, at, col === 1, C.cyan, (f) => () => (f === file ? this.openInEditor() : this.setState({ file: f, col: 1, side: 0 })));
+      const right = column(74, '▼ What it imports', imp, col === 2 ? side : 0, col === 2, C.yellow, (f) => () => this.jump(f));
+      const cy = TOP + at - windowOf(files.length, at);
+      wires(cy, left, 34, 36, 36, 36, 37, C.magenta);
+      wires(cy, right, 72, 73, 72, 70, 72, C.yellow);
+
+      const PX = MAIN + 1, PW = 40;
+      frame(PX, 1, PW, 28, 'File');
+      frame(PX, 29, PW, 10, 'Editor: Neovim');
+      const line = (y, t, fg) => put(PX + 2, y, tail(t, PW - 4), fg);
+      line(3, nameOf(file), C.cyan);
+      line(4, 'src/' + folder + '/', C.dim);
+      line(6, '▲ imported by ' + by.length + ' file(s)', C.magenta);
+      line(7, '▼ imports ' + imp.length + ' file(s)', C.yellow);
+      line(9, 'Modules that use this file', C.fg);
+      const mods = {};
+      by.forEach((f) => { const m = f.split('/')[0]; mods[m] = (mods[m] || 0) + 1; });
+      const ranked = Object.entries(mods).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      ranked.forEach(([m, n], i) => line(10 + i, '  ' + m.padEnd(PW - 12) + String(n).padStart(4), C.fg));
+      if (!ranked.length) line(10, '  none', C.dim);
+      const full = col === 1 ? null : (col === 0 ? by : imp)[side];
+      if (full) { line(20, 'Selected:', C.dim); line(21, full, C.fg); line(22, 'enter goes to it', C.dim); }
+      else { line(20, 'enter shows the symbols', C.dim); line(21, '← → changes column', C.dim); line(22, 'o opens in the editor', C.dim); }
+      this.state.log.forEach((t, i) => put(PX + 2, 31 + i, fit(t, PW - 4), t.startsWith('→') ? C.cyan : t.startsWith('←') ? C.green : C.dim));
+    }
+
+    flush();
+    const wa = this.state.wins.active;
+    fill(0, ROWS - 2, COLS, 2, '#0a1226');
+    put(1, ROWS - 2, wa === null ? ' NORMAL ' : ' WINDOW ', C.bg, wa === null ? C.cyan : '#a56bff');
+    put(11, ROWS - 2, wa !== null ? 'arrows move window ' + (wa + 1) + ' · w next · enter ends · 0 puts back' : file && sym !== null ? 'only the links of the selected symbol' : file ? 'only the links of the selected file' : heat ? 'heat on: stronger background = more commits' : 'click the screen to use the keys · drag windows by title', C.dim);
+    let x = 1;
+    [['←↑↓→', 'move', null], ['enter', 'open', () => this.enter()], ['esc', 'back', () => this.back()], ['/', 'search', () => this.setState({ search: '' })],
+      ['f', 'files', () => { if (!this.state.file) this.showFiles(this.state.sel); else this.setState({ sym: null, col: 1, side: 0 }); }], ['s', 'symbols', () => { if (this.state.file && this.state.sym === null) this.showSymbols(this.state.file); }], ['c', 'heat', () => this.setState((st) => ({ heat: !st.heat }))], ['o', 'editor', () => this.openInEditor()], ['e', 'cursor', () => this.followCursor()], ['1', '', () => windowKey(this, '1')], ['2', 'windows', () => windowKey(this, '2')], ['w', 'move', () => windowKey(this, 'w')]].forEach(([key, label, go]) => {
+      put(x, ROWS - 1, ' ' + key + ' ', C.cyan, KEY, go);
+      put(x + key.length + 2, ROWS - 1, ' ' + label, C.fg, '', go);
+      x += key.length + label.length + (label ? 5 : 3);
+    });
+
+    // search palette, over everything
+    if (search !== null) {
+      const hits = this.matches(search);
+      const W = 76, H = 15, X = 37, Y = 8;
+      shade(0, 0, COLS, ROWS, 0.55);
+      windowAt(X, Y, W, H, 'Search', '', true);
+      raw(X + 3, Y + 2, '› ' + search + '█', C.green, '', null);
+      raw(X + 1, Y + 3, '─'.repeat(W - 2), C.faint, '', null);
+      if (!hits.length) raw(X + 3, Y + 5, search ? 'nothing found' : 'type a module, folder or file', C.dim, '', null);
+      hits.slice(0, 8).forEach((id, i) => {
+        const kind = ['module', 'folder', 'file'][id.split('/').length - 1];
+        raw(X + 2, Y + 4 + i, (' ' + kind).padEnd(10) + fit(id, W - 16).padEnd(W - 14), i ? C.fg : C.bg, i ? '' : C.cyan, () => this.goTo(id));
+      });
+      raw(X + 3, Y + H - 2, (hits.length ? hits.length + ' found · ' : '') + 'enter opens the first · esc cancels', C.dim, '', null);
+    }
+
+    const rows = buf.map((cells) => {
+      const segs = [];
+      cells.forEach((c) => {
+        const last = segs[segs.length - 1];
+        // different boxes do different things, so they do not mix
+        if (last && last.fg === c.fg && last.bg === c.bg && last.go === c.go) last.text += c.ch;
+        else segs.push({ fg: c.fg, bg: c.bg, go: c.go, text: c.ch });
+      });
+      return { segs: segs.map((g) => ({ text: g.text, go: g.go, plain: !g.go, style: `display: inline-block; width: ${g.text.length}ch; height: 1.25em; overflow: hidden; vertical-align: top; margin: 0; padding: 0; border: 0; font: inherit; line-height: inherit; white-space: pre; text-align: left; color: ${g.fg}; background: ${g.bg || 'transparent'}` })) };
+    });
+    const fs = Math.max(8, Math.min((size.w - 16) / (COLS * 0.605), (size.h - 12) / (ROWS * 1.25)));
+    return { rows, screenStyle: `font-size: ${fs.toFixed(2)}px; line-height: 1.25; width: ${COLS}ch; flex: none; font-variant-ligatures: none`, setRoot: this.setRoot, onKey: this.onKey, keepFocus: this.keepFocus };
+  }
+}
+</script>
+</body>
+</html>

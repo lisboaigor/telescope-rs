@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/dark-synthwave.toml
+# Author: Peter Retzlaff
+# License: MIT. See licenses/dark-synthwave.txt
+
+text = "#ffffff"
+soft = "#c2c5de"
+dim = "#848bbd"
+faint = "#3d3d3d"
+focus = "#40c4ff"
+outgoing = "#ffab40"
+incoming = "#ff7edb"
+cycle = "#ff5252"
+ok = "#1afc65"
+hottest = "#ff8b39"
+
+background = "#000000"
+horizon = "#080808"
+grid = "#1f1f1f"
+veil = "#000000"
+window = "#0b0b0b"
+card = "#1e1e1e"
+card-focus = "#164357"
+
+keyword = "#fede5d"
+comment = "#848bbd"
+string = "#ff8b39"
+literal = "#f97e72"
+type = "#fe4450"
+function = "#36f9f6"

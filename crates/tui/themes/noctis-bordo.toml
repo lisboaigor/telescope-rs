@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/noctis_bordo.toml
+# Author: Joseph Harrison-Lim
+# License: MIT. See licenses/noctis.txt
+
+text = "#cbbec2"
+soft = "#9e989a"
+dim = "#717171"
+faint = "#574e51"
+focus = "#16a3b6"
+outgoing = "#d5971a"
+incoming = "#ba8baf"
+cycle = "#d67e5c"
+ok = "#49e9a6"
+hottest = "#d68b3b"
+
+background = "#322a2d"
+horizon = "#2d2629"
+grid = "#443c3f"
+veil = "#1b1719"
+window = "#2b2427"
+card = "#2c2528"
+card-focus = "#28535c"
+
+keyword = "#ba8baf"
+comment = "#717171"
+string = "#49e9a6"
+literal = "#7060eb"
+type = "#b0b0ff"
+function = "#16a3b6"

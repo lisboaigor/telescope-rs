@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/peachpuff.toml
+# Author: geonove
+# License: Vim, says its author. Helix: licenses/helix.txt
+
+text = "#ffffff"
+soft = "#91e8c5"
+dim = "#23d18b"
+faint = "#4b4b4d"
+focus = "#11a8cd"
+outgoing = "#e5e510"
+incoming = "#d670d6"
+cycle = "#f14c4c"
+ok = "#23d18b"
+hottest = "#eb992e"
+
+background = "#121214"
+horizon = "#101012"
+grid = "#2e2e31"
+veil = "#0a0a0b"
+window = "#0f0f12"
+card = "#000000"
+card-focus = "#124553"
+
+keyword = "#e5e510"
+comment = "#23d18b"
+string = "#cd3131"
+literal = "#cd3131"
+type = "#0dbc79"
+function = "#11a8cd"

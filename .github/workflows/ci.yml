@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  # The release runs these checks first.
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # To compare with the base of the pull request.
+          fetch-depth: 0
+      - run: rustup toolchain install stable --component clippy,rustfmt
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace --no-fail-fast
+      - name: Rules of the project
+        run: cargo run -q -- check .
+      - name: Nothing new against the rules
+        if: github.event_name == 'pull_request'
+        run: cargo run -q -- check --base "origin/$BASE" .
+        env:
+          BASE: ${{ github.base_ref }}

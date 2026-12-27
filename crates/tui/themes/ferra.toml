@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ferra.toml
+# Author: Casper Rogild Storm
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#fecdb2"
+soft = "#c3a398"
+dim = "#88797e"
+faint = "#5e504d"
+focus = "#7dd9fc"
+outgoing = "#f5d76e"
+incoming = "#f6b6c9"
+cycle = "#e06b75"
+ok = "#b1b695"
+hottest = "#ffa07a"
+
+background = "#2b292d"
+horizon = "#272529"
+grid = "#443d3d"
+veil = "#181719"
+window = "#252327"
+card = "#383539"
+card-focus = "#4d424b"
+
+keyword = "#d1d1e0"
+comment = "#88797e"
+string = "#b1b695"
+literal = "#b1b695"
+type = "#f6b6c9"
+function = "#ffa07a"

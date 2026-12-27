@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/zed_onedark.toml
+# Author: EricHenry
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c8ccd4"
+soft = "#9fa3ac"
+dim = "#757a85"
+faint = "#4e525a"
+focus = "#73ade9"
+outgoing = "#dfc184"
+incoming = "#b477cf"
+cycle = "#d07277"
+ok = "#a1c181"
+hottest = "#bf956a"
+
+background = "#282c33"
+horizon = "#24282e"
+grid = "#3b3f46"
+veil = "#16181c"
+window = "#22262c"
+card = "#2f343e"
+card-focus = "#425871"
+
+keyword = "#b477cf"
+comment = "#757a85"
+string = "#a1c181"
+literal = "#bf956a"
+type = "#6eb4bf"
+function = "#73ade9"

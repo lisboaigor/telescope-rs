@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/hazyland.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#eee4ff"
+soft = "#b2a4bf"
+dim = "#756380"
+faint = "#4b4450"
+focus = "#8cc9fb"
+outgoing = "#fbe88c"
+incoming = "#eee4ff"
+cycle = "#fb9b8c"
+ok = "#8cfba2"
+hottest = "#fbc28c"
+
+background = "#171219"
+horizon = "#151017"
+grid = "#312b35"
+veil = "#0d0a0e"
+window = "#140f15"
+card = "#26202c"
+card-focus = "#3f5066"
+
+keyword = "#eee4ff"
+comment = "#756380"
+string = "#f9bbff"
+literal = "#eee4ff"
+type = "#eee4ff"
+function = "#ff8fc4"

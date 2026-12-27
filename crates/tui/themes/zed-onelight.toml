@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/zed_onelight.toml
+# Author: EricHenry
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#383a41"
+soft = "#616267"
+dim = "#8a8b8e"
+faint = "#cbccce"
+focus = "#3882b7"
+outgoing = "#ad6e25"
+incoming = "#a449ab"
+cycle = "#d36151"
+ok = "#5c9350"
+hottest = "#c0683b"
+
+background = "#fafafa"
+horizon = "#f4f4f4"
+grid = "#e3e3e4"
+veil = "#cdcdcd"
+window = "#f1f1f1"
+card = "#eaeaed"
+card-focus = "#b8d1e3"
+
+keyword = "#a449ab"
+comment = "#8a8b8e"
+string = "#5f9753"
+literal = "#ad6e25"
+type = "#3882b7"
+function = "#5b79e3"

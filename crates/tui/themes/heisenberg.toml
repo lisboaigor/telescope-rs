@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/heisenberg.toml
+# Author: IrishMaestro
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#32c9fa"
+soft = "#788db6"
+dim = "#bd5173"
+faint = "#0c303c"
+focus = "#32c9fa"
+outgoing = "#f7b90c"
+incoming = "#bd5173"
+cycle = "#c32101"
+ok = "#00ff80"
+hottest = "#ff8f40"
+
+background = "#000000"
+horizon = "#020608"
+grid = "#06181e"
+veil = "#000000"
+window = "#02090b"
+card = "#041b0e"
+card-focus = "#114455"
+
+keyword = "#009669"
+comment = "#bd5173"
+string = "#32c9fa"
+literal = "#f7b90c"
+type = "#32c9fa"
+function = "#00ff80"

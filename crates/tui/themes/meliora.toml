@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/meliora.toml
+# Author: Ramojus Lapinskas
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#dad7d5"
+soft = "#a5a385"
+dim = "#707035"
+faint = "#4a4745"
+focus = "#76b1c9"
+outgoing = "#c9b58e"
+incoming = "#a49db9"
+cycle = "#d29595"
+ok = "#707035"
+hottest = "#cea592"
+
+background = "#1c1917"
+horizon = "#191715"
+grid = "#33302e"
+veil = "#0f0e0d"
+window = "#181514"
+card = "#252220"
+card-focus = "#302d2b"
+
+keyword = "#cbab8a"
+comment = "#707035"
+string = "#c9b58e"
+literal = "#b494af"
+type = "#c2b4a8"
+function = "#a49db9"

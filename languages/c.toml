@@ -1,0 +1,60 @@
+name = "C and C++"
+files = ["c", "h", "cc", "cpp", "cxx", "hh", "hpp", "hxx", "ipp", "inl"]
+main = ["main.c", "main.cpp", "main.cc"]
+library = '^(?:(?:sys|net|arpa|netinet|linux|asm|bits|experimental)/|(?<name>\w+)/)'
+
+[text]
+line_comments = ["//"]
+block_comments = [["/*", "*/"]]
+strings = ['"', "'"]
+keywords = [
+  "auto", "bool", "break", "case", "catch", "char", "class", "const", "constexpr", "continue",
+  "default", "delete", "do", "double", "else", "enum", "explicit", "extern", "final", "float", "for",
+  "friend", "goto", "if", "inline", "int", "long", "mutable", "namespace", "new", "noexcept",
+  "nullptr", "operator", "override", "private", "protected", "public", "register", "return", "short",
+  "signed", "sizeof", "static", "struct", "switch", "template", "this", "throw", "try", "typedef",
+  "typename", "union", "unsigned", "using", "virtual", "void", "volatile", "while", "define",
+  "include", "ifdef", "ifndef", "endif", "pragma",
+]
+
+[[declares]]
+kind = "Module"
+pattern = '^[ \t]*(?:inline[ \t]+)?namespace[ \t]+(?<name>[\w:]+)[ \t]*\{?[ \t]*$'
+
+[[declares]]
+kind = "Enum"
+pattern = '^[ \t]*(?:typedef[ \t]+)?enum[ \t]+(?:(?:class|struct)[ \t]+)?(?<name>\w+)[^;(){}=]*\{'
+
+[[declares]]
+kind = "Struct"
+pattern = '^[ \t]*(?:typedef[ \t]+)?(?:struct|union)[ \t]+(?<name>\w+)[^;(){}=]*\{'
+
+[[declares]]
+kind = "Class"
+pattern = '^[ \t]*class[ \t]+(?:[A-Z_]+[ \t]+)?(?<name>\w+)[^;(){}=]*\{'
+
+[[declares]]
+kind = "TypeAlias"
+pattern = '^[ \t]*using[ \t]+(?<name>\w+)[ \t]*='
+
+[[declares]]
+kind = "Function"
+pattern = '^[ \t]*(?:[A-Za-z_][\w:<>,]*[ \t*&]+)+(?:\w+::)*(?<name>~?\w+)[ \t]*\([^;{}]*\)[^;{}()]*\{'
+public = '^[ \t]*(?:[^s]|s[^t]|st[^a]|sta[^t])'
+
+[[declares]]
+kind = "Constant"
+pattern = '^#[ \t]*define[ \t]+(?<name>[A-Z]\w*)[ \t]+\S'
+
+[[imports]]
+pattern = '^[ \t]*#[ \t]*(?:include|import)[ \t]*["<](?<path>[^">\n]+)[">]'
+to = "file"
+
+[[manifests]]
+file = "CMakeLists.txt"
+name = '(?i)^project[ \t]*\(\s*(?<name>[\w-]+)'
+
+# Without the index in the background, which clangd writes in the project.
+[server]
+command = ["clangd", "--background-index=false"]
+language_id = "cpp"

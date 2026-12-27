@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/kanagawa-lotus.toml
+# Author: vmanolop
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#181825"
+soft = "#52525f"
+dim = "#8b8c98"
+faint = "#c6c5c8"
+focus = "#086187"
+outgoing = "#a98400"
+incoming = "#43098a"
+cycle = "#e82424"
+ok = "#2e8b57"
+hottest = "#a34100"
+
+background = "#fdfcfb"
+horizon = "#f7f6f5"
+grid = "#e2e1e1"
+veil = "#cfcfce"
+window = "#f4f3f2"
+card = "#f7ece1"
+card-focus = "#b7c5d8"
+
+keyword = "#43098a"
+comment = "#8b8c98"
+string = "#0d267d"
+literal = "#861657"
+type = "#006a6a"
+function = "#086187"

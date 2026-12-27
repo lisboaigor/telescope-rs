@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/spacebones_light.toml
+# Author: Koen Van der Auwera
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#655370"
+soft = "#6b6071"
+dim = "#837e84"
+faint = "#d7d0d1"
+focus = "#397ebe"
+outgoing = "#847a67"
+incoming = "#6c3163"
+cycle = "#e0211d"
+ok = "#2a8a6b"
+hottest = "#b24d42"
+
+background = "#fbf8ef"
+horizon = "#f5f2e9"
+grid = "#e9e4e0"
+veil = "#cecbc4"
+window = "#f2efe7"
+card = "#d1dcdf"
+card-focus = "#b9cede"
+
+keyword = "#3a81c3"
+comment = "#837e84"
+string = "#2b8e6e"
+literal = "#6c3163"
+type = "#6c3163"
+function = "#715ab1"

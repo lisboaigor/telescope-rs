@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/andromeda.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d5ced9"
+soft = "#bbb8c0"
+dim = "#a0a1a7"
+faint = "#4e4e57"
+focus = "#00b0ff"
+outgoing = "#ffe66d"
+incoming = "#c74ded"
+cycle = "#fc644d"
+ok = "#96e072"
+hottest = "#ff9f2e"
+
+background = "#23262e"
+horizon = "#202229"
+grid = "#383a43"
+veil = "#131519"
+window = "#1e2128"
+card = "#2e323d"
+card-focus = "#3d4352"
+
+keyword = "#c74ded"
+comment = "#a0a1a7"
+string = "#96e072"
+literal = "#f39c12"
+type = "#ffe66d"
+function = "#ffe66d"

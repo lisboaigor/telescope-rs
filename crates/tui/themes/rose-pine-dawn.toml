@@ -1,0 +1,24 @@
+# Rosé Pine Dawn: https://rosepinetheme.com
+# Gold, rose and foam are darker than in the original, to be read as text.
+
+inherits = "rose-pine"
+
+horizon = "overlay"
+veil = "highlight-high"
+
+[palette]
+text = "#575279"
+subtle = "#6a6685"
+gray = "#8a8499"
+highlight-high = "#cecacd"
+highlight-med = "#dfdad9"
+overlay = "#f2e9e1"
+surface = "#fffaf3"
+base = "#faf4ed"
+selection = "#cfe0e3"
+love = "#b4637a"
+gold = "#b06f12"
+rose = "#bd5f5a"
+leaf = "#4f7f62"
+foam = "#3f7d88"
+iris = "#806a9b"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/noctis.toml
+# Author: 0rphee
+# License: MIT. See licenses/noctis.txt
+
+text = "#b1cace"
+soft = "#86a8ac"
+dim = "#5b858b"
+faint = "#2a4d51"
+focus = "#47ace8"
+outgoing = "#ffd800"
+incoming = "#918cff"
+cycle = "#e34e1b"
+ok = "#48e9a7"
+hottest = "#ffa864"
+
+background = "#00262a"
+horizon = "#002226"
+grid = "#153a3e"
+veil = "#001517"
+window = "#002124"
+card = "#073a40"
+card-focus = "#0d6772"
+
+keyword = "#df769b"
+comment = "#5b858b"
+string = "#48e9a7"
+literal = "#918cff"
+type = "#ffa864"
+function = "#47ace8"

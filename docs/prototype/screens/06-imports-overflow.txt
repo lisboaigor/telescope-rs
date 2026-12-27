@@ -1,0 +1,42 @@
+ ◆ project-explorer   shop-platform › checkout › cart › index.ts                170 files in the module · made up           ● nvim connected (simul.)
+╭─ cart/ ────────── 3 ─╮┏━━·Import graph     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ━━┓ ╭─ All the links ────────────────── 1 ─╮
+│                      │    g imports    t folders    s contents                                             │                                      │
+│ index                │                                                                                     │ ▲ Who imports (15)                   │
+│ cartStore            │   ·     ·     ·     ·     ·  ▲ Imported by index (15)   ·     ·     ·     ·     ·   │   web/pages/pageService.ts           │
+│ addItem              │                                                                                     │   web/pages/pageRepository4.ts       │
+│ removeItem           │  ╭────────────────╮   ╭────────────────╮   ╭────────────────╮   ╭────────────────╮  │   web/pages/pageValidator8.ts        │
+│ cartTotals           │  │  pageService   │ · │pageRepository4 │   │ pageValidator8 │ · │      +12       │  │   web/pages/pageConfig12.ts          │
+│ CartPage             │  │   web/pages    │   │   web/pages    │   │   web/pages    │   │see the next on…│  │   web/pages/pageHelpers16.ts         │
+│ CartDrawer           │  ╰────────────────╯   ╰────────────────╯   ╰────────────────╯   ╰────────────────╯  │   web/pages/pageHandler3.ts          │
+│ useCart              │   ·     · │   ·     ·     ·    │·     ·     ·     · │   ·     ·     ·    │·     ·   │   mobile-api/routes/routeService.ts  │
+│ cartApi              │           │                    │                    │                    │          │ …bile-api/routes/routeRepository4.ts │
+│ coupons              │           └────────────────────┴─────────┬──────────┴────────────────────┘          │ …obile-api/routes/routeValidator8.ts │
+│ addItem2             │   ·     ·     ·     ·     ·     ·     ·  │  ·     ·     ·     ·     ·     ·     ·   │   mobile-api/routes/routeHelpers4.ts │
+│ removeItem2          │                                          │                                          │   … more 5                           │
+│ cartTotals2          │                                          │                                          │                                      │
+│ CartPage2            │   ·     ·     ·     ·     ·     ·     ·  ▼  ·     ·     ·     ·     ·     ·     ·   │ ▼ What it imports (0)                │
+│ CartDrawer2          │                           ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓                            │                                      │
+│ useCart2             │                           ┃           index            ┃                            ╰──────────────────────────────────────╯
+│ cartApi2             │   ·     ·     ·     ·     ┃     src/checkout/cart/     ┃·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+│ coupons2             │                           ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+│ cartStore2           │
+│ addItem2             │   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+│ removeItem3          │
+│ cartTotals3          │
+│ CartPage3            │   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+│ CartDrawer3          │
+│ useCart3             │
+│ cartApi3             │   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+│ coupons3             │                                    no file                                          ╭─ Editor: Neovim ───────────────── 2 ─╮
+│ cartStore3           │                                                                                     │                                      │
+│ addItem3             │   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·   │ ✓ connected to the Neovim socket     │
+│ removeItem3          │                                                                                     │ · waiting for events                 │
+│ cartTotals4          │                                 ▼ index imports (0)                                 │                                      │
+│ CartPage4            │   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·   ╰──────────────────────────────────────╯
+│ CartDrawer4          │
+│ useCart4             │
+│ ↓ 38 below           │   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+╰──────────────────────╯┗━━                                                                              ━━┛
+
+  NORMAL   enter opens in the editor · ↑ ↓ goes to the neighbors
+  ←↑↓→  move  enter  open  esc  back  n  next  p  previous  f  folder  [  prev. module  ]  next module  o  editor  1-3  windows  w  move

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/serika-dark.toml
+# Author: VuiMuich
+# License: MIT. See licenses/serika.txt
+
+text = "#d1d0c5"
+soft = "#b4b4b0"
+dim = "#929496"
+faint = "#585959"
+focus = "#11a8cd"
+outgoing = "#e2b714"
+incoming = "#be9ec9"
+cycle = "#da7e87"
+ok = "#bcd5a8"
+hottest = "#dd8a3c"
+
+background = "#323437"
+horizon = "#2d2f32"
+grid = "#454748"
+veil = "#1b1d1e"
+window = "#2b2d2f"
+card = "#494c50"
+card-focus = "#275b6a"
+
+keyword = "#e29da7"
+comment = "#929496"
+string = "#d1d0c5"
+literal = "#be9ec9"
+type = "#e2b714"
+function = "#bcd5a8"

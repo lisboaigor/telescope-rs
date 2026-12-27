@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/github_dark_high_contrast.toml
+# Author: OwOSwordsman
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#f0f3f6"
+soft = "#c2c5c8"
+dim = "#94979a"
+faint = "#414347"
+focus = "#91cbff"
+outgoing = "#f0b72f"
+incoming = "#dbb7ff"
+cycle = "#ff6a69"
+ok = "#26cd4d"
+hottest = "#fe9a2d"
+
+background = "#0a0c10"
+horizon = "#111317"
+grid = "#26282c"
+veil = "#060709"
+window = "#14161a"
+card = "#272b33"
+card-focus = "#384d61"
+
+keyword = "#ff9492"
+comment = "#f0f3f6"
+string = "#addcff"
+literal = "#91cbff"
+type = "#ffb757"
+function = "#dbb7ff"

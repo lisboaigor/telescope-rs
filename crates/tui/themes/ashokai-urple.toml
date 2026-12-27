@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ashokai_urple.toml
+# Author: = "TeriyakiBomb"
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#efeaff"
+soft = "#adabc3"
+dim = "#6b6c86"
+faint = "#524e5d"
+focus = "#7ac3ff"
+outgoing = "#fbc664"
+incoming = "#9983d7"
+cycle = "#ff5d5d"
+ok = "#5f7a57"
+hottest = "#ff9647"
+
+background = "#211d2a"
+horizon = "#1e1a26"
+grid = "#3a3644"
+veil = "#121017"
+window = "#1c1924"
+card = "#2b2437"
+card-focus = "#493a77"
+
+keyword = "#7ac3ff"
+comment = "#6b6c86"
+string = "#ff9647"
+literal = "#9983d7"
+type = "#9983d7"
+function = "#7aea92"

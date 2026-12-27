@@ -1,0 +1,61 @@
+name = "Kotlin"
+files = ["kt", "kts"]
+main = ["Main.kt", "Application.kt", "App.kt"]
+library = '^(?:(?:java|javax|kotlin)\.|(?<name>\w+(?:\.\w+)?))'
+
+[text]
+line_comments = ["//"]
+block_comments = [["/*", "*/"]]
+strings = ['"""', '"', "'"]
+keywords = [
+  "abstract", "actual", "annotation", "as", "break", "by", "catch", "class", "companion", "const",
+  "constructor", "continue", "data", "do", "else", "enum", "expect", "final", "finally", "for",
+  "fun", "if", "import", "in", "infix", "init", "inline", "inner", "interface", "internal", "is",
+  "lateinit", "object", "open", "operator", "out", "override", "package", "private", "protected",
+  "public", "reified", "return", "sealed", "super", "suspend", "this", "throw", "try", "typealias",
+  "val", "value", "var", "vararg", "when", "where", "while",
+]
+
+[[declares]]
+kind = "Enum"
+pattern = '^[ \t]*(?:\w+[ \t]+)*enum[ \t]+class[ \t]+(?<name>\w+)'
+public = '^[ \t]*(?:public|enum|expect|actual)\b'
+
+[[declares]]
+kind = "Interface"
+pattern = '^[ \t]*(?:(?:public|private|internal|protected|sealed|fun|expect|actual)[ \t]+)*interface[ \t]+(?<name>\w+)'
+public = '^[ \t]*(?:public|sealed|fun|expect|actual|interface)\b'
+
+[[declares]]
+kind = "Class"
+pattern = '^[ \t]*(?:(?:public|private|internal|protected|abstract|open|final|sealed|data|inner|value|annotation|companion|expect|actual)[ \t]+)*(?:class|object)[ \t]+(?<name>\w+)'
+public = '^[ \t]*(?:public|abstract|open|final|sealed|data|value|annotation|expect|actual|class|object)\b'
+
+[[declares]]
+kind = "Function"
+pattern = '^[ \t]*(?:(?:public|private|internal|protected|abstract|open|final|override|suspend|inline|infix|operator|tailrec|expect|actual)[ \t]+)*fun[ \t]+(?:<[^>\n]*>[ \t]*)?(?:[\w<>?, ]+\.)?(?<name>\w+)[ \t]*\('
+public = '^[ \t]*(?:public|abstract|open|final|override|suspend|inline|infix|operator|tailrec|expect|actual|fun)\b'
+
+[[declares]]
+kind = "TypeAlias"
+pattern = '^(?:\w+[ \t]+)*typealias[ \t]+(?<name>\w+)'
+
+[[declares]]
+kind = "Constant"
+pattern = '^(?:(?:public|private|internal|const)[ \t]+)*val[ \t]+(?<name>\w+)'
+public = '^(?:public|const|val)\b'
+
+[[imports]]
+pattern = '^import[ \t]+(?<path>\w+(?:\.\w+)*)'
+to = "package"
+
+[package]
+pattern = '^package[ \t]+(?<name>[\w.]+)'
+family = "jvm"
+shares_all = true
+
+[[manifests]]
+file = "build.gradle.kts"
+
+[[manifests]]
+file = "build.gradle"

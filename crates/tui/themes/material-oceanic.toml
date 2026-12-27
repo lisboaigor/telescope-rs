@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/material_oceanic.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#b0bec5"
+soft = "#98a9b1"
+dim = "#768b95"
+faint = "#46575c"
+focus = "#89ddff"
+outgoing = "#ffcb6b"
+incoming = "#c792ea"
+cycle = "#ff5370"
+ok = "#c3e88d"
+hottest = "#f78c6c"
+
+background = "#25363b"
+horizon = "#213135"
+grid = "#36464c"
+veil = "#141e20"
+window = "#202e33"
+card = "#314549"
+card-focus = "#395b65"
+
+keyword = "#c792ea"
+comment = "#768b95"
+string = "#c3e88d"
+literal = "#ffcb6b"
+type = "#c792ea"
+function = "#82aaff"

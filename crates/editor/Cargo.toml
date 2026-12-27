@@ -1,0 +1,15 @@
+[package]
+name = "telescope-rs-editor"
+description = "Opens files in the editor in use and asks where the cursor is."
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+telescope-rs-core.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

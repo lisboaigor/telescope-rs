@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/flexoki_light.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#100f0f"
+soft = "#4f4e4a"
+dim = "#8e8c85"
+faint = "#c6c3ba"
+focus = "#205ea6"
+outgoing = "#ad8301"
+incoming = "#5e409d"
+cycle = "#af3029"
+ok = "#66800b"
+hottest = "#bc5215"
+
+background = "#fffcf0"
+horizon = "#f9f6ea"
+grid = "#e2e0d5"
+veil = "#d1cfc5"
+window = "#f6f3e8"
+card = "#f2f0e5"
+card-focus = "#dad8ce"
+
+keyword = "#66800b"
+comment = "#8e8c85"
+string = "#24837b"
+literal = "#5e409d"
+type = "#ad8301"
+function = "#bc5215"

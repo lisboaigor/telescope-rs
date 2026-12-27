@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/gruvbox_material_dark_soft.toml
+# License: MIT, says its author. Helix: licenses/helix.txt
+
+text = "#d4be98"
+soft = "#c0b098"
+dim = "#9d8f82"
+faint = "#595248"
+focus = "#5ab3d4"
+outgoing = "#d8a657"
+incoming = "#d3869b"
+cycle = "#ec746e"
+ok = "#89b482"
+hottest = "#e78a4e"
+
+background = "#32302f"
+horizon = "#2d2b2a"
+grid = "#45413c"
+veil = "#1b1a1a"
+window = "#2b2928"
+card = "#504945"
+card-focus = "#405d67"
+
+keyword = "#ea6962"
+comment = "#9d8f82"
+string = "#89b482"
+literal = "#d3869b"
+type = "#d8a657"
+function = "#a9b665"

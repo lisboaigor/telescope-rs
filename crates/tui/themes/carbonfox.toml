@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/carbonfox.toml
+# Author: github.com/ETCaton
+# License: MIT. See licenses/carbonfox.txt
+
+text = "#f2f4f8"
+soft = "#b2bac4"
+dim = "#738091"
+faint = "#4b4b4c"
+focus = "#52bdff"
+outgoing = "#d5a633"
+incoming = "#be95ff"
+cycle = "#ee5396"
+ok = "#25be6a"
+hottest = "#e27c65"
+
+background = "#161616"
+horizon = "#141414"
+grid = "#303131"
+veil = "#0c0c0c"
+window = "#131313"
+card = "#2a2a2a"
+card-focus = "#525253"
+
+keyword = "#be95ff"
+comment = "#738091"
+string = "#25be6a"
+literal = "#3ddbd9"
+type = "#08bdba"
+function = "#8cb6ff"

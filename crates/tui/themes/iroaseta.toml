@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/iroaseta.toml
+# Author: YardQuit
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#dadada"
+soft = "#aeb2b8"
+dim = "#838a97"
+faint = "#3e4146"
+focus = "#45b1e8"
+outgoing = "#ffba00"
+incoming = "#d2a8ff"
+cycle = "#fa7970"
+ok = "#81be83"
+hottest = "#ff9000"
+
+background = "#0d1117"
+horizon = "#0c0f15"
+grid = "#26292e"
+veil = "#07090d"
+window = "#0b0f14"
+card = "#000000"
+card-focus = "#7533bd"
+
+keyword = "#fa7970"
+comment = "#838a97"
+string = "#45b1e8"
+literal = "#45b1e8"
+type = "#dadada"
+function = "#d2a8ff"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/gruvbox_dark_hard.toml
+# Author: Sven-Hendrik Haase
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#ebdbb2"
+soft = "#beaf93"
+dim = "#928374"
+faint = "#4e4d44"
+focus = "#538e91"
+outgoing = "#fabd2f"
+incoming = "#d3869b"
+cycle = "#fb4934"
+ok = "#689d6a"
+hottest = "#fe8019"
+
+background = "#1d2021"
+horizon = "#1a1d1e"
+grid = "#363632"
+veil = "#101212"
+window = "#191c1c"
+card = "#3c3836"
+card-focus = "#2f4547"
+
+keyword = "#fb4934"
+comment = "#928374"
+string = "#b8bb26"
+literal = "#d3869b"
+type = "#fabd2f"
+function = "#b8bb26"

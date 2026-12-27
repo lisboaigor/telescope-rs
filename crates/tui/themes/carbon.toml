@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/carbon.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#a8a8a8"
+soft = "#8a8a8a"
+dim = "#6c6c6c"
+faint = "#393939"
+focus = "#82cfff"
+outgoing = "#f1c21b"
+incoming = "#be95ff"
+cycle = "#ffa4a9"
+ok = "#6fdc8c"
+hottest = "#f8b362"
+
+background = "#161616"
+horizon = "#141414"
+grid = "#282828"
+veil = "#0c0c0c"
+window = "#131313"
+card = "#262626"
+card-focus = "#525252"
+
+keyword = "#82cfff"
+comment = "#6c6c6c"
+string = "#a7f0ba"
+literal = "#08bdba"
+type = "#08bdba"
+function = "#78a9ff"

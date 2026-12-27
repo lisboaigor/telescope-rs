@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ayu_mirage.toml
+# Author: André Sá
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#cccac2"
+soft = "#a0a1a1"
+dim = "#747881"
+faint = "#494c53"
+focus = "#73d0ff"
+outgoing = "#ffcc77"
+incoming = "#dfbfff"
+cycle = "#f28779"
+ok = "#d5ff80"
+hottest = "#ffad66"
+
+background = "#1f2430"
+horizon = "#1c202b"
+grid = "#343842"
+veil = "#11141a"
+window = "#1b1f29"
+card = "#2f333d"
+card-focus = "#3c5e76"
+
+keyword = "#ffad66"
+comment = "#747881"
+string = "#d5ff80"
+literal = "#dfbfff"
+type = "#73d0ff"
+function = "#ffcc77"

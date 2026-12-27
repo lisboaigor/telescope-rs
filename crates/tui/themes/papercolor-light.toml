@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/papercolor-light.toml
+# Author: Soc Virnyl Estela
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#444444"
+soft = "#5f5f5f"
+dim = "#7a7a7a"
+faint = "#c5c5c5"
+focus = "#007da2"
+outgoing = "#bc5300"
+incoming = "#8700af"
+cycle = "#af0000"
+ok = "#008700"
+hottest = "#c75800"
+
+background = "#eeeeee"
+horizon = "#e8e8e8"
+grid = "#dadada"
+veil = "#c3c3c3"
+window = "#e6e6e6"
+card = "#d0d0d0"
+card-focus = "#9dc8d4"
+
+keyword = "#d70087"
+comment = "#7a7a7a"
+string = "#5d8400"
+literal = "#c75800"
+type = "#d70087"
+function = "#444444"

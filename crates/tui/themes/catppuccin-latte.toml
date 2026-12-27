@@ -1,0 +1,27 @@
+# Catppuccin Latte: https://catppuccin.com
+# Yellow, green and peach are darker than in the original, to be read as text.
+
+inherits = "catppuccin-mocha"
+
+soft = "subtext1"
+dim = "overlay2"
+card = "crust"
+grid = "surface1"
+veil = "surface2"
+
+[palette]
+text = "#4c4f69"
+subtext1 = "#5c5f77"
+overlay2 = "#7c7f93"
+surface2 = "#acb0be"
+surface1 = "#bcc0cc"
+selection = "#c3d3f7"
+base = "#eff1f5"
+mantle = "#e6e9ef"
+crust = "#dce0e8"
+mauve = "#8839ef"
+red = "#d20f39"
+peach = "#d9500b"
+yellow = "#a86a12"
+green = "#33821f"
+blue = "#1e66f5"

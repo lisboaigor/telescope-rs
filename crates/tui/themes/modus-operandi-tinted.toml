@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/modus_operandi_tinted.toml
+# Author: Alexis Mousset
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#000000"
+soft = "#400000"
+dim = "#7f0000"
+faint = "#bfbcb6"
+focus = "#005e8b"
+outgoing = "#553d00"
+incoming = "#7c318f"
+cycle = "#a60000"
+ok = "#005000"
+hottest = "#884900"
+
+background = "#fbf7f0"
+horizon = "#f5f1ea"
+grid = "#ddd9d3"
+veil = "#cecbc5"
+window = "#f2eee8"
+card = "#efe9dd"
+card-focus = "#c9b9b0"
+
+keyword = "#531ab6"
+comment = "#7f0000"
+string = "#3548cf"
+literal = "#0000b0"
+type = "#005f5f"
+function = "#721045"

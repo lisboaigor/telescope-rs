@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/gruvbox_light_soft.toml
+# Author: Twinkle
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#3c3836"
+soft = "#5c544c"
+dim = "#7c6f63"
+faint = "#c6bb9c"
+focus = "#076678"
+outgoing = "#956110"
+incoming = "#8f3f71"
+cycle = "#9d0006"
+ok = "#407856"
+hottest = "#bb510c"
+
+background = "#f2e5bc"
+horizon = "#ecdfb7"
+grid = "#dcd0ac"
+veil = "#c6bc9a"
+window = "#eaddb5"
+card = "#d5c4a1"
+card-focus = "#bdae93"
+
+keyword = "#9d0006"
+comment = "#7c6f63"
+string = "#79740e"
+literal = "#8f3f71"
+type = "#9a6411"
+function = "#79740e"

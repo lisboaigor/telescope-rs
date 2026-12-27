@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/github_dark_dimmed.toml
+# Author: OwOSwordsman
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#adbac7"
+soft = "#929eac"
+dim = "#768390"
+faint = "#434a53"
+focus = "#6cb6ff"
+outgoing = "#c69026"
+incoming = "#dcbdfb"
+cycle = "#e5534b"
+ok = "#57ab5a"
+hottest = "#cc6b2c"
+
+background = "#22272e"
+horizon = "#1f2329"
+grid = "#333940"
+veil = "#131519"
+window = "#1d2228"
+card = "#2d333b"
+card-focus = "#1b4b91"
+
+keyword = "#f47067"
+comment = "#768390"
+string = "#96d0ff"
+literal = "#6cb6ff"
+type = "#f69d50"
+function = "#dcbdfb"

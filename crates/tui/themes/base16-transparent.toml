@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/base16_transparent.toml
+# Author: GreasySlug
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c8c8c8"
+soft = "#a4a4a4"
+dim = "#7f7f80"
+faint = "#3e3e40"
+focus = "#29b8db"
+outgoing = "#f5f543"
+incoming = "#d670d6"
+cycle = "#f14c4c"
+ok = "#23d18b"
+hottest = "#f3a048"
+
+background = "#121214"
+horizon = "#101012"
+grid = "#28282a"
+veil = "#0a0a0b"
+window = "#0f0f12"
+card = "#222225"
+card-focus = "#1a4a58"
+
+keyword = "#d670d6"
+comment = "#c8c8c8"
+string = "#23d18b"
+literal = "#e5e510"
+type = "#f5f543"
+function = "#3b8eea"

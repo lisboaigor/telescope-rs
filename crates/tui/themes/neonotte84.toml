@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/neonotte84.toml
+# Author: b52es
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#cdd6f4"
+soft = "#98a8c0"
+dim = "#647a8c"
+faint = "#414353"
+focus = "#65cdfb"
+outgoing = "#ffd866"
+incoming = "#f578de"
+cycle = "#ff7ea2"
+ok = "#9feb99"
+hottest = "#ea8743"
+
+background = "#151520"
+horizon = "#13131d"
+grid = "#2b2c39"
+veil = "#0c0c12"
+window = "#12121c"
+card = "#272836"
+card-focus = "#42455d"
+
+keyword = "#f578de"
+comment = "#647a8c"
+string = "#9feb99"
+literal = "#ea8743"
+type = "#ffd866"
+function = "#7bb1ff"

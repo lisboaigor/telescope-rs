@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/dracula_at_night.toml
+# Author: Sam Sartor
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#f8f8f2"
+soft = "#adb5cb"
+dim = "#6272a4"
+faint = "#464b4d"
+focus = "#8be9fd"
+outgoing = "#ffb86c"
+incoming = "#bd93f9"
+cycle = "#ff5555"
+ok = "#50fa7b"
+hottest = "#ff8660"
+
+background = "#0e1419"
+horizon = "#0d1217"
+grid = "#2a2f33"
+veil = "#080b0e"
+window = "#0c1115"
+card = "#21222c"
+card-focus = "#385c67"
+
+keyword = "#ff79c6"
+comment = "#6272a4"
+string = "#f1fa8c"
+literal = "#bd93f9"
+type = "#8be9fd"
+function = "#50fa7b"

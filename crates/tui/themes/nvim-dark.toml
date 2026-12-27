@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/nvim-dark.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#e0e2ea"
+soft = "#bec0c7"
+dim = "#9b9ea4"
+faint = "#45474d"
+focus = "#8cf8f7"
+outgoing = "#fce094"
+incoming = "#f2d7fe"
+cycle = "#ffc0b9"
+ok = "#b3f6c0"
+hottest = "#fed0a6"
+
+background = "#14161b"
+horizon = "#121418"
+grid = "#2c2e34"
+veil = "#0b0c0f"
+window = "#111317"
+card = "#2c2e33"
+card-focus = "#3d6366"
+
+keyword = "#e0e2ea"
+comment = "#9b9ea4"
+string = "#b3f6c0"
+literal = "#e0e2ea"
+type = "#e0e2ea"
+function = "#8cf8f7"

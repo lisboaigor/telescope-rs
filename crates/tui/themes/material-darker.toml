@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/material_darker.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#b0bec5"
+soft = "#949b9f"
+dim = "#797979"
+faint = "#434748"
+focus = "#89ddff"
+outgoing = "#ffcb6b"
+incoming = "#c792ea"
+cycle = "#ff5370"
+ok = "#c3e88d"
+hottest = "#ff9800"
+
+background = "#212121"
+horizon = "#1e1e1e"
+grid = "#323435"
+veil = "#121212"
+window = "#1c1c1c"
+card = "#323232"
+card-focus = "#404040"
+
+keyword = "#c792ea"
+comment = "#797979"
+string = "#c3e88d"
+literal = "#ffcb6b"
+type = "#c792ea"
+function = "#82aaff"

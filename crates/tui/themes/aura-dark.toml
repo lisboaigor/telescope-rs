@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/aura-dark.toml
+# Author: elainabialkowski
+# License: MIT. See licenses/aura.txt
+
+text = "#edecee"
+soft = "#adacae"
+dim = "#6d6d6d"
+faint = "#49484e"
+focus = "#82e2ff"
+outgoing = "#ffca85"
+incoming = "#a277ff"
+cycle = "#ff6767"
+ok = "#61ffca"
+hottest = "#ff9876"
+
+background = "#15141b"
+horizon = "#131218"
+grid = "#2f2e34"
+veil = "#0c0b0f"
+window = "#121117"
+card = "#1f1a27"
+card-focus = "#3d375e"
+
+keyword = "#a277ff"
+comment = "#6d6d6d"
+string = "#61ffca"
+literal = "#61ffca"
+type = "#82e2ff"
+function = "#ffca85"

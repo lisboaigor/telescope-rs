@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ayu_light.toml
+# Author: André Sá
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#5c6166"
+soft = "#69717a"
+dim = "#828c9a"
+faint = "#d4d5d6"
+focus = "#428ca4"
+outgoing = "#b27724"
+incoming = "#9b74c2"
+cycle = "#d26363"
+ok = "#6b8f00"
+hottest = "#c26d43"
+
+background = "#fafafa"
+horizon = "#f4f4f4"
+grid = "#e7e8e8"
+veil = "#cdcdcd"
+window = "#f1f1f1"
+card = "#e7eaed"
+card-focus = "#d8d8d7"
+
+keyword = "#ce7433"
+comment = "#828c9a"
+string = "#6f9400"
+literal = "#9f77c7"
+type = "#338ecf"
+function = "#b97b25"

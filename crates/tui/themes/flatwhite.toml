@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/flatwhite.toml
+# Author: Alexander Brevig
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#605a52"
+soft = "#766c5d"
+dim = "#93836c"
+faint = "#d3cec9"
+focus = "#4087c6"
+outgoing = "#af7809"
+incoming = "#614c61"
+cycle = "#ff1414"
+ok = "#25943b"
+hottest = "#d7460f"
+
+background = "#f7f3ee"
+horizon = "#f1ede8"
+grid = "#e5e1db"
+veil = "#cbc7c3"
+window = "#eeeae6"
+card = "#e9e5e0"
+card-focus = "#c7d7e4"
+
+keyword = "#614c61"
+comment = "#93836c"
+string = "#525643"
+literal = "#4c5361"
+type = "#605a52"
+function = "#605a52"

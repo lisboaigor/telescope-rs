@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/onedarker.toml
+# Author: nuid32
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#abb2bf"
+soft = "#8b939a"
+dim = "#6b7375"
+faint = "#3a3d42"
+focus = "#519fdf"
+outgoing = "#d5b06b"
+incoming = "#b668cd"
+cycle = "#d05c65"
+ok = "#7da869"
+hottest = "#d19a66"
+
+background = "#16181a"
+horizon = "#141617"
+grid = "#282a2e"
+veil = "#0c0d0e"
+window = "#131516"
+card = "#252d30"
+card-focus = "#2a465d"
+
+keyword = "#b668cd"
+comment = "#6b7375"
+string = "#7da869"
+literal = "#d19a66"
+type = "#d5b06b"
+function = "#abb2bf"

@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/nord-night.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c0c5cf"
+soft = "#a0a8b7"
+dim = "#818ba0"
+faint = "#4a4e58"
+focus = "#88c0d0"
+outgoing = "#ebcb8b"
+incoming = "#b48ead"
+cycle = "#c97980"
+ok = "#a3be8c"
+hottest = "#d08770"
+
+background = "#252933"
+horizon = "#21252e"
+grid = "#383c46"
+veil = "#14171c"
+window = "#20232c"
+card = "#3b4252"
+card-focus = "#4c566a"
+
+keyword = "#81a1c1"
+comment = "#818ba0"
+string = "#a3be8c"
+literal = "#ebcb8b"
+type = "#8fbcbb"
+function = "#88c0d0"

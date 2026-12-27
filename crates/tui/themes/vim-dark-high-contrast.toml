@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/vim_dark_high_contrast.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c1c9d2"
+soft = "#959eac"
+dim = "#697386"
+faint = "#2e3032"
+focus = "#7fd3ed"
+outgoing = "#d97917"
+incoming = "#c96ed0"
+cycle = "#ed5f74"
+ok = "#1ea672"
+hottest = "#e36c46"
+
+background = "#000000"
+horizon = "#060607"
+grid = "#171819"
+veil = "#000000"
+window = "#090909"
+card = "#111111"
+card-focus = "#3e4043"
+
+keyword = "#d97917"
+comment = "#697386"
+string = "#ed5f74"
+literal = "#ed5f74"
+type = "#1ea672"
+function = "#7fd3ed"

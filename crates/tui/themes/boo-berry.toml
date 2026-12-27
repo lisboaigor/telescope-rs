@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/boo_berry.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c7b8e0"
+soft = "#a892be"
+dim = "#886c9c"
+faint = "#5c4c70"
+focus = "#77c3e1"
+outgoing = "#e3c0a8"
+incoming = "#c78dfc"
+cycle = "#d678b5"
+ok = "#7fc9ab"
+hottest = "#dc9cae"
+
+background = "#3a2a4d"
+horizon = "#342645"
+grid = "#4b3b5f"
+veil = "#20172a"
+window = "#322442"
+card = "#2b1c3d"
+card-focus = "#4f5e7f"
+
+keyword = "#d678b5"
+comment = "#886c9c"
+string = "#e3c0a8"
+literal = "#e3c0a8"
+type = "#c78dfc"
+function = "#7fc9ab"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/vesper.toml
+# Author: IwantHappiness
+# License: MIT. See licenses/vesper.txt
+
+text = "#ffffff"
+soft = "#c5c5c5"
+dim = "#8b8b8b"
+faint = "#494949"
+focus = "#97e0fd"
+outgoing = "#ffc799"
+incoming = "#eac3fd"
+cycle = "#ff8080"
+ok = "#99ffe4"
+hottest = "#ffa38c"
+
+background = "#101010"
+horizon = "#0e0e0e"
+grid = "#2d2d2d"
+veil = "#090909"
+window = "#0e0e0e"
+card = "#1c1c1c"
+card-focus = "#666666"
+
+keyword = "#a0a0a0"
+comment = "#8b8b8b"
+string = "#99ffe4"
+literal = "#ffc799"
+type = "#ffc799"
+function = "#ffc799"

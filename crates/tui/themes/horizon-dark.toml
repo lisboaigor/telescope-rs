@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/horizon-dark.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d5d8da"
+soft = "#a0a3b6"
+dim = "#6c6f93"
+faint = "#484b51"
+focus = "#25b2bc"
+outgoing = "#efb41b"
+incoming = "#b877db"
+cycle = "#e95678"
+ok = "#27d796"
+hottest = "#fab795"
+
+background = "#1c1e26"
+horizon = "#191b22"
+grid = "#32343c"
+veil = "#0f1015"
+window = "#181a21"
+card = "#16161c"
+card-focus = "#353747"
+
+keyword = "#b877db"
+comment = "#6c6f93"
+string = "#fab795"
+literal = "#fab795"
+type = "#fab795"
+function = "#25b2bc"

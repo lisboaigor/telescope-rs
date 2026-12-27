@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/rose_pine_moon.toml
+# Author: Rosé Pine
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#e0def4"
+soft = "#a9a6bf"
+dim = "#726e89"
+faint = "#504e64"
+focus = "#3e8fb0"
+outgoing = "#f6c177"
+incoming = "#c4a7e7"
+cycle = "#eb6f92"
+ok = "#8cc38d"
+hottest = "#f09884"
+
+background = "#232136"
+horizon = "#201e31"
+grid = "#3a384d"
+veil = "#13121e"
+window = "#1e1c2e"
+card = "#2a273f"
+card-focus = "#44415a"
+
+keyword = "#3e8fb0"
+comment = "#726e89"
+string = "#f6c177"
+literal = "#f6c177"
+type = "#9ccfd8"
+function = "#ea9a97"

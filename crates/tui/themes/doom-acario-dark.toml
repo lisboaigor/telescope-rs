@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/doom_acario_dark.toml
+# Author: Luna
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c3dbe5"
+soft = "#9ca8ae"
+dim = "#767676"
+faint = "#393f48"
+focus = "#3679d8"
+outgoing = "#d8b941"
+incoming = "#864ada"
+cycle = "#d83441"
+ok = "#79d836"
+hottest = "#d85f00"
+
+background = "#0d0e16"
+horizon = "#0c0d14"
+grid = "#23272f"
+veil = "#07080c"
+window = "#0b0c13"
+card = "#1d2029"
+card-focus = "#1b3258"
+
+keyword = "#d83441"
+comment = "#767676"
+string = "#79d836"
+literal = "#d85f00"
+type = "#3679d8"
+function = "#d8b941"

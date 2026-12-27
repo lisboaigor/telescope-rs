@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/voxed.toml
+# Author: rojebd
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#ffffff"
+soft = "#c6c2c0"
+dim = "#8c8681"
+faint = "#555556"
+focus = "#11a8cd"
+outgoing = "#ffcf56"
+incoming = "#b784a3"
+cycle = "#f22b29"
+ok = "#7ddf64"
+hottest = "#d5896f"
+
+background = "#1f1f21"
+horizon = "#1c1c1e"
+grid = "#3a3a3c"
+veil = "#111112"
+window = "#1b1b1c"
+card = "#25262b"
+card-focus = "#1a4e5b"
+
+keyword = "#ffcf56"
+comment = "#8c8681"
+string = "#e76b74"
+literal = "#b784a3"
+type = "#3b8eea"
+function = "#b784a3"

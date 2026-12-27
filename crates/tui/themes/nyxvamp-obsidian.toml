@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/nyxvamp-obsidian.toml
+# Author: zoedsoupe
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c0c0ce"
+soft = "#9391a5"
+dim = "#66627d"
+faint = "#2e363d"
+focus = "#7fafd7"
+outgoing = "#d5b880"
+incoming = "#f5c2e7"
+cycle = "#d78284"
+ok = "#8fbf8f"
+hottest = "#d8a080"
+
+background = "#000a0f"
+horizon = "#061015"
+grid = "#172026"
+veil = "#000608"
+window = "#091218"
+card = "#1e1e20"
+card-focus = "#2e2e30"
+
+keyword = "#f5c2e7"
+comment = "#66627d"
+string = "#8fbf8f"
+literal = "#f28fad"
+type = "#a0a0d0"
+function = "#7fafd7"

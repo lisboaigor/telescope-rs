@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/hex_lavender.toml
+# Author: portalsurfer
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#e3e4e3"
+soft = "#a0a3b1"
+dim = "#5d637f"
+faint = "#494a48"
+focus = "#29bbff"
+outgoing = "#ffbf00"
+incoming = "#8e80de"
+cycle = "#ff0900"
+ok = "#57ff89"
+hottest = "#ff6400"
+
+background = "#181a17"
+horizon = "#161715"
+grid = "#30322f"
+veil = "#0d0e0d"
+window = "#151614"
+card = "#0e0e0d"
+card-focus = "#1e5166"
+
+keyword = "#878480"
+comment = "#5d637f"
+string = "#878480"
+literal = "#a0c7cf"
+type = "#7b89a3"
+function = "#9db2b8"

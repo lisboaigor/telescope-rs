@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/yellowed.toml
+# Author: Gael Lopes Da Silva
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#ffffff"
+soft = "#b7b7b7"
+dim = "#6f6f6f"
+faint = "#595959"
+focus = "#0092ff"
+outgoing = "#ff9c00"
+incoming = "#ff80f4"
+cycle = "#d14040"
+ok = "#378b1d"
+hottest = "#e86e20"
+
+background = "#242424"
+horizon = "#202020"
+grid = "#3e3e3e"
+veil = "#141414"
+window = "#1f1f1f"
+card = "#2a2a2a"
+card-focus = "#3f3f3f"
+
+keyword = "#ffd900"
+comment = "#6f6f6f"
+string = "#378b1d"
+literal = "#ffd900"
+type = "#ffffff"
+function = "#ffffff"

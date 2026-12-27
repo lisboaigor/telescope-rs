@@ -1,0 +1,67 @@
+name = "C#"
+files = ["cs"]
+main = ["Program.cs", "Startup.cs"]
+library = '^(?:System(?:\.|$)|(?<name>\w+(?:\.\w+)?))'
+
+[text]
+line_comments = ["//"]
+block_comments = [["/*", "*/"]]
+strings = ['"""', '"', "'"]
+keywords = [
+  "abstract", "as", "async", "await", "base", "bool", "break", "byte", "case", "catch", "char",
+  "class", "const", "continue", "decimal", "default", "delegate", "do", "double", "else", "enum",
+  "event", "explicit", "extern", "finally", "fixed", "float", "for", "foreach", "get", "goto", "if",
+  "implicit", "in", "init", "int", "interface", "internal", "is", "lock", "long", "namespace", "new",
+  "object", "operator", "out", "override", "params", "partial", "private", "protected", "public",
+  "readonly", "record", "ref", "required", "return", "sealed", "set", "short", "sizeof", "static",
+  "string", "struct", "switch", "this", "throw", "try", "typeof", "uint", "ulong", "unsafe",
+  "ushort", "using", "var", "virtual", "void", "volatile", "when", "where", "while", "with", "yield",
+]
+
+[[declares]]
+kind = "Module"
+pattern = '^[ \t]*namespace[ \t]+(?<name>[\w.]+)'
+
+[[declares]]
+kind = "Struct"
+pattern = '^[ \t]*(?:(?:public|private|protected|internal|file|readonly|ref|partial|unsafe|new)[ \t]+)*(?:record[ \t]+)?struct[ \t]+(?<name>\w+)'
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Class"
+pattern = '^[ \t]*(?:(?:public|private|protected|internal|file|static|abstract|sealed|partial|unsafe|new)[ \t]+)*(?:record[ \t]+class|class|record)[ \t]+(?<name>\w+)'
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Interface"
+pattern = '^[ \t]*(?:(?:public|private|protected|internal|file|partial|new)[ \t]+)*interface[ \t]+(?<name>\w+)'
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Enum"
+pattern = '^[ \t]*(?:(?:public|private|protected|internal|file|new)[ \t]+)*enum[ \t]+(?<name>\w+)'
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Method"
+pattern = '^[ \t]+(?:(?:public|private|protected|internal|static|abstract|virtual|override|sealed|async|extern|partial|unsafe|new)[ \t]+)*[\w.]+(?:<[^(){}=;]*>)?(?:\[\])*\??[ \t]+(?<name>\w+)[ \t]*(?:<[^(){}=;]*>)?\('
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Method"
+pattern = '^[ \t]+(?:public|private|protected|internal)[ \t]+(?<name>[A-Z]\w*)[ \t]*\('
+public = '\bpublic\b'
+
+[[imports]]
+pattern = '^[ \t]*(?:global[ \t]+)?using[ \t]+(?:static[ \t]+)?(?:\w+[ \t]*=[ \t]*)?(?<path>\w+(?:\.\w+)*)[ \t]*;'
+to = "package"
+
+# What is in the namespaces around it needs no `using`.
+[package]
+pattern = '^[ \t]*namespace[ \t]+(?<name>[\w.]+)'
+sees_parents = true
+
+[[manifests]]
+file = "*.csproj"
+name = '<AssemblyName>(?<name>[^<$]+)'
+summary = '<Description>\s*(?<text>[^<\n]+)'

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ataraxia.toml
+# Author: mazrine
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#00d2f7"
+soft = "#3a95d2"
+dim = "#7458ad"
+faint = "#153c5a"
+focus = "#00d2f7"
+outgoing = "#ad8100"
+incoming = "#a600ff"
+cycle = "#eb3e5e"
+ok = "#00d974"
+hottest = "#cc602f"
+
+background = "#1c0c28"
+horizon = "#190b24"
+grid = "#192441"
+veil = "#0f0716"
+window = "#180a22"
+card = "#191e3b"
+card-focus = "#124f6e"
+
+keyword = "#4264d9"
+comment = "#7458ad"
+string = "#00d974"
+literal = "#7a88ff"
+type = "#8aa3fe"
+function = "#4264d9"

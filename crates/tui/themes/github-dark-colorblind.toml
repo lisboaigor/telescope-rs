@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/github_dark_colorblind.toml
+# Author: OwOSwordsman
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#8b949e"
+soft = "#777f88"
+dim = "#5d646c"
+faint = "#2b3037"
+focus = "#79c0ff"
+outgoing = "#d29922"
+incoming = "#d2a8ff"
+cycle = "#cf462d"
+ok = "#6bbf6f"
+hottest = "#ec8e2c"
+
+background = "#0d1117"
+horizon = "#0c0f15"
+grid = "#1c2127"
+veil = "#07090d"
+window = "#0b0f14"
+card = "#161b22"
+card-focus = "#0d419d"
+
+keyword = "#ec8e2c"
+comment = "#8b949e"
+string = "#a5d6ff"
+literal = "#79c0ff"
+type = "#fdac54"
+function = "#d2a8ff"

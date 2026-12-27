@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/molokai.toml
+# Author: Maxwell Anderson
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#f8f8f2"
+soft = "#bbc3c2"
+dim = "#7e8e91"
+faint = "#505251"
+focus = "#11a8cd"
+outgoing = "#e6db74"
+incoming = "#ae81ff"
+cycle = "#cd3131"
+ok = "#0dbc79"
+hottest = "#fd971f"
+
+background = "#1b1d1e"
+horizon = "#181a1b"
+grid = "#363737"
+veil = "#0f1010"
+window = "#17191a"
+card = "#000000"
+card-focus = "#184c5a"
+
+keyword = "#f92672"
+comment = "#7e8e91"
+string = "#e6db74"
+literal = "#ae81ff"
+type = "#66d9ef"
+function = "#a6e22e"

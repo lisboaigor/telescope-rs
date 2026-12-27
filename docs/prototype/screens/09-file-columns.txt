@@ -1,0 +1,42 @@
+ ◆ project-explorer   shop-platform › checkout › cart › cartStore.ts        16 modules · 2,332 files · made up              ● nvim connected (simul.)
+┏━━·Files: checkout/cart/  ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ━━┓ ╭─ File ─────────────────────────── 1 ─╮
+                                                                                                             │                                      │
+  ▲ Who imports (5)                   Files of the folder (72)            ▼ What it imports (4)              │ cartStore.ts                         │
+                                                                                                             │ src/checkout/cart/                   │
+   ./cartTotals.ts                ──┐  index.ts                         ┌─ ./index.ts                        │                                      │
+   ./CartPage.ts                  ──┼─ cartStore.ts                   ──┼─ catalog/products/index.ts         │ ▲ imported by 5 file(s)              │
+   ./CartDrawer.ts                ──┤  addItem.ts                       ├─ …ventory/reservations/index.ts    │ ▼ imports 4 file(s)                  │
+   flow/submitOrder2.ts           ──┤  removeItem.ts                    └─ core/domain/index.ts              │                                      │
+   flow/submitOrder4.ts           ──┘  cartTotals.ts                                                         │ Modules that use this file           │
+                                       CartPage.ts                                                           │   checkout                       5   │
+                                       CartDrawer.ts                                                         │                                      │
+                                       useCart.ts                                                            │                                      │
+                                       cartApi.ts                                                            │                                      │
+                                       coupons.ts                                                            │                                      │
+                                       addItem2.ts                                                           │                                      │
+                                       removeItem2.ts                                                        │                                      │
+                                       cartTotals2.ts                                                        │                                      │
+                                       CartPage2.ts                                                          │                                      │
+                                       CartDrawer2.ts                                                        │                                      │
+                                       useCart2.ts                                                           │ enter shows the symbols              │
+                                       cartApi2.ts                                                           │ ← → changes column                   │
+                                       coupons2.ts                                                           │ o opens in the editor                │
+                                       cartStore2.ts                                                         │                                      │
+                                       addItem2.ts                                                           ╰──────────────────────────────────────╯
+                                       removeItem3.ts                                                          ·     ·     ·     ·     ·     ·     ·
+                                       cartTotals3.ts
+                                       CartPage3.ts
+                                       CartDrawer3.ts                                                          ·     ·     ·     ·     ·     ·     ·
+                                       useCart3.ts                                                           ╭─ Editor: Neovim ───────────────── 2 ─╮
+                                       cartApi3.ts                                                           │                                      │
+                                       coupons3.ts                                                           │ ✓ connected to the Neovim socket     │
+                                       cartStore3.ts                                                         │ · waiting for events                 │
+                                       addItem3.ts                                                           │                                      │
+                                       removeItem3.ts                                                        ╰──────────────────────────────────────╯
+                                       ↓ 42 below
+
+                                                                                                               ·     ·     ·     ·     ·     ·     ·
+┗━━                                                                                                      ━━┛
+
+  NORMAL   only the links of the selected file
+  ←↑↓→  move   enter  open   esc  back   /  search   f  files   s  symbols   c  heat   o  editor   e  cursor   1   2  windows   w  move

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/akari-dawn.toml
+# Author: Shu Kutsuzawa
+# License: MIT. See licenses/akari.txt
+
+text = "#1a1816"
+soft = "#1e2327"
+dim = "#222d38"
+faint = "#b4aea8"
+focus = "#447c7c"
+outgoing = "#9a6938"
+incoming = "#806080"
+cycle = "#6a2828"
+ok = "#3a5830"
+hottest = "#a36f3b"
+
+background = "#e4ded6"
+horizon = "#ded9d1"
+grid = "#ccc6bf"
+veil = "#bbb6af"
+window = "#dcd6cf"
+card = "#d9d1c6"
+card-focus = "#b7c3bd"
+
+keyword = "#8a4530"
+comment = "#222d38"
+string = "#3a5830"
+literal = "#447c7c"
+type = "#a36f3b"
+function = "#806080"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/lapis_aquamarine.toml
+# Author: spentbliss
+# License: MIT (originally by Alex Barnett). See licenses/lapis-aquamarine.txt
+
+text = "#d6e2ff"
+soft = "#a3b2d4"
+dim = "#7183a9"
+faint = "#484e5b"
+focus = "#46d9ff"
+outgoing = "#fcd583"
+incoming = "#d483fc"
+cycle = "#fc83ab"
+ok = "#abfc83"
+hottest = "#fcab83"
+
+background = "#1b1f27"
+horizon = "#181c23"
+grid = "#313641"
+veil = "#0f1115"
+window = "#171b22"
+card = "#2c313a"
+card-focus = "#43537a"
+
+keyword = "#83abfc"
+comment = "#7183a9"
+string = "#abfc83"
+literal = "#84fcd4"
+type = "#abfc83"
+function = "#d483fc"

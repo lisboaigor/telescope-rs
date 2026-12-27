@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/rasmus.toml
+# Author: Rohit K Viswanath
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d1d1d1"
+soft = "#9e9e9d"
+dim = "#6a6a69"
+faint = "#464645"
+focus = "#a6cded"
+outgoing = "#ffdeaa"
+incoming = "#de9bc8"
+cycle = "#ffafa5"
+ok = "#7aae98"
+hottest = "#ffc591"
+
+background = "#1a1a19"
+horizon = "#171717"
+grid = "#30302f"
+veil = "#0e0e0e"
+window = "#161615"
+card = "#222221"
+card-focus = "#323231"
+
+keyword = "#8db4d4"
+comment = "#6a6a69"
+string = "#7bb099"
+literal = "#de9bc8"
+type = "#eaeaea"
+function = "#d1d1d1"

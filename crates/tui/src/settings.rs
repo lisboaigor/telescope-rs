@@ -1,0 +1,130 @@
+//! The settings folder of the user, with the only files the program writes: nothing goes to the
+//! explored project.
+
+use std::io;
+use std::path::{Path, PathBuf};
+
+use toml::Table;
+
+/// `$XDG_CONFIG_HOME/telescope-rs`, or inside `~/.config`.
+#[must_use]
+pub fn folder() -> Option<PathBuf> {
+    let absolute = |name: &str| {
+        let path = PathBuf::from(std::env::var_os(name)?);
+        path.is_absolute().then_some(path)
+    };
+    let settings = absolute("XDG_CONFIG_HOME").or_else(|| Some(absolute("HOME")?.join(".config")));
+    Some(settings?.join("telescope-rs"))
+}
+
+/// `$XDG_CACHE_HOME/telescope-rs`, or inside `~/.cache`: what can be made again, as the copies
+/// for the pull requests.
+#[must_use]
+pub fn cache() -> Option<PathBuf> {
+    let absolute = |name: &str| {
+        let path = PathBuf::from(std::env::var_os(name)?);
+        path.is_absolute().then_some(path)
+    };
+    let cache = absolute("XDG_CACHE_HOME").or_else(|| Some(absolute("HOME")?.join(".cache")));
+    Some(cache?.join("telescope-rs"))
+}
+
+/// Folder of the languages that the user added.
+#[must_use]
+pub fn languages() -> Option<PathBuf> {
+    Some(folder()?.join("languages"))
+}
+
+/// Name of the file with what the user chose, inside of [`folder`].
+pub const FILE: &str = "config.toml";
+
+/// Why the settings cannot be used.
+#[derive(Debug, thiserror::Error)]
+pub enum SettingsError {
+    /// The file cannot be read or written.
+    #[error("{0}")]
+    Io(#[from] io::Error),
+    /// The file is not valid TOML.
+    #[error("{FILE} is not valid: {0}")]
+    Invalid(String),
+    /// The theme is not a text.
+    #[error("in {FILE}, `theme` must be a name between quotes")]
+    NotAName,
+}
+
+/// Name of the theme the user chose. `None` without the file, or if it does not say.
+///
+/// # Errors
+///
+/// If the file exists and cannot be understood.
+pub fn theme(file: &Path) -> Result<Option<String>, SettingsError> {
+    match parse(&read(file)?)?.get("theme") {
+        None => Ok(None),
+        Some(name) => {
+            let name = name.as_str().ok_or(SettingsError::NotAName)?;
+            Ok(Some(name.to_owned()))
+        }
+    }
+}
+
+/// Keeps the name of the theme. Everything else in the file stays as the user wrote it.
+///
+/// # Errors
+///
+/// If the file cannot be read, understood or written. One that cannot be understood is not
+/// overwritten.
+pub fn save_theme(file: &Path, name: &str) -> Result<(), SettingsError> {
+    let old = read(file)?;
+    parse(&old)?;
+    let line = format!("theme = {}", toml::Value::from(name));
+    let is_theme = |text: &str| {
+        let after = text.trim_start().strip_prefix("theme");
+        after.is_some_and(|after| after.trim_start().starts_with('='))
+    };
+    let mut lines: Vec<&str> = old.lines().collect();
+    // After the first table, the key would be of the table.
+    let mut own = lines
+        .iter()
+        .take_while(|text| !text.trim_start().starts_with('['));
+    match own.position(|text| is_theme(text)) {
+        Some(place) => lines[place] = &line,
+        None => lines.insert(0, &line),
+    }
+    let new = lines.join("\n") + "\n";
+    // The file may be written in a way that the lines above do not expect.
+    if parse(&new)?.get("theme").and_then(toml::Value::as_str) != Some(name) {
+        return Err(SettingsError::NotAName);
+    }
+    Ok(replace(file, new.as_bytes())?)
+}
+
+/// Writes a whole file, creating its folder. It is written aside and renamed: an interruption
+/// leaves the old one whole.
+///
+/// # Errors
+///
+/// If it cannot be written.
+pub fn replace(file: &Path, content: &[u8]) -> io::Result<()> {
+    // A link, as those of who keeps the settings in a repository, stays a link.
+    let file = file.canonicalize().unwrap_or_else(|_| file.to_path_buf());
+    if let Some(folder) = file.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
+    let mut draft = file.clone().into_os_string();
+    draft.push(format!(".{}", std::process::id()));
+    std::fs::write(&draft, content)?;
+    std::fs::rename(draft, file)
+}
+
+/// Text of the file. Without the file, nothing.
+fn read(file: &Path) -> io::Result<String> {
+    match std::fs::read_to_string(file) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(String::new()),
+        read => read,
+    }
+}
+
+fn parse(text: &str) -> Result<Table, SettingsError> {
+    let table = text.parse();
+    table.map_err(|error: toml::de::Error| SettingsError::Invalid(error.message().to_owned()))
+}

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/bogster_light.toml
+# Author: Wojciech Kępka
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#161c23"
+soft = "#3c4c60"
+dim = "#627d9d"
+faint = "#c0c5ab"
+focus = "#2285a0"
+outgoing = "#947320"
+incoming = "#bc3fbc"
+cycle = "#c65072"
+ok = "#1d886a"
+hottest = "#bb654c"
+
+background = "#f6fbd6"
+horizon = "#f0f5d1"
+grid = "#dbe0c1"
+veil = "#caceaf"
+window = "#edf2cf"
+card = "#d7dbbb"
+card-focus = "#aed3c4"
+
+keyword = "#9d7a21"
+comment = "#627d9d"
+string = "#1e8c6d"
+literal = "#3e869a"
+type = "#cc5275"
+function = "#2389a4"
