@@ -20,13 +20,15 @@ mod checks;
 pub mod copy;
 pub mod coverage;
 mod dependencies;
-pub mod duplicates;
+mod duplicates;
 pub mod order;
 pub mod parts;
 pub mod pull;
 pub mod reading;
 pub mod signals;
 pub mod structure;
+mod sweep;
+mod words;
 
 /// What changed, as git tells it. Paths are relative to the root.
 #[derive(Debug, Clone, Default)]
@@ -80,10 +82,8 @@ pub fn analyze(
     let left_out = skipped.iter().map(|(path, _)| path.as_path()).collect();
     let changed = changed::read(project, since, changes, &left_out);
     // The slow ones do not depend on each other: they run at the same time.
-    let (mut review, api, duplicates, untested, others) = thread::scope(|scope| {
-        let api = scope.spawn(|| api::changes(project, &changed));
-        let duplicates = scope.spawn(|| duplicates::find(project, changes, files));
-        let calls = scope.spawn(|| calls::left_behind(project, &changed));
+    let (mut review, swept, untested, packages) = thread::scope(|scope| {
+        let swept = scope.spawn(|| sweep::sweep(project, changes, &changed, files));
         let packages = scope.spawn(|| dependencies::new(&project.root, since, &changes.lines));
         let untested = scope.spawn(|| order::untested(project, files));
         let review = Review {
@@ -102,14 +102,13 @@ pub fn analyze(
         let review = structure::compare(project, readings, changes, review);
         (
             review,
-            finished(api),
-            finished(duplicates),
+            finished(swept),
             finished(untested),
-            [finished(calls), finished(packages)].concat(),
+            finished(packages),
         )
     });
-    review.api = api;
-    review.duplicates = duplicates;
+    review.api = swept.api;
+    review.duplicates = swept.duplicates;
     review.untested = untested;
     review.skipped_files = files
         .iter()
@@ -119,6 +118,7 @@ pub fn analyze(
             review.skipped.iter().any(|(skipped, _)| skipped == path)
         })
         .collect();
+    let others = [swept.calls, packages].concat();
     review.signals = signals::find(project, changes, &changed, &review, others);
     review.risks = risks(project, changes, &review);
     review

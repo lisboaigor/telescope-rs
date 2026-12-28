@@ -3,7 +3,7 @@
 //!
 //! It is told by how many arguments there are, without types, so it says nothing when in doubt.
 
-use std::collections::{BTreeMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::ops::RangeInclusive;
 use std::path::PathBuf;
 
@@ -11,7 +11,7 @@ use super::api::type_name;
 use super::changed::{Changed, Code};
 use super::signal;
 use crate::imports;
-use crate::model::{FileId, Language, Project, Signal, SignalKind, SymbolKind};
+use crate::model::{FileId, Language, Project, Signal, SignalKind, SourceFile, SymbolKind};
 
 /// Something that can be called, and with how many arguments.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -24,7 +24,7 @@ struct Callable {
 }
 
 /// A callable of the base that no declaration of its file stands for now.
-struct Old<'a> {
+pub(super) struct Old<'a> {
     was: Callable,
     changed: &'a Changed<'a>,
     file: Option<FileId>,
@@ -32,60 +32,110 @@ struct Old<'a> {
     line: u32,
 }
 
-/// The declarations that changed what they take and left calls behind.
-pub(super) fn left_behind(project: &Project, changed: &[Changed<'_>]) -> Vec<Signal> {
-    let old: Vec<Old<'_>> = changed.iter().flat_map(changed_calls).collect();
-    if old.is_empty() {
+/// What a file says about the names that changed.
+#[derive(Default)]
+pub(super) struct Mentions {
+    /// It says one of them, and may declare it too.
+    says: bool,
+    /// Its calls that fitted what was there, each with the position of what it calls.
+    calls: Vec<(usize, Call)>,
+}
+
+/// The declarations that changed what they take.
+pub(super) fn changed<'a>(changed: &'a [Changed<'a>]) -> Vec<Old<'a>> {
+    changed.iter().flat_map(changed_calls).collect()
+}
+
+/// Every word that [`in_file`] asks for.
+pub(super) fn names<'a>(old: &'a [Old<'_>]) -> impl Iterator<Item = &'a str> {
+    old.iter()
+        .flat_map(|old| [Some(&*old.was.name), old.was.owner.as_deref()])
+        .flatten()
+}
+
+/// Looks for them in a file, given the words it says. Who was edited already saw the change: only
+/// what it declares counts.
+pub(super) fn in_file(
+    project: &Project,
+    file: &SourceFile,
+    text: &str,
+    said: &HashSet<&str>,
+    old: &[Old<'_>],
+    is_edited: bool,
+) -> Mentions {
+    let says = old.iter().any(|old| said.contains(&*old.was.name));
+    if !says || is_edited {
+        return Mentions {
+            says,
+            calls: Vec::new(),
+        };
+    }
+    let imported = &project.imports.imports[file.id.0 as usize];
+    let uses = |old: &Old<'_>| old.file.is_some_and(|old| imported.contains(&old));
+    // Finding out what is code takes long: only where there may be a call.
+    let may_call = |old: &Old<'_>| {
+        let owner = old.was.owner.as_deref();
+        said.contains(&*old.was.name)
+            && owner.is_none_or(|owner| text.contains(owner))
+            && (uses(old) || owner.is_some_and(|owner| said.contains(owner)))
+    };
+    let mut code = None;
+    let mut calls = Vec::new();
+    for (index, old) in old.iter().enumerate().filter(|(_, old)| may_call(old)) {
+        let code = code.get_or_insert_with(|| Code::new(&project.languages, file.language, text));
+        let owner = old.was.owner.as_deref();
+        if owner.is_some_and(|owner| !code.code.contains(owner)) {
+            continue;
+        }
+        let found = calls_of(code, &old.was.name, owner).into_iter();
+        // One that names the type needs no other sign of being about it.
+        let found = found.filter(|call| uses(old) || call.names_owner);
+        let found = found.filter(|call| old.was.takes.contains(&call.count));
+        calls.extend(found.map(|call| (index, call)));
+    }
+    Mentions { says, calls }
+}
+
+/// The ones that left calls behind. `read[i]` is about the file `i` of the project.
+pub(super) fn left_behind(project: &Project, old: &[Old<'_>], read: &[Mentions]) -> Vec<Signal> {
+    let called: BTreeSet<&str> = read
+        .iter()
+        .flat_map(|file| &file.calls)
+        .map(|(index, _)| &*old[*index].was.name)
+        .collect();
+    if called.is_empty() {
         return Vec::new();
     }
-    let names: HashSet<&str> = old.iter().map(|old| old.was.name.as_str()).collect();
-    let edited: HashSet<FileId> = changed.iter().filter_map(|it| it.file).collect();
-    // What is declared by these names anywhere, and who calls them from a file that did not change.
-    let read = imports::map_in_parallel(&project.files, |file| {
-        if file.language == Language::Unknown {
-            return None;
-        }
+    // It is rare to get here, so what is declared by those names now is only read here.
+    let files = project.files.iter().zip(read);
+    let files: Vec<&SourceFile> = files
+        .filter(|(_, file)| file.says)
+        .map(|(file, _)| file)
+        .collect();
+    let declared = imports::map_in_parallel(&files, |file| {
         let text = super::text(&project.root, &file.path);
-        let mut words = text.split(|letter: char| !letter.is_alphanumeric() && letter != '_');
-        words.find(|word| names.contains(word))?;
-        let code = Code::new(&project.languages, file.language, &text);
-        let declared: Vec<Callable> = callables(&code, file.language)
-            .into_iter()
-            .filter(|it| names.contains(it.name.as_str()))
-            .collect();
-        let mut calls = Vec::new();
-        if !edited.contains(&file.id) {
-            let imported = &project.imports.imports[file.id.0 as usize];
-            for (index, old) in old.iter().enumerate() {
-                let owner = old.was.owner.as_deref();
-                if owner.is_some_and(|owner| !code.code.contains(owner)) {
-                    continue;
-                }
-                let uses = old.file.is_some_and(|old| imported.contains(&old));
-                let found = calls_of(&code, &old.was.name, owner).into_iter();
-                // One that names the type needs no other sign of being about it.
-                let found = found.filter(|call| uses || call.names_owner);
-                calls.extend(found.map(|call| (index, call)));
-            }
+        if !called.iter().any(|name| text.contains(name)) {
+            return Vec::new();
         }
-        Some((declared, calls))
+        let code = Code::new(&project.languages, file.language, &text);
+        let mut declared = callables(&code, file.language);
+        declared.retain(|it| called.contains(&*it.name));
+        declared
     });
     let mut now: BTreeMap<&str, Vec<&Callable>> = BTreeMap::new();
-    for (declared, _) in read.iter().flatten() {
-        for it in declared {
-            now.entry(&it.name).or_default().push(it);
-        }
+    for it in declared.iter().flatten() {
+        now.entry(&it.name).or_default().push(it);
     }
     let mut broken: BTreeMap<usize, Vec<(PathBuf, u32)>> = BTreeMap::new();
-    for (file, found) in project.files.iter().zip(&read) {
-        for (index, call) in found.iter().flat_map(|(_, calls)| calls) {
+    for (file, found) in project.files.iter().zip(read) {
+        for (index, call) in &found.calls {
             let was = &old[*index].was;
             let fits_now = now.get(was.name.as_str()).is_some_and(|all| {
                 all.iter()
                     .filter(|it| !call.names_owner || it.owner == was.owner)
                     .any(|it| it.takes.contains(&call.count))
             });
-            if was.takes.contains(&call.count) && !fits_now {
+            if !fits_now {
                 let places = broken.entry(*index).or_default();
                 places.push((file.path.clone(), call.line));
             }
