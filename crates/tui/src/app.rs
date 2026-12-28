@@ -776,6 +776,10 @@ pub fn receive(app: App, event: Event) -> (App, Vec<Effect>) {
         effects.extend(more);
         return (app, effects);
     }
+    // Otherwise it would look like the review failed to open. A warning says more than this.
+    if wants_review && !has_diff && app.notice.is_none() {
+        app = notify(app, questions::NOTHING_CHANGED);
+    }
     (app, effects)
 }
 

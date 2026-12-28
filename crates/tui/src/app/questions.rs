@@ -123,12 +123,13 @@ fn path(app: App, project: &Project) -> App {
     }
 }
 
+/// Why there is no review.
+pub(super) const NOTHING_CHANGED: &str =
+    "nothing changed, so there is no review: --diff <branch or commit> compares with another one";
+
 fn diff(app: App, project: &Project) -> App {
     let Some(diff) = &project.diff else {
-        return notify(
-            app,
-            "nothing changed: --diff <branch> compares with another one",
-        );
+        return notify(app, NOTHING_CHANGED);
     };
     let reason = format!("changed since {}", diff.base);
     // On the map, the key turns the lights off too.

@@ -1060,6 +1060,7 @@ fn a_change_opens_its_review_and_the_map_without_one() {
     };
     let app = receive(waiting(), same);
     assert!(app.panel.is_none());
+    assert_shows(&app, &["nothing changed, so there is no review"]);
     // What changes later does not open over what is being read.
     assert!(receive(app, changed).panel.is_none());
 }

@@ -491,7 +491,7 @@ request, lists those of its last commit.
 
 **The program opens here** when something changed: since the branch that the current one left (of
 `origin/HEAD`, `main`, `master` and `develop`, the one with the fewest commits since) with what is not
-committed. Without a change it opens on the map, and `Esc` goes there. Who is already looking at
+committed. Without a change it opens on the map and says so, and `Esc` goes there from the review. Who is already looking at
 something when the comparison ends is not interrupted. `--diff` and `--pr` choose what to compare with.
 
 `d` opens it again and lights the modules on the map. Below the fixed part, **tabs**, each with how much it has (`← →`, `Tab`, `1` to `5` or a click):
