@@ -23,40 +23,42 @@
   <img src="https://img.shields.io/badge/your%20code-read%20only-a6da95?style=for-the-badge&labelColor=302D41" alt="Your code is only read">
 </p>
 
-<h3 align="center">See the whole project before you read a line of it.</h3>
+<h3 align="center">Know what to read with care before you approve it.</h3>
 
 <p align="center">
-  Map the modules, dive into the code and review every change, without leaving your terminal.
+  What may go wrong in a change, what to read first and what to skip, with the map of the project behind it.
 </p>
 
 ## 🌟 Preview
 
-![Exploring the module map, the imports, the code and the review of a change](docs/assets/demo.gif)
+![Exploring the modules, who uses them, the code and the review of a change](docs/assets/demo.gif)
 
-![The module map, the code and the review of a change, each in a theme](docs/assets/overview.png)
+![The modules, the code and the review of a change, each in a theme](docs/assets/overview.png)
 
 ## ✨ Features
 
+**Review what changed**
+
+- Opens on what you are working on, a branch or a pull request, and says in one screen what may go
+  wrong, what to read first and what to skip
+- Alerts with a reason: a test that is gone or checks less, an error that is dropped, a function
+  copied from another one, calls left behind by a new signature
+- The code beside the list, and what you already read stays read
+- The same without a screen, for [the CI and for your assistant](docs/integrations.md#review-without-a-screen)
+- Runs on your machine, without AI: [why it works this way](docs/reviewing-ai-code.md)
+
+![The review of a pull request](docs/assets/screens/pr.png)
+
 **Understand a project**
 
-- A map of the modules in layers, with the cycles marked
-- Imports, folders, contents and code of each file, one key apart
+- One screen from the whole project down to a file: who uses it on the left, what it uses on the right
+- Large projects open as a few areas, and a link you follow stays in sight on the way down
+- Layers in order, with the cycles marked, and the contents and code of each file one key apart
 - Where to start reading, what a change reaches and why there is a cycle
 - Heat map of what changes most, and what changes together without an import
 - Keys of Neovim in the code, symbols from a language server when there is one
 
-![The import graph of a file](docs/assets/screens/imports.png)
-
-**Review what changed**
-
-- What is not committed, a branch or a pull request, the riskiest files first
-- The code beside the list, and what you already read stays read
-- Clues of what is often wrong, public declarations that changed and who names them
-- Lines that no test ran, when the project has a coverage report
-- Approve, ask for changes, comment and merge, each after a confirmation
-- [Why it works this way](docs/reviewing-ai-code.md): reviewing code written by AI
-
-![The review of a pull request](docs/assets/screens/pr.png)
+![Inside a module: the focus, who uses it and what it uses](docs/assets/screens/module.png)
 
 **Work with git**
 
@@ -67,7 +69,8 @@
 
 **Make it yours**
 
-- Rust, TypeScript and JavaScript built in, and [any other language you add](docs/languages.md)
+- Rust, TypeScript and JavaScript built in, and [any other language you add](docs/languages.md). C# has
+  all the alerts too: `tscope language add languages/csharp.toml`
 - More than two hundred themes and your own, windows that move, and the mouse
 - Rules about who may import whom, [checked in the CI](docs/integrations.md#rules)
 - Neovim and VS Code open what you find
@@ -128,8 +131,10 @@ request at GitHub.
 
 | Key     | What it does                              |
 | ------- | ----------------------------------------- |
-| `enter` | Opens what is in focus                    |
-| `esc`   | Goes back                                 |
+| `↑` `↓` | Goes through what is in the open level    |
+| `←` `→` | Goes to who uses it, or to what it uses   |
+| `enter` | Goes in, or follows the link              |
+| `esc`   | Goes out, and `backspace` undoes          |
 | `/`     | Searches modules, folders and files       |
 | `i`     | Says where to start reading               |
 | `v`     | Reads the code                            |
@@ -141,7 +146,8 @@ request at GitHub.
 
 ### Review a change
 
-Give the folder first, then what to compare with, and press `d`:
+In a folder with changes, `tscope` opens on their review. `esc` goes to the map and `d` comes back. To
+compare with something else, give the folder first:
 
 ```shell
 tscope . --diff          # what is not committed
@@ -161,6 +167,7 @@ Any open pull request is in the `PRs` tab of the git dialog (`G`).
 | `tscope --export mermaid <folder>`       | Prints the diagram of the modules                         |
 | `tscope --export json <folder>`          | Prints all that is known; with `--diff`, also the changes |
 | `tscope language add <file>`             | Adds a language; the ready ones are in [`languages/`](languages) |
+| `tscope review <folder>`                 | Says what to look at in a change, without a screen: `--format markdown` for a comment, `--fail-on serious` for the CI |
 | `tscope check <folder>`                  | Checks the rules about who may import whom                |
 | `tscope check --base main <folder>`       | The same, failing only on what is new: for the CI        |
 | `tscope trend <folder>`                  | Size, long and repeated code and cycles, week by week     |
@@ -173,6 +180,7 @@ Any open pull request is in the `PRs` tab of the git dialog (`G`).
 | [Integrations](docs/integrations.md)         | Imports, LSP, editors, git and rules   |
 | [Languages](docs/languages.md)               | How to add one                         |
 | [Architecture](docs/architecture.md)         | How it is built                        |
+| [Measuring](docs/measuring.md)               | How often its alerts are right         |
 | [Decisions](docs/adr)                        | Why it is this way                     |
 
 ## 🚀 Contributing

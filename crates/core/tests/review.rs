@@ -128,13 +128,14 @@ fn what_a_branch_does_to_the_structure_is_told() {
     let libraries: Vec<_> = review.new_libraries.iter().map(|it| &*it.1).collect();
     assert_eq!(libraries, ["serde"]);
     assert!(paths(&project, &review.untested).contains(&PathBuf::from("src/report.rs")));
-    let [copy] = review.duplicates[..] else {
+    let [copy] = &review.duplicates[..] else {
         panic!("{:?}", review.duplicates);
     };
     assert_eq!(
         paths(&project, &[copy.file, copy.other]),
         ["src/report.rs", "src/money.rs"].map(PathBuf::from)
     );
+    assert_eq!(copy.function.as_deref(), Some("print"));
     assert_eq!(review.steps.len(), 3);
     // Comparing writes nothing.
     assert!(matches!(

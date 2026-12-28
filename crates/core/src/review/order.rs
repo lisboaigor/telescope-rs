@@ -3,7 +3,7 @@
 use std::collections::{BTreeSet, VecDeque};
 use std::path::Path;
 
-use crate::model::{FileId, Project, Step, SymbolKind};
+use crate::model::{FileId, Language, Project, Step, SymbolKind};
 use crate::{layers, source};
 
 /// What is used comes before who uses it, also through files that did not change. The tests are
@@ -60,6 +60,12 @@ fn reached(project: &Project, file: FileId) -> BTreeSet<FileId> {
 /// Changed files with functions that have no test inside and that no test imports.
 #[must_use]
 pub fn untested(project: &Project, files: &[FileId]) -> Vec<FileId> {
+    // Where almost nothing has tests, saying it of each file says nothing. In Rust they may be
+    // inside.
+    let tests = project.files.iter().filter(|file| is_test(&file.path));
+    let has_tests = tests.count() * 100 >= project.files.len();
+    let is_expected =
+        |file: FileId| has_tests || project.files[file.0 as usize].language == Language::Rust;
     let is_tested = |file: FileId| {
         let path = &project.files[file.0 as usize].path;
         let importers = &project.imports.importers[file.0 as usize];
@@ -84,7 +90,7 @@ pub fn untested(project: &Project, files: &[FileId]) -> Vec<FileId> {
     files
         .iter()
         .copied()
-        .filter(|&file| !is_tested(file) && has_functions(file))
+        .filter(|&file| is_expected(file) && !is_tested(file) && has_functions(file))
         .collect()
 }
 
@@ -95,6 +101,8 @@ pub(super) fn is_test(path: &Path) -> bool {
         ["tests", "test", "__tests__", "spec"]
             .iter()
             .any(|name| part == *name)
+            // `Shop.UnitTests/`, `Shop.Tests/`.
+            || part.to_string_lossy().ends_with("Tests")
     });
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     let stem = name.split('.').next().unwrap_or_default();
@@ -126,7 +134,13 @@ mod tests {
 
     #[test]
     fn tests_are_known_by_their_names() {
-        for path in ["tests/a.rs", "a.test.ts", "src/a_spec.rb", "test_a.py"] {
+        for path in [
+            "test_a.py",
+            "tests/a.rs",
+            "a.test.ts",
+            "src/a_spec.rb",
+            "Shop.UnitTests/Fake.cs",
+        ] {
             assert!(is_test(Path::new(path)), "{path}");
         }
         for path in ["src/latest.rs", "contest.py", "src/testing.rs"] {

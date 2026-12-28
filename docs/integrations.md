@@ -317,6 +317,74 @@ also an annotation on its file. It needs the whole history (`fetch-depth: 0`):
 
 A language added by the user must be added in the CI too, with `tscope language add`.
 
+## Review without a screen
+
+`tscope review` says what the [summary](screens.md#review) of the review says, and ends:
+
+```console
+$ tscope review .
+6 files changed since origin/main, with 156 new lines of code to read.
+
+WHAT MAY GO WRONG (1 serious, 0 to look at)
+✗ an error is dropped
+  When this fails nobody will know, and what comes next runs on wrong data.
+    src/orders.ts:41  } catch {}
+
+READ IN THIS ORDER, THE RISKIEST FIRST
+  1. src/orders.ts  1 alert · 38 new lines
+```
+
+| Option | Meaning |
+| ------ | ------- |
+| `--base <branch>` | What to compare with. Without it, the default branch of the repository, as the remote says |
+| `--format text` | For a person or an assistant |
+| `--format markdown` | For a comment on a pull request. It starts with `<!-- tscope review -->`, to be found and updated |
+| `--format github` | A line for each alert, which GitHub Actions shows on the code |
+| `--format json` | All of the alerts, for another program |
+| `--fail-on serious` | Exit code 1 if an alert is serious. Also `any`; without it, it only informs |
+
+**A comment on the pull request**, always the same one. The text comes from the code under review, so
+it goes in a file and never through the shell. In a pull request of a fork the token only reads, and
+the comment is skipped.
+
+```yaml
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: cargo install telescope-rs-tui --locked
+      - run: tscope review --base "origin/$BASE" --format markdown . > review.md
+        env:
+          BASE: ${{ github.base_ref }}
+      - if: github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          id=$(gh api "repos/$REPO/issues/$NUMBER/comments" --paginate \
+            --jq '.[] | select(.body | startswith("<!-- tscope review -->")) | .id' | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -F body=@review.md
+          else
+            gh pr comment "$NUMBER" --repo "$REPO" --body-file review.md
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.number }}
+```
+
+**An assistant, before handing over.** In its instructions (`CLAUDE.md`, `AGENTS.md`):
+
+```markdown
+Before saying that a change is done, run `tscope review .` and read all of it. Fix each serious
+alert, or say why it is right. Do not silence one by adding a comment that explains nothing.
+```
+
 ## Trail
 
 ![The trail of marked files](assets/screens/trail.png)

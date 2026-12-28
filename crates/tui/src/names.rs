@@ -6,20 +6,12 @@ use telescope_rs_core::model::{
     Commit, FileId, FolderId, Language, Languages, ModuleId, Project, Relations, SymbolKind,
     SymbolTarget,
 };
-use telescope_rs_core::query;
+use telescope_rs_core::query::{self, LevelId, Levels, Place};
 
-use crate::board::{self, Board, Item};
-use crate::files;
-
-/// Short name of a module: without the project name in front, which packages of the
-/// same project usually repeat. `shop-core` in the project `shop` is `core`.
+/// Short name of a module: see [`query::short_name`].
 #[must_use]
 pub fn module(project: &Project, module: ModuleId) -> &str {
-    let name = project.modules[module.0 as usize].name.as_str();
-    name.strip_prefix(project.name.as_str())
-        .and_then(|rest| rest.strip_prefix(['-', '_', '/']))
-        .filter(|rest| !rest.is_empty())
-        .unwrap_or(name)
+    query::short_name(project, module)
 }
 
 /// Name of a folder, with `/` at the end.
@@ -41,54 +33,46 @@ pub fn file(project: &Project, file: FileId) -> String {
         .into_owned()
 }
 
-/// Name of a box, without decoration.
+/// Name of a level. The module that gives its name to an area is inside of it.
 #[must_use]
-pub fn item(project: &Project, item: Item) -> String {
-    match item {
-        Item::Module(id) => module(project, id).to_owned(),
-        Item::Folder(id) => folder(project, id),
-        Item::File(id) => file(project, id),
+pub fn level(levels: &Levels, id: LevelId) -> String {
+    let level = levels.get(id);
+    let is_own = level.parent.is_some_and(|parent| {
+        let parent = levels.get(parent);
+        parent.place == Place::Area && parent.name == level.name
+    });
+    if is_own {
+        format!("{} (module)", level.name)
+    } else {
+        level.name.clone()
     }
 }
 
-/// Title of a box: the name and, for a module in a cycle, `⇄`.
+/// Name of a level and, for a module in a cycle, `⇄`.
 #[must_use]
-pub fn title(project: &Project, item: Item) -> String {
-    let name = self::item(project, item);
-    match item {
-        Item::Module(module) if board::in_cycle(project, module) => format!("{name} ⇄"),
+pub fn title(project: &Project, levels: &Levels, id: LevelId) -> String {
+    let name = level(levels, id);
+    match levels.get(id).place {
+        Place::Module(module) if query::in_cycle(project, module) => format!("{name} ⇄"),
         _ => name,
     }
 }
 
-/// Title of a box, which may stand for a group: `12 modules`.
+/// What a level is, in a word.
 #[must_use]
-pub fn card(project: &Project, board: &Board, item: Item) -> String {
-    match board.groups.get(&item) {
-        Some(group) => self::group(group),
-        None => title(project, item),
+pub const fn place(place: Place) -> &'static str {
+    match place {
+        Place::Project => "project",
+        Place::Area => "area",
+        Place::Module(_) => "module",
+        Place::Folder(_) => "folder",
+        Place::File(_) => "file",
     }
-}
-
-/// How many items there are in a group, and of what.
-#[must_use]
-pub fn group(items: &[Item]) -> String {
-    let all = |test: fn(&Item) -> bool| items.iter().all(test);
-    let word = if all(|item| matches!(item, Item::Module(_))) {
-        "module"
-    } else if all(|item| matches!(item, Item::Folder(_))) {
-        "folder"
-    } else if all(|item| matches!(item, Item::File(_))) {
-        "file"
-    } else {
-        "part"
-    };
-    count(items.len(), word)
 }
 
 /// Folder as seen from its module: `module/inner/folder`.
 #[must_use]
-pub fn place(project: &Project, folder: FolderId) -> String {
+pub fn folder_place(project: &Project, folder: FolderId) -> String {
     let data = &project.folders[folder.0 as usize];
     let root = &project.folders[project.modules[data.module.0 as usize].root.0 as usize];
     let inner = data.path.strip_prefix(&root.path).unwrap_or(&data.path);
@@ -96,25 +80,6 @@ pub fn place(project: &Project, folder: FolderId) -> String {
     match inner {
         inner if inner == Path::new("") => module.to_owned(),
         inner => format!("{module}/{}", inner.display()),
-    }
-}
-
-/// Where `file` is, seen from `from`: `same folder`, the folder, if the module is the
-/// same, or the module and the folder.
-#[must_use]
-pub fn relative_place(project: &Project, from: FileId, file: FileId) -> String {
-    let folder = |file: FileId| project.files[file.0 as usize].folder;
-    if folder(from) == folder(file) {
-        return "same folder".into();
-    }
-    let place = place(project, folder(file));
-    if files::module_of(project, from) == files::module_of(project, file) {
-        match place.split_once('/') {
-            Some((_, inner)) => format!("{inner}/"),
-            None => "module root".into(),
-        }
-    } else {
-        place
     }
 }
 

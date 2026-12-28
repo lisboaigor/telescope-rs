@@ -166,7 +166,7 @@ fn draw_preview(buffer: &mut Buffer, app: &App, entry: &Row, area: Rect) {
     let height = usize::from(area.bottom().saturating_sub(y));
     let range = match at {
         // Around the focus.
-        Some(at) => layout::centered(lines.len(), at.line, height),
+        Some(at) => layout::around(lines.len(), at.line, height),
         // A little above the line it is about.
         None => {
             let line = about.and_then(|about| about.line);

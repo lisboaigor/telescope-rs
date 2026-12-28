@@ -15,19 +15,21 @@ Every task is justified by that sentence.
 These came from them, during the prototype. Do not reopen without asking.
 
 - It is a graph with nodes and edges, **not** a sidebar file tree.
-- The drawing goes **from top to bottom**: who uses on top, what is used below.
-- The initial screen is the **modules** view. The goal is the macro view.
+- There is **one screen for every level** of the project, from the areas down to the files, and it goes
+  **from left to right**: who uses, what is beside the focus, what is used. Decided on 2026-12-28, over a
+  prototype with a large project ([ADR 0009](adr/0009-one-screen-for-every-level.md)). It replaced four
+  graphs drawn from top to bottom, which were confusing to move among.
+- The initial screen is the **review** when something changed, since 2026-12-28, and the **modules**
+  view otherwise ([ADR 0007](adr/0007-the-review-comes-first.md)). The map is the context of the review.
 - It is a **terminal** tool, in **Rust**, that connects to the editor in use.
 - It uses **LSP** for the structure of the code: structs, classes, methods.
 - The TUI is the primary UI, but **other UIs may appear**: the part that
   understands the project is decoupled from the UI.
-- For the files of a module, one file in the center and only its neighbors. The
-  previous version, with every file in a grid, was rejected ("it's awful").
+- Only the links of the focus are drawn. A version with every file in a grid was rejected ("it's awful").
 - In the content boxes, the **classification goes above the name** (`class` over
   `CartStore`), and for members it goes before it (`method addItem()`).
-- The map shows **every module**: a layer that does not fit the width breaks into rows,
-  instead of hiding the rest in a `+N`. A discreet **separator** in the left margin tells
-  where each layer starts.
+- A level shows **everything that is in it**, instead of hiding the rest in a `+N`. A discreet
+  **separator** tells where each layer starts.
 - Connected to an editor, **both use the same language server**, to save resources, where the editor
   allows it: Neovim does, VS Code does not without an extension.
 - **First every feature of the explorer itself, then the editors.** The connection with
@@ -44,25 +46,23 @@ These came from them, during the prototype. Do not reopen without asking.
 - A window shows the **structure of the file** in focus and, among the symbols of a file,
   the **code of the focused one**. It replaced a small preview of the
   code, which the dialog had made useless.
-- The windows are **tiles**: they and the graph divide the screen, and nothing is over anything
+- The windows are **tiles**: they and the stage divide the screen, and nothing is over anything
   else.
 - The code also opens **expanded, in the center**, to walk through it, like the details
   dialog of an object in an application.
-- The **folders view matters more than the imports** to understand the structure: it is the
-  first view of a file, and where the module screen, the search and the lists lead.
-- The folders view is **a graph too, not a tree**: the subfolders and files of the open
-  folder are nodes, and the imports between them are the edges.
-- Cards have a **thin line and no fill**, so no color goes past the line. The selected one has the color
+- **What is beside a file matters more than its imports** to understand the structure: it is the first
+  view of a file, and where the search and the lists lead.
+- A folder is **a graph too, not a tree**: its subfolders and files are linked by the imports between them.
+- The levels are rows of text; the contents of a file have cards. Cards have a **thin line and no fill**, so no color goes past the line. The selected one has the color
   of the selection and its name in bold. Windows and dialogs keep their borders.
-- The graphs can be **scrolled without moving the focus**, and have a **zoom** of three
-  levels.
-- The import graph shows **every neighbor**, in as many rows as it takes: the owner wants to
+- What does not fit can be **scrolled without moving the focus**.
+- The imports of a file show **every neighbor**, in as many rows as it takes: the owner wants to
   see all the relations, so there is no `+N`.
-- In the graph of a folder, a Rust **`mod name;` is not an edge**: with it, almost every
+- Inside of a folder, a Rust **`mod name;` is not an edge**: with it, almost every
   project looked full of cycles.
 - The code is **walked through with the keys of Neovim**, and with its `:` commands, but only
   those that navigate.
-- **Everything works with the mouse too**: a click on a card chooses it and another one opens it; names,
+- **Everything works with the mouse too**: a click on a row or a card chooses it and another one opens it; names,
   keys and tabs lead to their places at once. See [the list](screens.md#mouse).
 - **`:q` quits**, as in Neovim, and `q` alone does not.
 - The project is called **telescope-rs** since 2026-12-27; before, project-explorer. The command is
@@ -128,3 +128,18 @@ Editing, renaming or moving files; remote projects; a real second UI.
 - **Project quality score**: a single number does not help to understand anything.
 - **All links at once**: becomes a tangle; it was the reason to show only those of the focused
   item.
+
+## Frozen
+
+Decided on 2026-12-28: the program is for reviewing changes, so what does not help with that gets no
+new feature. It keeps working, and what is broken in it is fixed.
+
+- Themes.
+- Authors and people (`A`).
+- Trends (`tscope trend`).
+- The git dialog, besides opening a pull request to review.
+- Merging and the other actions on a pull request.
+
+**On 2027-01-28**, what nobody used in the month before is removed. The program collects nothing, so
+"used" is what the owner and [who measures](measuring.md) say they opened. Until then, a new
+feature is only for the review, and only if the [measure](measuring.md) asks for it.

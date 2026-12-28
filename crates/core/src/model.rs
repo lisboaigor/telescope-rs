@@ -16,13 +16,13 @@ pub use graph::{Change, Coupling, Diff, ImportGraph, Layering, Link, ModuleLink}
 pub use ids::{FileId, FolderId, ModuleId};
 pub use language::{
     Blocks, Declares, Description, ImportTarget, Imports, Language, Languages, Manifest, Package,
-    Pattern, Server, Text,
+    Pattern, ReviewRules, Server, Text,
 };
 pub use location::Location;
 pub use lsp::LspStatus;
 pub use project::{Folder, Module, Project, SourceFile};
 pub use review::{
-    ApiChange, ApiKind, Assisted, Comment, Coverage, Duplicate, GivenReview, NewViolation, Pull,
-    Review, ReviewState, Risk, Signal, SignalKind, Skip, Step,
+    ApiChange, ApiKind, Assisted, Comment, Coverage, Duplicate, GivenReview, Level, NewViolation,
+    Pull, Review, ReviewState, Risk, Signal, SignalKind, Skip, Step,
 };
 pub use symbol::{Outline, Relations, Symbol, SymbolKind, SymbolRef, SymbolTarget};

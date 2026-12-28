@@ -45,7 +45,11 @@ fn repository(name: &str) -> PathBuf {
     );
     write(&root, "src/layout.ts", "export const one = [1, 2];\n");
     write(&root, "src/old.ts", "export const moved = 'as it was';\n");
-    write(&root, "src/total.test.ts", "expect(total(1)).toBe(1);\n");
+    write(
+        &root,
+        "src/total.test.ts",
+        "it('sums', () => {\n  expect(total(1)).toBe(1);\n});\n",
+    );
     run(&root, &["add", "."]);
     run(&root, &["commit", "-q", "-m", "Start"]);
     run(&root, &["switch", "-q", "-c", "work"]);

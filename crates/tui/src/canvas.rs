@@ -94,11 +94,11 @@ impl Stroke {
     /// can be dotted.
     #[must_use]
     pub fn glyph(self) -> char {
-        let both = |a: Self, b: Self| self.0 & 0b1111 == a.with(b).0 & 0b1111;
-        if self.0 >> 4 == 0 && both(Self::LEFT, Self::RIGHT) {
+        let is_along = |a: Self, b: Self| self.0 != 0 && self.0 & !a.with(b).0 == 0;
+        if is_along(Self::LEFT, Self::RIGHT) && self.0 >> 4 == 0 {
             return '┄';
         }
-        if self.0 >> 4 == 0 && both(Self::UP, Self::DOWN) {
+        if is_along(Self::UP, Self::DOWN) && self.0 >> 4 == 0 {
             return '┆';
         }
         let digit = |direction| match self.weight(direction) {

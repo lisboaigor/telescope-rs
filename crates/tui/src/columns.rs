@@ -1,12 +1,12 @@
 //! Where the rows of the three-column screens go. Drawing them and clicking on them need the same
 //! places.
 
-use ratatui::layout::{Margin, Position, Rect};
+use ratatui::layout::{Position, Rect};
 use telescope_rs_core::query;
 
 use crate::popup::{List, Spot};
 use crate::state::{App, ColumnFocus, Screen};
-use crate::{files, windows};
+use crate::{files, scroll};
 
 /// Cells between two columns, for the lines.
 pub const GAP: u16 = 5;
@@ -58,7 +58,7 @@ pub fn at(app: &App, pointer: Position) -> Option<(usize, Spot)> {
         }
         _ => return None,
     };
-    let area = windows::stage(app).inner(Margin::new(1, 1));
+    let area = scroll::body(app);
     let columns = place(area, counts, current.unwrap_or(0), focus);
     let mut found = columns.iter().enumerate();
     found.find_map(|(column, list)| Some((column, list.at(pointer)?)))

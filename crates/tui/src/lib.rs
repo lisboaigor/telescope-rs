@@ -12,6 +12,7 @@ use std::process::ExitCode;
 
 use telescope_rs_core::languages::{self, LanguageError};
 use telescope_rs_core::model::Languages;
+use telescope_rs_core::review::brief;
 use telescope_rs_core::rules::{self, RulesError};
 use telescope_rs_core::scan::diff::{Against, DiffError};
 use telescope_rs_core::scan::{self, ScanError};
@@ -22,14 +23,14 @@ use crate::theme::file::ThemeError;
 pub mod action;
 pub mod app;
 pub mod ask;
+pub mod axis;
 pub mod bars;
-pub mod board;
 pub mod canvas;
+pub mod cards;
 pub mod columns;
 pub mod command;
 pub mod commit_graph;
 pub mod files;
-pub mod graph;
 mod host;
 pub mod keymap;
 pub mod keys;
@@ -107,6 +108,22 @@ pub enum Command {
         #[arg(long)]
         base: Option<String>,
     },
+    /// Say what a change may break, what to read with care and what to skip, without a screen.
+    Review {
+        /// Project folder.
+        #[arg(default_value = ".")]
+        path: PathBuf,
+        /// Compare with this branch, tag or commit. Without it, with the default branch of
+        /// the repository or, on that branch, with the last commit.
+        #[arg(long)]
+        base: Option<String>,
+        /// How to say it.
+        #[arg(long, value_enum, default_value_t = ReviewFormat::Text)]
+        format: ReviewFormat,
+        /// Which alerts make it fail.
+        #[arg(long, value_enum, default_value_t = FailOn::Never, value_name = "LEVEL")]
+        fail_on: FailOn,
+    },
     /// Show how the project grew in the last weeks.
     Trend {
         /// Project folder.
@@ -136,6 +153,30 @@ pub enum LanguageCommand {
         /// Name of its file, without `.toml`.
         name: String,
     },
+}
+
+/// Formats of `tscope review`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub enum ReviewFormat {
+    /// For a person, or an assistant, in a terminal.
+    Text,
+    /// For a comment on a pull request.
+    Markdown,
+    /// Annotations on the lines of a pull request, in GitHub Actions.
+    Github,
+    /// For another program.
+    Json,
+}
+
+/// Which alerts make `tscope review` fail.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+pub enum FailOn {
+    /// None: it only informs.
+    Never,
+    /// The ones that are probably wrong.
+    Serious,
+    /// Any of them.
+    Any,
 }
 
 /// Formats of `--export`.
@@ -195,6 +236,38 @@ pub fn run(cli: &Cli) -> Result<ExitCode, RunError> {
     if let Some(Command::Language(command)) = &cli.command {
         return language(command);
     }
+    if let Some(Command::Review {
+        path,
+        base,
+        format,
+        fail_on,
+    }) = &cli.command
+    {
+        let against = base.clone().map_or(Against::Work, Against::Base);
+        // Nothing here says how often a file changes.
+        let (project, readings) = scan::scan_in_steps(path, 0, &added_languages(), |_| {}, |_| {})?;
+        let diff = scan::diff::compare_read(&project, &readings, &against)?;
+        let diff = diff.unwrap_or_default();
+        print(&match format {
+            ReviewFormat::Text => report::review::text(&project, &diff),
+            ReviewFormat::Markdown => report::review::markdown(&project, &diff),
+            ReviewFormat::Github => report::review::annotations(&diff),
+            ReviewFormat::Json => {
+                serde_json::to_string_pretty(&report::review::json(&project, &diff))?
+            }
+        })?;
+        let brief = brief::brief(&diff.review);
+        let fails = match fail_on {
+            FailOn::Never => false,
+            FailOn::Serious => brief.serious > 0,
+            FailOn::Any => !brief.alerts.is_empty(),
+        };
+        return Ok(if fails {
+            ExitCode::FAILURE
+        } else {
+            ExitCode::SUCCESS
+        });
+    }
     if let Some(Command::Trend { path, weeks }) = &cli.command {
         let cache = settings::cache().ok_or(RunError::NoSettings)?;
         let found = trend::weeks(path, *weeks, &added_languages(), &cache)?;
@@ -244,7 +317,7 @@ pub fn run(cli: &Cli) -> Result<ExitCode, RunError> {
                 |_| {},
             )?;
             if let Some(against) = cli.against() {
-                project.diff = Some(scan::diff::compare_read(&project, &readings, &against)?);
+                project.diff = scan::diff::compare_read(&project, &readings, &against)?;
             }
             let text = match format {
                 Format::Json => serde_json::to_string_pretty(&project)?,

@@ -7,8 +7,6 @@ What the research and the guides agree on, and where each point is in telescope-
 
 ![Files to read, the riskiest first](assets/screens/review.png)
 
-![Alerts, and the questions for a person](assets/screens/review-alerts.png)
-
 ![Approving says what was not read](assets/screens/pr-approve.png)
 
 | Practice | Where it is in the review |
@@ -17,13 +15,13 @@ What the research and the guides agree on, and where each point is in telescope-
 | **Intent before the diff**: what was asked, then whether that was done | The description of the pull request is the first row; the first question |
 | **Small sittings**: up to 200–400 lines, under an hour, slower than 500 lines an hour | New lines and sittings at the top; marks by stretch, to stop and go on |
 | **Effort by risk**: access, money, data, delivery first | Files by risk, with the reasons; `sensitive` words of the project |
-| **Read the tests as closely as the code**: a passing suite may have been weakened | Skipped tests, removed test files, fewer assertions; "would the tests fail?" |
-| **Watch for silenced checks**: suppressions, dropped errors, things left undone | Clues in the new lines |
-| **Check new dependencies**: assistants invent package names that others then register | A clue on each new one: does it exist, is it the one meant? |
-| **No secrets in code** | A clue |
-| **Look for repeated code**, more common in what is generated | New code that is also elsewhere; the trend |
+| **Read the tests as closely as the code**: a passing suite may have been weakened | Tests that are gone, skipped or check less, one by one; "would the tests fail?" |
+| **Watch for silenced checks**: suppressions, dropped errors, things left undone | Alerts, unless a comment says why |
+| **Check new dependencies**: assistants invent package names that others then register | An alert on each one the project did not have |
+| **No secrets in code** | An alert |
+| **Look for repeated code**, more common in what is generated | An alert on each function that is a copy; the trend |
 | **Clean looks are not correctness** | The questions on input, concurrency and permissions |
-| **Automate what a tool can find**, keep people for design and intent | `check --base` in the CI; generated, formatting and moved files folded away |
+| **Automate what a tool can find**, keep people for design and intent | `review` and `check --base` in the CI; generated, formatting and moved files folded away |
 | **Look at design first**: does it belong here, is it simpler than this? | New cycles and links between modules; the second question |
 
 ## What the tool does not do

@@ -1,12 +1,13 @@
 //! The descriptions of languages that the user added, in a folder of their own. They never come
 //! from the explored project: a description may name a program to run.
 
+use std::collections::BTreeMap;
 use std::ffi::OsStr;
 use std::io::{self, ErrorKind};
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-use crate::model::{Description, Language, Languages};
+use crate::model::{Description, Language, Languages, ReviewRules};
 
 /// Why a description cannot be used.
 #[derive(Debug, thiserror::Error)]
@@ -40,6 +41,22 @@ pub(crate) fn basic() -> &'static Description {
             .unwrap_or_default()
     });
     &BASIC
+}
+
+/// What the review looks for in a language, if anyone described it.
+pub(crate) fn review_rules(languages: &Languages, language: Language) -> Option<&ReviewRules> {
+    static BUILT_IN: LazyLock<BTreeMap<String, ReviewRules>> = LazyLock::new(|| {
+        toml::from_str(include_str!("languages/review.toml"))
+            .inspect_err(|error| tracing::error!(%error, "invalid rules for the review"))
+            .unwrap_or_default()
+    });
+    match language {
+        Language::Rust => BUILT_IN.get("rust"),
+        Language::TypeScript | Language::Tsx => BUILT_IN.get("typescript"),
+        Language::JavaScript => BUILT_IN.get("javascript"),
+        Language::Added(_) => languages.description(language)?.review.as_ref(),
+        Language::Unknown => None,
+    }
 }
 
 /// The description of a language without a grammar here.
@@ -140,5 +157,14 @@ mod tests {
     #[test]
     fn the_basic_description_is_valid() {
         assert_eq!(basic().name, "basic");
+    }
+
+    #[test]
+    fn the_rules_of_the_built_in_languages_are_valid() {
+        let languages = Languages::default();
+        for language in [Language::Rust, Language::Tsx, Language::JavaScript] {
+            let rules = review_rules(&languages, language).unwrap();
+            assert!(rules.test.is_some() && rules.check.is_some());
+        }
     }
 }

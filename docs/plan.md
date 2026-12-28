@@ -2,7 +2,8 @@
 
 Updated on 2026-12-27. Status: every iteration is written. The owner approved 9 and 10, the look
 and the windows. 15, the editors, and 16, the review, wait for the owner to see them in their
-terminal.
+terminal. 24 to 30, asked for on 2026-12-28, put [the review first](adr/0007-the-review-comes-first.md):
+only 30 is still open, because it needs people.
 
 ## How to work
 
@@ -98,9 +99,9 @@ and [code dialog](screens.md#code-dialog).
 **Done when** a window can be pushed to each side and resized with the keys, and no two tiles ever
 overlap, at any size; the graph uses what the windows leave; the mouse is released on
 quitting, even after a `panic`; and you can read a long file in the dialog, going from
-symbol to symbol and finding a text; the graphs scroll without moving the focus and have
-three levels of [zoom](screens.md#looking-around); and the import graph of the most imported
-file shows all of its neighbors.
+symbol to symbol and finding a text; the graphs scroll without moving the focus; and the
+imports of the most imported file show all of its neighbors. The zoom that came with this is gone since
+iteration 31.
 
 ### 11. Where to look
 
@@ -217,6 +218,65 @@ The `Trend` tab and `tscope trend`.
 Told by `Co-authored-by`: in the lists, in the review and with `@ai` in the search.
 
 **Done when** the commits of a real project written with an assistant are found.
+
+### 24. Open on the review
+
+`scan::diff::Against::Work`, which finds the base by itself, and the review open at the start.
+
+**Done when** `tscope` on a branch with changes shows what to review, a folder without changes shows
+the map, and a key pressed before the review is ready is not lost to it.
+
+### 25. One screen
+
+`core::review::brief` and the `Summary` tab: what may go wrong, what to read and what to skip, each
+alert with its reason.
+
+**Done when** the summary of a change of 20 files fits a terminal of 40 rows.
+
+### 26. Alerts that are right
+
+Tests compared one by one, handlers that drop errors, whole functions copied, calls left behind by a
+signature, dependencies by name; nothing from generated files, texts and comments.
+
+**Done when**, on changes that were not used to adjust them, at least three alerts in four are worth
+the look.
+
+### 27. C# that works well, as an extension
+
+The table `[review]` of a description ([ADR 0008](adr/0008-languages-say-what-the-review-looks-for.md)).
+
+**Done when** every alert of 26 works in C#, with a test, and a project of 17 thousand files still
+opens in the time it did.
+
+### 28. Without a screen
+
+`tscope review`, as text, Markdown, annotations and JSON, and `--fail-on`.
+
+**Done when** a pull request gets one comment that is updated, and an assistant can run it before
+handing over.
+
+### 29. Freeze
+
+[What is frozen](product.md#frozen), and until when.
+
+**Done when** the list has a date and `CLAUDE.md` points to it.
+
+### 30. Measure
+
+[How](measuring.md): ten real changes, then five other people.
+
+**Done when** the owner and five people have filled in the table. An alert that is wrong in more than
+one in four is fixed or removed.
+
+### 31. One screen for every level
+
+Chosen by the owner on 2026-12-28, over a prototype. `core::query::levels` and
+[the screen of a level](screens.md#1-a-level-initial), in the place of the map, the module, the folder and the
+import graph ([ADR 0009](adr/0009-one-screen-for-every-level.md)).
+
+**Done when** the arrows mean the same at every level; following a link and going down keeps in sight where
+it came from; the root of a project with almost 200 modules fits one screen; and each key takes less than
+10 ms on it.
 
 ## Parking lot
 

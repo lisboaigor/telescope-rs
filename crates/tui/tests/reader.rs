@@ -352,6 +352,12 @@ fn jumps_can_be_undone() {
     // A new jump forgets what was ahead.
     let other = keys(back, "gg\t");
     assert_shows(&other, &["no jump to go forward to"]);
+    // With symbols, `Tab` goes to them, and back.
+    let list = keys(with_outline(app), "gg\t");
+    assert!(list.reader.as_ref().unwrap().in_symbols);
+    let down = keys(list, "j");
+    assert_eq!(line(&down), 5);
+    assert!(!keys(down, "\t").reader.unwrap().in_symbols);
 }
 
 #[test]

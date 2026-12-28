@@ -9,10 +9,9 @@ use telescope_rs_core::query::SymbolGroup;
 
 use super::shell;
 use crate::canvas::{self, Lines, Stroke, fit, width, write};
-use crate::graph::{Plan, plan};
-use crate::layout::BOX_HEIGHT;
+use crate::cards::{Plan, plan};
+use crate::layout::{BOX_HEIGHT, Extent, centered};
 use crate::names;
-use crate::scroll::{self, Extent};
 use crate::state::{App, Screen};
 use crate::theme::Theme;
 
@@ -54,7 +53,7 @@ pub fn draw(buffer: &mut Buffer, area: Rect, app: &App) {
     let extent = Extent {
         height: cards.height,
         visible: body.height,
-        start: scroll::centered(plan.middle, cards.height, body.height),
+        start: centered(plan.middle, cards.height, body.height),
     };
     canvas::draw_scrolled(
         buffer,

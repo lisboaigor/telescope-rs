@@ -10,14 +10,10 @@ use crate::layout::MIN_SIZE;
 use crate::state::{App, Screen};
 use crate::{canvas, layout, names, popup, windows};
 
-pub mod boxes;
 pub mod columns;
 pub mod commit;
 pub mod contents;
-pub mod folders;
-pub mod imports;
-pub mod map;
-pub mod module;
+pub mod level;
 pub mod overlay;
 pub mod reader;
 mod review;
@@ -46,10 +42,7 @@ fn draw_planes(buffer: &mut Buffer, app: &App) {
     shell::draw_title(buffer, layout::title(app.size), app);
     match app.screen {
         Screen::Loading => draw_loading(buffer, stage, app),
-        Screen::Map { .. } => map::draw(buffer, stage, app),
-        Screen::Module { .. } => module::draw(buffer, stage, app),
-        Screen::Imports { .. } => imports::draw(buffer, stage, app),
-        Screen::Folders { .. } => folders::draw(buffer, stage, app),
+        Screen::Level { .. } => level::draw(buffer, stage, app),
         Screen::Contents { .. } => contents::draw(buffer, stage, app),
         Screen::FileColumns { .. } => columns::draw_files(buffer, stage, app),
         Screen::RelationColumns { .. } => columns::draw_relations(buffer, stage, app),

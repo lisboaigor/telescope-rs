@@ -6,6 +6,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::{Duration, UNIX_EPOCH};
 
 use telescope_rs_core::git::{self, Entry, Filter, Page, PatchKind, RefKind, Search};
 use telescope_rs_core::model::Languages;
@@ -230,6 +231,23 @@ fn what_is_not_committed_is_seen_without_running_anything() {
     git::commits(&root, &Filter::default(), 5).unwrap();
 
     assert!(!root.join("stolen").exists());
+    assert_eq!(fs::read(root.join(".git/index")).unwrap(), index);
+}
+
+#[test]
+fn a_file_with_only_another_date_did_not_change() {
+    let root = repository("git-dates");
+    write(&root, "other.txt", "changed\n");
+    let same = root.join("src/new.rs");
+    let file = fs::File::options().write(true).open(same).unwrap();
+    let long_ago = UNIX_EPOCH + Duration::from_secs(1_000_000_000);
+    file.set_modified(long_ago).unwrap();
+    let index = fs::read(root.join(".git/index")).unwrap();
+
+    let since = git::since(&root, "main").unwrap();
+    let other = [PathBuf::from("other.txt")].into();
+    assert_eq!(since.modified, other);
+    assert_eq!(since.uncommitted, other);
     assert_eq!(fs::read(root.join(".git/index")).unwrap(), index);
 }
 

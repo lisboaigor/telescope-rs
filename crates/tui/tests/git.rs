@@ -20,9 +20,8 @@ use telescope_rs_tui::action::{Action, Direction};
 use telescope_rs_tui::app::git;
 use telescope_rs_tui::app::{self};
 use telescope_rs_tui::ask::{self, Answer, List, Reply, Request, Shown, Tab};
-use telescope_rs_tui::board::Item;
 use telescope_rs_tui::keymap;
-use telescope_rs_tui::state::{App, Effect, Screen};
+use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
 use telescope_rs_tui::view;
 
 const DOWN: Action = Action::Move(Direction::Down);
@@ -78,9 +77,10 @@ fn open(root: &Path) -> App {
     };
     let mut app = app::receive(app, Event::ProjectReady(project.clone())).0;
     app.now = project.history[0].commit.time + 2 * 60 * 60;
-    app.screen = Screen::Folders {
-        folder: project.files[file.0 as usize].folder,
-        focus: Item::File(file),
+    app.screen = Screen::Level {
+        focus: app.levels.as_ref().unwrap().of(query::Hit::File(file)),
+        at: ColumnFocus::Middle,
+        pin: None,
     };
     app
 }
@@ -141,6 +141,9 @@ fn assert_shows(app: &App, texts: &[&str]) {
 #[test]
 fn details_say_who_was_there_last() {
     let app = open(&repository("git-details"));
+    // On the screen itself, and in the window when it fits.
+    assert_shows(&app, &["Bia, 2 hours ago · Fix the total"]);
+    let app = app::resized(app, Size::new(200, 42));
     assert_shows(
         &app,
         &["Bia, 2 hours ago · Fix the total", "by Ana 1, Bia 1"],
@@ -185,7 +188,7 @@ fn history_leads_to_the_changes_and_to_the_file() {
     assert_eq!(back.panel, history.panel);
     let there = press(first, &[Action::Enter]);
     assert!(there.commit.is_none() && there.panel.is_none());
-    assert_shows(&there, &["cart › about.ts"]);
+    assert_shows(&there, &["▶ about.ts"]);
 }
 
 #[test]

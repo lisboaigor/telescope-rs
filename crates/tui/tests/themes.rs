@@ -18,8 +18,7 @@ use telescope_rs_core::model::Languages;
 use telescope_rs_core::{query, scan, source};
 use telescope_rs_tui::action::{Action, Direction};
 use telescope_rs_tui::app::{self, themes};
-use telescope_rs_tui::board::Item;
-use telescope_rs_tui::state::{App, Effect, Screen};
+use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
 use telescope_rs_tui::theme::file::{self, Entry};
 use telescope_rs_tui::theme::{self, NEON, Theme};
 use telescope_rs_tui::{keymap, settings, view};
@@ -83,9 +82,9 @@ fn project(name: &str) -> App {
 /// The same project, on the file whose code is known.
 fn on_file(app: App) -> App {
     let file = query::file_at(app.project.as_ref().unwrap(), Path::new("a/one.ts")).unwrap();
-    let screen = Screen::Imports {
+    let screen = Screen::FileColumns {
         file,
-        focus: Item::File(file),
+        focus: ColumnFocus::Middle,
     };
     App { screen, ..app }
 }
@@ -275,12 +274,11 @@ fn nothing_keeps_the_colors_of_another_theme() {
         NEON.card_focus,
         NEON.window,
     ];
-    let screens: [&[Action]; 12] = [
+    let screens: [&[Action]; 11] = [
         &[Action::Back],
         &[Action::ShowImports],
-        &[Action::ShowFolders],
+        &[Action::ShowPlace],
         &[Action::ShowContents],
-        &[Action::ShowFileColumns],
         &[Action::StartSearch, Action::SearchInput('o')],
         &[Action::ShowReading],
         &[Action::ShowImpact],

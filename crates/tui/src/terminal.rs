@@ -213,7 +213,9 @@ fn main_loop(terminal: &mut DefaultTerminal, cli: &Cli, app: App) -> Result<(), 
         thread::spawn(move || forward_events(&events, &core, generation));
         explorer
     };
-    let mut explorer = open(cli.path.clone(), cli.against(), generation);
+    // Without being asked for something else, what is being worked on.
+    let own = cli.against().unwrap_or(Against::Work);
+    let mut explorer = open(cli.path.clone(), Some(own.clone()), generation);
     if is_looking {
         let (root, neovim, sender) = (cli.path.clone(), neovim.clone(), sender.clone());
         thread::spawn(move || look_for_neovim(&root, &neovim, &sender));
@@ -245,6 +247,7 @@ fn main_loop(terminal: &mut DefaultTerminal, cli: &Cli, app: App) -> Result<(), 
         reviewed: seen.unwrap_or_default(),
         churn_days: cli.churn_days,
         few_colors: !has_true_color(),
+        wants_review: true,
         ..app
     };
     loop {
@@ -393,7 +396,7 @@ fn main_loop(terminal: &mut DefaultTerminal, cli: &Cli, app: App) -> Result<(), 
                     }
                     Effect::Open(Opening::Home) => {
                         generation += 1;
-                        explorer = open(cli.path.clone(), cli.against(), generation);
+                        explorer = open(cli.path.clone(), Some(own.clone()), generation);
                         app = app::moved(app, false);
                     }
                     Effect::Open(Opening::Pull(number)) => {

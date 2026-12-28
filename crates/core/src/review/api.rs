@@ -6,12 +6,13 @@
 //! names, and misses what reaches it under another name.
 
 use crate::model::{ApiChange, ApiKind};
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
+use super::changed::Changed;
 use crate::model::{Language, Project, SymbolKind};
-use crate::source::{self, Declaration, Source};
-use crate::{git, imports, query};
+use crate::query;
+use crate::source::{Declaration, Source};
 
 /// A declaration that others can use, with what it looks like from outside.
 struct Public {
@@ -25,56 +26,36 @@ struct Public {
     is_function: bool,
 }
 
-/// The public declarations of the `modified` and `added` files that changed since `since`.
-#[must_use]
-pub fn changes(
-    project: &Project,
-    since: &str,
-    modified: &BTreeSet<PathBuf>,
-    added: &BTreeSet<PathBuf>,
-    new_lines: &[(PathBuf, BTreeSet<u32>)],
-) -> Vec<ApiChange> {
+/// The public declarations of the changed files that are not as they were, still without who uses
+/// them.
+pub(super) fn changes(changed: &[Changed<'_>]) -> Vec<ApiChange> {
     let mut found = Vec::new();
-    for path in modified.iter().chain(added) {
-        let Some(file) = query::file_at(project, path) else {
+    for file in changed {
+        // Nobody uses a test, and what is gone with its file is told by who is left.
+        let (Some(now), false) = (&file.now, file.is_test) else {
             continue;
         };
-        let language = project.files[file.0 as usize].language;
-        if language == Language::Unknown {
+        if file.language == Language::Unknown {
             continue;
         }
-        let parse = |text: &str| source::analyze(&project.languages, Some(language), text);
-        let now = public(&parse(&super::text(&project.root, path)));
-        let before = if added.contains(path) {
-            Vec::new()
-        } else {
-            let text = git::text_at(&project.root, since, path).unwrap_or_default();
-            public(&parse(&text))
-        };
-        let lines = new_lines.iter().find(|(other, _)| other == path);
+        let before = file.before.as_ref().map(|code| public(&code.source));
         let is_touched = |item: &Public| {
-            lines.is_some_and(|(_, lines)| {
-                lines
-                    .range(item.line..=item.last_line.max(item.line))
-                    .next()
-                    .is_some()
-            })
+            let mut lines = file
+                .new_lines
+                .range(item.line..=item.last_line.max(item.line));
+            lines.next().is_some()
         };
-        found.extend(compare(path, &before, &now, is_touched));
+        found.extend(compare(
+            &file.path,
+            &before.unwrap_or_default(),
+            &public(&now.source),
+            is_touched,
+        ));
     }
     // Overloads are told once: the first of each, which is the most important.
     let mut told = BTreeSet::new();
     found.sort_by_key(|change| change.kind);
     found.retain(|change| told.insert((change.path.clone(), change.name.clone())));
-    name_users(project, &mut found);
-    // A new one that something names is just how code is written.
-    found.retain(|change| change.kind != ApiKind::Unused || change.users.is_empty());
-    found.sort_by(|a, b| {
-        let key = |c: &ApiChange| (c.kind, std::cmp::Reverse(c.users.len()));
-        key(a)
-            .cmp(&key(b))
-            .then_with(|| (&a.path, a.line).cmp(&(&b.path, b.line)))
-    });
     found
 }
 
@@ -105,7 +86,10 @@ fn compare(
                 found.push(change(ApiKind::Body, item));
             }
         } else if old.is_empty() {
-            found.push(change(ApiKind::Unused, item));
+            // What a type asks for is called through that type.
+            if !item.signature.contains("override ") {
+                found.push(change(ApiKind::Unused, item));
+            }
         } else {
             found.push(change(ApiKind::Signature, item));
         }
@@ -144,11 +128,11 @@ fn public(source: &Source) -> Vec<Public> {
         if !is_public || !is_wanted {
             continue;
         }
-        let owner = owner.map(|owner| {
-            // `impl Trait for Type` is about `Type`.
-            let name = owner.name.rsplit(' ').next().unwrap_or_default();
-            name.split('<').next().unwrap_or_default().to_owned()
-        });
+        let owner = owner.map(|owner| type_name(&owner.name));
+        // Whoever creates one names the type.
+        if owner.as_ref() == Some(&item.name) {
+            continue;
+        }
         found.push(Public {
             name: item.name.clone(),
             owner,
@@ -159,6 +143,12 @@ fn public(source: &Source) -> Vec<Public> {
         });
     }
     found
+}
+
+/// The type that a declaration is about: `impl Trait for Type<T>` is about `Type`.
+pub(super) fn type_name(declared: &str) -> String {
+    let name = declared.rsplit(' ').next().unwrap_or_default();
+    name.split('<').next().unwrap_or_default().to_owned()
 }
 
 /// From the line of the name up to where the body starts, with single spaces.
@@ -192,46 +182,68 @@ fn words(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// Fills in who names each change, reading the files of the project once.
-fn name_users(project: &Project, changes: &mut [ApiChange]) {
-    if changes.is_empty() {
-        return;
+/// The type, if it is a member, and the name of what changed.
+fn parts(change: &ApiChange) -> (Option<&str>, &str) {
+    match change.name.rsplit_once('.') {
+        Some((owner, name)) => (Some(owner), name),
+        None => (None, &change.name),
     }
-    let wanted: Vec<(Option<&str>, &str)> = changes
-        .iter()
-        .map(|change| match change.name.rsplit_once('.') {
-            Some((owner, name)) => (Some(owner), name),
-            None => (None, change.name.as_str()),
+}
+
+/// Every word that [`named`] asks for.
+pub(super) fn names(changes: &[ApiChange]) -> impl Iterator<Item = &str> {
+    changes.iter().flat_map(|change| {
+        let (owner, name) = parts(change);
+        owner.into_iter().chain([name])
+    })
+}
+
+/// Which changes a file names, given the words it says.
+pub(super) fn named(changes: &[ApiChange], said: &HashSet<&str>) -> Vec<usize> {
+    let changes = changes.iter().enumerate();
+    changes
+        .filter(|(_, change)| {
+            let (owner, name) = parts(change);
+            said.contains(name) && owner.is_none_or(|owner| said.contains(owner))
         })
-        .collect();
-    let said = imports::map_in_parallel(&project.files, |file| {
-        if file.language == Language::Unknown {
-            return Vec::new();
+        .map(|(index, _)| index)
+        .collect()
+}
+
+/// The changes with the files that use them, the most important first. `users[i]` are the files
+/// that name `changes[i]`.
+pub(super) fn with_users(
+    project: &Project,
+    mut changes: Vec<ApiChange>,
+    users: Vec<Vec<PathBuf>>,
+) -> Vec<ApiChange> {
+    for (change, mut found) in changes.iter_mut().zip(users) {
+        found.retain(|path| *path != change.path);
+        // The name alone, such as `find`, may be of anything: who uses it imports its file. Where
+        // files see each other by package, there is no import to ask for.
+        let file = query::file_at(project, &change.path).map(|file| file.0 as usize);
+        let by_import = file.filter(|&file| {
+            !change.name.contains('.')
+                && !matches!(project.files[file].language, Language::Added(_))
+        });
+        if let Some(file) = by_import {
+            let importers = &project.imports.importers[file];
+            found.retain(|path| {
+                query::file_at(project, path).is_some_and(|user| importers.contains(&user))
+            });
         }
-        let text = super::text(&project.root, &file.path);
-        let words: HashSet<&str> = text
-            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
-            .collect();
-        wanted
-            .iter()
-            .enumerate()
-            .filter(|(_, (owner, name))| {
-                words.contains(name) && owner.is_none_or(|owner| words.contains(owner))
-            })
-            .map(|(index, _)| index)
-            .collect::<Vec<usize>>()
-    });
-    let mut users: BTreeMap<usize, Vec<PathBuf>> = BTreeMap::new();
-    for (file, found) in project.files.iter().zip(said) {
-        for index in found {
-            users.entry(index).or_default().push(file.path.clone());
-        }
-    }
-    for (index, mut found) in users {
-        found.retain(|path| *path != changes[index].path);
         found.sort();
-        changes[index].users = found;
+        change.users = found;
     }
+    // A new one that something names is just how code is written.
+    changes.retain(|change| change.kind != ApiKind::Unused || change.users.is_empty());
+    changes.sort_by(|a, b| {
+        let key = |c: &ApiChange| (c.kind, std::cmp::Reverse(c.users.len()));
+        key(a)
+            .cmp(&key(b))
+            .then_with(|| (&a.path, a.line).cmp(&(&b.path, b.line)))
+    });
+    changes
 }
 
 #[cfg(test)]

@@ -1,15 +1,12 @@
 //! The first and the last row of the screen: the path to what is in focus, and the keys that
 //! matter now. Drawing them and clicking on them need the same places.
 
-use std::path::Path;
 use telescope_rs_editor::Editor;
 
 use ratatui::layout::{Position, Rect};
-use telescope_rs_core::model::{FolderId, Project};
-use telescope_rs_core::query::Hit;
+use telescope_rs_core::query::{Hit, LevelId, Place};
 
 use crate::action::Action;
-use crate::board::Item;
 use crate::canvas::{fit_path, width};
 use crate::selection::{self, Goal};
 use crate::state::{App, Screen};
@@ -46,25 +43,21 @@ pub struct Trail {
 pub fn trail(app: &App) -> Option<Trail> {
     let project = app.project.as_ref()?;
     let area = layout::title(app.size);
-    let mut steps = vec![(project.name.clone(), Goal::Map)];
-    match (&app.screen, selection::current_file(project, &app.screen)) {
-        (Screen::Module { module, .. }, _) => {
-            let name = names::module(project, *module).to_owned();
-            steps.push((name, Goal::Place(Hit::Module(*module))));
-        }
-        (
-            Screen::Folders {
-                focus: Item::Folder(folder),
-                ..
-            },
-            _,
-        ) => steps.extend(steps_to(project, *folder)),
-        (_, Some(file)) => {
-            steps.extend(steps_to(project, project.files[file.0 as usize].folder));
-            let name = names::file(project, file);
-            steps.push((name, Goal::Place(Hit::File(file))));
-        }
-        _ => {}
+    let levels = app.levels.as_ref()?;
+    let mut steps = vec![(project.name.clone(), Goal::Open(LevelId::PROJECT))];
+    // The screen of a level has its own path.
+    let file = selection::current_file(app);
+    let file = file.filter(|_| !matches!(app.screen, Screen::Level { .. }));
+    if let Some(file) = file {
+        let path = levels.path(levels.of(Hit::File(file))).into_iter().skip(1);
+        steps.extend(path.map(|id| {
+            let goal = match levels.get(id).place {
+                Place::File(_) => Goal::Level(id),
+                _ => Goal::Open(id),
+            };
+            let name = names::level(levels, id);
+            (name.trim_end_matches('/').to_owned(), goal)
+        }));
     }
     let mut counts = format!(
         "{} · {}",
@@ -73,8 +66,12 @@ pub fn trail(app: &App) -> Option<Trail> {
     );
     if app.is_draft {
         // The lines of the map come with the imports.
-        let read = names::count(app.files_read, "file");
-        counts.push_str(&format!(" · reading the imports… {read}"));
+        if app.wants_review && app.files_read >= project.files.len() {
+            counts.push_str(" · looking at what changed…");
+        } else {
+            let read = names::count(app.files_read, "file");
+            counts.push_str(&format!(" · reading the imports… {read}"));
+        }
     }
     let x = area.x + width(NAME) + 3;
     let right = area.right().saturating_sub(width(editor(app)) + 1);
@@ -86,34 +83,6 @@ pub fn trail(app: &App) -> Option<Trail> {
         counts,
         steps,
     })
-}
-
-/// The module and the folders down to this one.
-fn steps_to(project: &Project, folder: FolderId) -> Vec<(String, Goal)> {
-    let module = project.folders[folder.0 as usize].module;
-    let root = project.modules[module.0 as usize].root;
-    let root = &project.folders[root.0 as usize].path;
-    let mut steps = Vec::new();
-    let mut next = Some(folder);
-    while let Some(id) = next {
-        let data = &project.folders[id.0 as usize];
-        let inner = data.path.strip_prefix(root).unwrap_or(&data.path);
-        if inner == Path::new("") || data.module != module {
-            break;
-        }
-        // A folder without files of its own may have been joined to the one inside of it.
-        let above = data
-            .parent
-            .map(|parent| &project.folders[parent.0 as usize].path);
-        let name = above.and_then(|above| data.path.strip_prefix(above).ok());
-        let name = name.unwrap_or(inner).display().to_string();
-        steps.push((name.replace('/', BETWEEN), Goal::Place(Hit::Folder(id))));
-        next = data.parent;
-    }
-    let name = names::module(project, module).to_owned();
-    steps.push((name, Goal::Place(Hit::Module(module))));
-    steps.reverse();
-    steps
 }
 
 /// Where the step of the path under the pointer leads.
@@ -221,19 +190,18 @@ pub struct Tab {
     pub is_current: bool,
 }
 
-/// The three views of a file, above the graph. None on the other screens.
+/// The three views of a file, above them. None on the other screens.
 #[must_use]
 pub fn tabs(app: &App) -> Vec<Tab> {
     let current = match app.screen {
-        Screen::Imports { .. } => 'g',
-        Screen::Folders { .. } => 't',
+        Screen::FileColumns { .. } => 'g',
         Screen::Contents { .. } => 's',
         _ => return Vec::new(),
     };
     let area = windows::stage(app);
     let mut x = area.x + 2;
     let tabs = [
-        ('t', "folders", Action::ShowFolders),
+        ('t', "map", Action::ShowPlace),
         ('g', "imports", Action::ShowImports),
         ('s', "contents", Action::ShowContents),
     ];

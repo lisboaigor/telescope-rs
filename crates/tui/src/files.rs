@@ -2,7 +2,7 @@
 //! positions here: see [`crate::layout`].
 
 use telescope_rs_core::model::{FileId, ModuleId, Outline, Project, Relations, SymbolTarget};
-use telescope_rs_core::query::{self, Part, SymbolGroup};
+use telescope_rs_core::query::{self, SymbolGroup};
 use telescope_rs_core::source::Source;
 
 /// Module of a file.
@@ -10,19 +10,6 @@ use telescope_rs_core::source::Source;
 pub fn module_of(project: &Project, file: FileId) -> ModuleId {
     let folder = project.files[file.0 as usize].folder;
     project.folders[folder.0 as usize].module
-}
-
-/// The file itself or the first one in the folder.
-#[must_use]
-pub fn first_file(project: &Project, entry: Part) -> Option<FileId> {
-    match entry {
-        Part::File(file) => Some(file),
-        Part::Folder(folder) => {
-            let data = &project.folders[folder.0 as usize];
-            let loose = data.files.first().copied();
-            loose.or_else(|| query::files_under(project, folder).first().copied())
-        }
-    }
 }
 
 /// First file of a module, in path order.

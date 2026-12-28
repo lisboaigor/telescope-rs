@@ -60,7 +60,7 @@ pub struct Review {
     pub skipped_files: Vec<FileId>,
     /// The files of `steps`, the ones that ask for more care first.
     pub risks: Vec<Risk>,
-    /// Clues in the new lines of what is often wrong.
+    /// What may go wrong, the most serious first.
     pub signals: Vec<Signal>,
     /// Public declarations that changed, with who names them.
     pub api: Vec<ApiChange>,
@@ -91,7 +91,7 @@ pub struct NewViolation {
 }
 
 /// The same code in two places.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Duplicate {
     /// Where the new code is.
     pub file: FileId,
@@ -103,6 +103,8 @@ pub struct Duplicate {
     pub other_line: u32,
     /// How many lines of code are equal, without counting the blank ones and comments.
     pub lines: u32,
+    /// The new function that is all of it, or almost, a copy.
+    pub function: Option<String>,
 }
 
 /// A pull request of GitHub.
@@ -256,6 +258,8 @@ pub enum Skip {
     Formatting,
     /// It changed its place, and at most what it says about its place.
     Moved,
+    /// Only what it says it uses differs.
+    Imports,
 }
 
 impl Skip {
@@ -266,31 +270,55 @@ impl Skip {
             Self::Generated => "generated",
             Self::Formatting => "only formatting",
             Self::Moved => "only moved",
+            Self::Imports => "only imports",
         }
     }
 }
 
-/// What was found.
+/// How much an alert asks for.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+pub enum Level {
+    /// Probably wrong: not to be approved before it is understood.
+    Serious,
+    /// Often fine, and worth a look.
+    Look,
+}
+
+/// What was found, the most serious first.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum SignalKind {
     /// Looks like a password, key or token written in the code.
     Secret,
-    /// A test is skipped or ignored.
-    TestSkipped,
+    /// A declaration takes something else, and calls to the old one are left.
+    LeftBehind,
+    /// An import that a rule of the project forbids.
+    ForbiddenImport,
+    /// Files that need each other, and did not.
+    Cycle,
+    /// A test is gone, and what it tested is not.
+    TestGone,
     /// A file of tests is gone.
     TestDeleted,
-    /// Tests check less than before.
+    /// A test checks less than before.
     FewerChecks,
-    /// A warning of the compiler or of a linter is silenced.
-    CheckSilenced,
+    /// A test checks that there is something, and no longer what it is.
+    WeakerChecks,
+    /// A test is skipped or ignored.
+    TestSkipped,
     /// An error is caught and dropped.
     ErrorSwallowed,
-    /// Something left to be done.
-    Unfinished,
-    /// A dependency the project did not have. It should exist, and be the one meant.
+    /// Code that only says that it is not written yet.
+    Unwritten,
+    /// A new function that is a copy of another one.
+    Copied,
+    /// A dependency the project did not have.
     NewDependency,
+    /// A warning of the compiler or of a linter is silenced.
+    CheckSilenced,
     /// How the project is built, checked or published.
     Pipeline,
+    /// A comment that says that something is missing.
+    LeftToDo,
 }
 
 impl SignalKind {
@@ -299,19 +327,76 @@ impl SignalKind {
     pub const fn describe(self) -> &'static str {
         match self {
             Self::Secret => "looks like a secret in the code",
-            Self::TestSkipped => "a test is skipped",
+            Self::LeftBehind => "changed, and calls to the old one are left",
+            Self::ForbiddenImport => "breaks a rule of the project",
+            Self::Cycle => "new cycle between files",
+            Self::TestGone => "a test is gone",
             Self::TestDeleted => "a file of tests is gone",
-            Self::FewerChecks => "tests check less than before",
-            Self::CheckSilenced => "a warning is silenced",
+            Self::FewerChecks => "a test checks less than before",
+            Self::WeakerChecks => "a test checks something weaker",
+            Self::TestSkipped => "a test is skipped",
             Self::ErrorSwallowed => "an error is dropped",
-            Self::Unfinished => "left to be done",
-            Self::NewDependency => "new dependency: does it exist, is it the one meant?",
+            Self::Unwritten => "not written yet",
+            Self::Copied => "a copy of a function that already exists",
+            Self::NewDependency => "new dependency",
+            Self::CheckSilenced => "a warning is silenced",
             Self::Pipeline => "changes how it is built or checked",
+            Self::LeftToDo => "left to be done",
+        }
+    }
+
+    /// Why it matters.
+    #[must_use]
+    pub const fn why(self) -> &'static str {
+        match self {
+            Self::Secret => {
+                "Whoever reads the repository can use it, also from the history after it is removed."
+            }
+            Self::LeftBehind => {
+                "These calls fit no declaration of now: they fail, or reach something else."
+            }
+            Self::ForbiddenImport => {
+                "The project decided that this side must not know the other one."
+            }
+            Self::Cycle => {
+                "None of them can be understood, tested or moved without the others any more."
+            }
+            Self::TestGone => "What it checked may break from now on without anyone knowing.",
+            Self::TestDeleted => "What it checked may break from now on without anyone knowing.",
+            Self::FewerChecks => {
+                "It may pass now because it looks at less, and not because the code is right."
+            }
+            Self::WeakerChecks => "It passes with a wrong value too.",
+            Self::TestSkipped => "It looks like it is tested, and it is not.",
+            Self::ErrorSwallowed => {
+                "When this fails nobody will know, and what comes next runs on wrong data."
+            }
+            Self::Unwritten => "It fails for whoever gets there.",
+            Self::Copied => "A mistake fixed in one stays in the other. Could it be used instead?",
+            Self::NewDependency => "It should exist, be the one meant, and be worth trusting.",
+            Self::CheckSilenced => "The warning may be right. The line does not say why it is not.",
+            Self::Pipeline => {
+                "It can turn the other checks off, and it runs with the keys of the project."
+            }
+            Self::LeftToDo => "Is it fine to go in without it?",
+        }
+    }
+
+    /// How much it asks for.
+    #[must_use]
+    pub const fn level(self) -> Level {
+        match self {
+            Self::Copied
+            | Self::NewDependency
+            | Self::CheckSilenced
+            | Self::Pipeline
+            | Self::LeftToDo => Level::Look,
+            _ => Level::Serious,
         }
     }
 }
 
-/// A place to look at.
+/// An alert: a place to look at.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Signal {
     /// What was found.
@@ -320,6 +405,9 @@ pub struct Signal {
     pub path: PathBuf,
     /// The line, when it is about one.
     pub line: Option<u32>,
-    /// That line, or what was counted.
+    /// That line, the name of what it is about or what was counted.
     pub text: String,
+    /// The other places that show it: who still calls it, or the original of a copy.
+    #[serde(default)]
+    pub also: Vec<(PathBuf, u32)>,
 }

@@ -36,11 +36,11 @@ pub enum Toggle {
 /// A part of the review, one tab each.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Part {
-    /// What there is to read.
+    /// All of it in one screen: what may go wrong, what to read with care, what to skip.
     #[default]
+    Summary,
+    /// What there is to read.
     Files,
-    /// What asks for a second look, and the questions.
-    Alerts,
     /// The public declarations that changed.
     Api,
     /// What changed between files and modules.
@@ -54,8 +54,8 @@ impl Part {
     #[must_use]
     pub const fn name(self) -> &'static str {
         match self {
+            Self::Summary => "Summary",
             Self::Files => "Files",
-            Self::Alerts => "Alerts",
             Self::Api => "API",
             Self::Structure => "Structure",
             Self::Talk => "Talk",

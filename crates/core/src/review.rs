@@ -7,21 +7,28 @@ use std::thread;
 
 use crate::git::{self, PatchLine};
 use crate::imports::Reading;
-use crate::model::{ApiKind, FileId, Project, Review, Risk};
+use crate::model::{ApiKind, FileId, Project, Review, Risk, Signal, SignalKind};
 use crate::rules;
 
 pub mod act;
 pub mod actions;
 pub mod api;
+pub mod brief;
+mod calls;
+mod changed;
+mod checks;
 pub mod copy;
 pub mod coverage;
-pub mod duplicates;
+mod dependencies;
+mod duplicates;
 pub mod order;
 pub mod parts;
 pub mod pull;
 pub mod reading;
 pub mod signals;
 pub mod structure;
+mod sweep;
+mod words;
 
 /// What changed, as git tells it. Paths are relative to the root.
 #[derive(Debug, Clone, Default)]
@@ -72,18 +79,12 @@ pub fn analyze(
     let report = rules::read(&project.root)
         .ok()
         .and_then(|rules| rules.coverage);
+    let left_out = skipped.iter().map(|(path, _)| path.as_path()).collect();
+    let changed = changed::read(project, since, changes, &left_out);
     // The slow ones do not depend on each other: they run at the same time.
-    let (mut review, api, duplicates, untested) = thread::scope(|scope| {
-        let api = scope.spawn(|| {
-            api::changes(
-                project,
-                since,
-                &changes.modified,
-                &changes.added,
-                &changes.new_lines,
-            )
-        });
-        let duplicates = scope.spawn(|| duplicates::find(project, changes, files));
+    let (mut review, swept, untested, packages) = thread::scope(|scope| {
+        let swept = scope.spawn(|| sweep::sweep(project, changes, &changed, files));
+        let packages = scope.spawn(|| dependencies::new(&project.root, since, &changes.lines));
         let untested = scope.spawn(|| order::untested(project, files));
         let review = Review {
             since: since.to_owned(),
@@ -92,7 +93,6 @@ pub fn analyze(
             added_by_file,
             lines_by_file,
             coverage: coverage::read(&project.root, report.as_deref(), &changes.new_lines),
-            signals: signals::find(&changes.lines, &changes.deleted),
             assisted: git::assisted(&project.root, since).unwrap_or_default(),
             skipped,
             uncommitted: uncommitted.collect(),
@@ -102,13 +102,13 @@ pub fn analyze(
         let review = structure::compare(project, readings, changes, review);
         (
             review,
-            finished(api),
-            finished(duplicates),
+            finished(swept),
             finished(untested),
+            finished(packages),
         )
     });
-    review.api = api;
-    review.duplicates = duplicates;
+    review.api = swept.api;
+    review.duplicates = swept.duplicates;
     review.untested = untested;
     review.skipped_files = files
         .iter()
@@ -118,6 +118,8 @@ pub fn analyze(
             review.skipped.iter().any(|(skipped, _)| skipped == path)
         })
         .collect();
+    let others = [swept.calls, packages].concat();
+    review.signals = signals::find(project, changes, &changed, &review, others);
     review.risks = risks(project, changes, &review);
     review
 }
@@ -149,23 +151,23 @@ fn risks(project: &Project, changes: &Changes, review: &Review) -> Vec<Risk> {
             }
             let signals = review.signals.iter().filter(|s| s.path == *path).count();
             if signals > 0 {
-                add(20 + signals as u32, count(signals, "warning"));
+                add(20 + signals as u32, count(signals, "alert"));
             }
             let broken = review.new_violations.iter().any(|v| v.from == id)
                 || review.new_cycles.iter().any(|cycle| cycle.contains(&id));
             if broken {
                 add(40, "breaks the structure".to_owned());
             }
-            let users: usize = review
+            let changed = review
                 .api
                 .iter()
-                .filter(|change| change.path == *path && change.kind <= ApiKind::Signature)
-                .map(|change| change.users.len())
-                .sum();
+                .filter(|change| change.path == *path && change.kind <= ApiKind::Signature);
+            let users: BTreeSet<&PathBuf> = changed.flat_map(|change| &change.users).collect();
+            let users = users.len();
             if users > 0 {
                 add(
                     25 + users.min(25) as u32,
-                    format!("breaks {}", count(users, "user")),
+                    format!("changes what {} may use", count(users, "file")),
                 );
             }
             if review.untested.contains(&id) {
@@ -195,6 +197,21 @@ fn risks(project: &Project, changes: &Changes, review: &Review) -> Vec<Risk> {
 fn count(how_many: usize, what: &str) -> String {
     let s = if how_many == 1 { "" } else { "s" };
     format!("{how_many} {what}{s}")
+}
+
+fn signal(kind: SignalKind, path: &Path, line: Option<u32>, text: String) -> Signal {
+    Signal {
+        kind,
+        path: path.to_path_buf(),
+        line,
+        text,
+        also: Vec::new(),
+    }
+}
+
+fn name_of(path: &Path) -> String {
+    let name = path.file_name().unwrap_or_default();
+    name.to_string_lossy().into_owned()
 }
 
 /// Text of a file of the project. Empty if it cannot be read.

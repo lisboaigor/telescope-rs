@@ -19,7 +19,7 @@ A Python project, after `tscope language add languages/python.toml`:
 
 ![The module map of a Python project](assets/screens/python-map.png)
 
-![The files of one of its modules](assets/screens/python.png)
+![What is in one of its folders](assets/screens/python.png)
 
 ## Format
 
@@ -68,6 +68,31 @@ to = "module"
 | `module`  | Names of folders and files, looked for in the folders above and in their `src`. Separators at the start go up, as in Python |
 | `package` | The files that declare the name, or the names used, of a package                      |
 | `guess`   | Any file that looks like it. It never counts as unresolved nor as a library           |
+
+### What the review looks for
+
+The table `[review]` is optional. Without it, the review of a change only has the alerts that one
+line tells. [C#](../languages/csharp.toml) is an example.
+
+```toml
+[review]
+test = '''\bfunc\s+(?<name>Test\w+)\('''
+check = '''\bt\.(?:Error|Fatal)f?\(|\b(?:assert|require)\.\w+\('''
+dropped_error = '''\bif err != nil \{\s*\}'''
+```
+
+| Field            | Finds                                                                            |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `test`           | A test, up to the `(` of its parameters, with what it is called in the group `name` |
+| `check`          | Each check of a test. With fewer than before, it is told                         |
+| `weak_check`     | Of the checks, the ones that say little, such as "is not null"                   |
+| `dropped_error`  | An error that is caught and dropped. With a comment in it, or on the line before, it is a decision and is not told |
+| `harmless_error` | Searched in what `dropped_error` found: errors that are fine to drop             |
+| `unwritten`      | Code that only says that it is not written yet                                   |
+| `loose_calls`    | `true` where a call with other arguments is not wrong, as in JavaScript          |
+
+Comments are blank for these patterns, and so is what is inside of strings: only two `"` are left of
+one, also of `'this'`. `^` and `$` are about lines, and a pattern may go through several.
 
 ### Packages
 

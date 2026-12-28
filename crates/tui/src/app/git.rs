@@ -84,7 +84,7 @@ pub(super) fn show_history(app: App, of_people: bool) -> App {
         _ => own,
     };
     let Some(path) = path else {
-        return app;
+        return notify(app, crate::app::questions::CHOOSE);
     };
     // On a symbol, its lines.
     let lines = if open.is_none() && !of_people && app.reader.is_none() {

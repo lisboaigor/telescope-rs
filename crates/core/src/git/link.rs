@@ -14,6 +14,14 @@ pub enum Page {
     File(PathBuf, Option<String>, Option<u32>),
 }
 
+/// The remote of the repository: the one that `git clone` names, or the first.
+pub(super) fn remote(root: &Path) -> Option<String> {
+    let remotes = super::output(command(root).arg("remote")).ok()?;
+    let mut names = remotes.lines();
+    let cloned = remotes.lines().find(|&name| name == "origin");
+    cloned.or_else(|| names.next()).map(str::to_owned)
+}
+
 /// Address of the page. It only builds the text: nothing is asked to the network.
 ///
 /// # Errors
@@ -21,14 +29,8 @@ pub enum Page {
 /// [`GitError::Refused`] without a remote, or if its address is not of a site.
 pub fn link(root: &Path, page: &Page) -> Result<String, GitError> {
     let ask = |arguments: &[&str]| first_line(command(root).args(arguments));
-    let remotes = super::output(command(root).arg("remote"))?;
-    let mut names = remotes.lines();
-    let remote = if remotes.lines().any(|name| name == "origin") {
-        Some("origin")
-    } else {
-        names.next()
-    };
-    let remote = remote.ok_or_else(|| GitError::Refused("the repository has no remote".into()))?;
+    let remote =
+        remote(root).ok_or_else(|| GitError::Refused("the repository has no remote".into()))?;
     let address = ask(&["config", "--get", &format!("remote.{remote}.url")])?;
     let (host, project) = parse_remote(&address)
         .ok_or_else(|| GitError::Refused(format!("the remote {remote} is not on a site")))?;

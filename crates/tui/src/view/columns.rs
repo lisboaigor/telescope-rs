@@ -28,8 +28,9 @@ pub fn draw_files(buffer: &mut Buffer, area: Rect, app: &App) {
     let (Some(project), Screen::FileColumns { file, focus }) = (&app.project, &app.screen) else {
         return;
     };
-    let title = format!("Files: {}", names::file(project, *file));
+    let title = format!("Imports of {}", names::file(project, *file));
     let inside = shell::draw_stage(buffer, area, &title, "", &app.theme);
+    let inside = shell::draw_tabs(buffer, inside, app);
     let neighbors = query::neighbors(project, *file);
     let folder = &project.folders[project.files[file.0 as usize].folder.0 as usize];
     let paths = |files: &[FileId]| -> Vec<String> {

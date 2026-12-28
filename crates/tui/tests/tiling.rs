@@ -34,7 +34,7 @@ const DIRECTIONS: [Direction; 4] = [
     Direction::Down,
 ];
 
-/// The import graph of a file: the screens of a file have all the windows.
+/// The contents of a file: the only screen with all the windows.
 fn open(size: Size) -> App {
     let root = shop::create();
     let project = scan::scan(&root, 90, &Languages::default(), |_| {}).unwrap();
@@ -44,8 +44,8 @@ fn open(size: Size) -> App {
         ..App::default()
     };
     let app = app::receive(app, Event::ProjectReady(Arc::new(project))).0;
-    let app = press(app, &[Action::Enter, Action::ShowImports]);
-    assert!(matches!(app.screen, Screen::Imports { .. }));
+    let app = press(app, &[Action::Enter, Action::Enter, Action::ShowContents]);
+    assert!(matches!(app.screen, Screen::Contents { .. }));
     app
 }
 

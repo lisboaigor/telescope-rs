@@ -61,6 +61,15 @@ to = "package"
 pattern = '^[ \t]*namespace[ \t]+(?<name>[\w.]+)'
 sees_parents = true
 
+# What the review of a change looks for.
+[review]
+test = '''\[(?:[\w.]+(?:\([^\n]*?\))?,[ \t]*)*(?:Fact|Theory|SkippableFact|SkippableTheory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod)\b(?:[^\n]*\n\s*\[)*[^\n]*?\n?\s*(?:(?:public|private|protected|internal|static|virtual|override|sealed|async|new)\s+)+[\w.<>\[\]?, ]*?[ \t](?<name>\w+)[ \t]*(?:<[^(\n]*>)?\('''
+check = '''\bAssert\w*(?:\.\w+)*(?:<[^(\n]*>)?\(|\.Should\w*\(|\bVerify\w*(?:<[^(\n]*>)?\(|\.(?:Did)?(?:Not)?Received?\w*\(|\bExpect\w*\('''
+weak_check = '''\bAssert\.(?:NotNull|IsNotNull|NotEmpty)\(|\.Should\(\)\.NotBeNull\w*\(|\.ShouldNotBeNull\w*\('''
+dropped_error = '''\bcatch\s*(?:\([^)]*\)\s*)?(?:when\s*\([^{]*\)\s*)?\{\s*\}'''
+harmless_error = '''\b(?:OperationCanceled|TaskCanceled|ObjectDisposed)Exception\b'''
+unwritten = '''\bnew\s+NotImplementedException\('''
+
 [[manifests]]
 file = "*.csproj"
 name = '<AssemblyName>(?<name>[^<$]+)'

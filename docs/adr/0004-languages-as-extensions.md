@@ -1,6 +1,6 @@
 # ADR 0004: languages are added by the user, as descriptions
 
-Date: 2026-12-26. Status: accepted.
+Date: 2026-12-26. Status: accepted. [ADR 0008](0008-languages-say-what-the-review-looks-for.md) adds a table to the format.
 
 ## Context
 

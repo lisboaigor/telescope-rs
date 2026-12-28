@@ -126,7 +126,7 @@ fn draw_header(buffer: &mut Buffer, inside: Rect, app: &App, reader: &Reader) {
             let neighbors = query::neighbors(project, file);
             format!(
                 "{} · imported by {} · imports {} · {}/{}d",
-                names::place(project, data.folder),
+                names::folder_place(project, data.folder),
                 neighbors.importers.len(),
                 neighbors.imports.len(),
                 names::count(data.commits as usize, "change"),

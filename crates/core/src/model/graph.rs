@@ -97,7 +97,7 @@ pub struct Change {
 }
 
 /// What the current branch changes, compared to another one.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Diff {
     /// Branch, tag or commit compared to.
     pub base: String,
