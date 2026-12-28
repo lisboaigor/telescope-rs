@@ -31,9 +31,9 @@
 
 ## 🌟 Preview
 
-![Exploring the module map, the imports, the code and the review of a change](docs/assets/demo.gif)
+![Exploring the modules, who uses them, the code and the review of a change](docs/assets/demo.gif)
 
-![The module map, the code and the review of a change, each in a theme](docs/assets/overview.png)
+![The modules, the code and the review of a change, each in a theme](docs/assets/overview.png)
 
 ## ✨ Features
 
@@ -51,13 +51,14 @@
 
 **Understand a project**
 
-- A map of the modules in layers, with the cycles marked
-- Imports, folders, contents and code of each file, one key apart
+- One screen from the whole project down to a file: who uses it on the left, what it uses on the right
+- Large projects open as a few areas, and a link you follow stays in sight on the way down
+- Layers in order, with the cycles marked, and the contents and code of each file one key apart
 - Where to start reading, what a change reaches and why there is a cycle
 - Heat map of what changes most, and what changes together without an import
 - Keys of Neovim in the code, symbols from a language server when there is one
 
-![The import graph of a file](docs/assets/screens/imports.png)
+![Inside a module: the focus, who uses it and what it uses](docs/assets/screens/module.png)
 
 **Work with git**
 
@@ -130,8 +131,10 @@ request at GitHub.
 
 | Key     | What it does                              |
 | ------- | ----------------------------------------- |
-| `enter` | Opens what is in focus                    |
-| `esc`   | Goes back                                 |
+| `↑` `↓` | Goes through what is in the open level    |
+| `←` `→` | Goes to who uses it, or to what it uses   |
+| `enter` | Goes in, or follows the link              |
+| `esc`   | Goes out, and `backspace` undoes          |
 | `/`     | Searches modules, folders and files       |
 | `i`     | Says where to start reading               |
 | `v`     | Reads the code                            |

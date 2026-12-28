@@ -141,7 +141,7 @@ pub(crate) fn arrange(layers: Vec<Vec<usize>>, weights: &Weights) -> Vec<Vec<usi
 
 /// Strongly connected components, by Kosaraju's algorithm. They come out in
 /// topological order: a component appears before the ones it uses.
-fn components(uses: &[Vec<usize>]) -> Vec<Vec<usize>> {
+pub(crate) fn components(uses: &[Vec<usize>]) -> Vec<Vec<usize>> {
     let mut used_by = vec![Vec::new(); uses.len()];
     for (module, targets) in uses.iter().enumerate() {
         for &target in targets {

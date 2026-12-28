@@ -1,29 +1,28 @@
 //! Screen state and how it changes. No terminal, disk or processes: everything
 //! here can be tested without opening a screen.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use ratatui::layout::{Position, Size};
 use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::{FileId, FolderId, LspStatus, ModuleId, Project, SymbolRef};
-use telescope_rs_core::query::{self, Hit};
+use telescope_rs_core::model::{FileId, LspStatus, Project, SymbolRef};
+use telescope_rs_core::query::{self, Hit, Levels};
 use telescope_rs_core::source::Source;
 
 use crate::action::{Action, Direction, InReview, Walk, Window};
-use crate::board::{self, Board, Item};
 use crate::command::{self, Command};
-use crate::graph::board_of;
 use crate::panel::{Target, Toggle};
 use crate::popup;
 use crate::selection::{self, current_file};
 use crate::state::dialogs::Pending;
-use crate::state::{App, ColumnFocus, Effect, Opening, SEARCH_RESULTS, Screen, Search};
-use crate::{files, graph, keys, layout, scroll, windows};
+use crate::state::{App, ColumnFocus, Effect, Opening, Pin, SEARCH_RESULTS, Screen, Search};
+use crate::{files, keys, scroll, windows};
 
 pub mod editor;
 pub mod git;
+pub mod level;
 mod mouse;
 pub mod navigate;
 pub mod peek;
@@ -49,86 +48,19 @@ pub fn update(app: App, action: Action) -> (App, Vec<Effect>) {
     {
         reader.pending = Pending::default();
     }
-    // Walking, and opening or closing a group, keep the groups as they are.
-    let is_click = matches!(action, Action::Click(_));
-    let is_step = (is_click || matches!(action, Action::Move(_) | Action::Enter | Action::Back))
-        && is_same_graph(&before, &app.screen);
-    if app.screen != before && !is_step {
-        app = arrive(app, &before);
-    }
     if app.screen != before {
         // A click says by itself what stays in sight.
-        if !is_click {
+        if !matches!(action, Action::Click(_)) {
             app.scroll = 0;
         }
         app.structure_scroll = 0;
     }
-    app.group = graph::group_in_focus(&app);
     effects.extend(unread(&app));
     git::ask_missing(&mut app);
     effects.extend(git::take_requests(&mut app));
     effects.extend(app.opening.take().map(Effect::Open));
     effects.append(&mut app.pending);
     (app, effects)
-}
-
-/// After going somewhere without walking there: the groups of the previous graph are over, and one
-/// that would hide the focus opens.
-fn arrive(mut app: App, before: &Screen) -> App {
-    if !is_same_graph(before, &app.screen) {
-        app.opened.clear();
-    }
-    if let Some(first) = graph::group_in_focus(&app).and_then(|group| group.first().copied()) {
-        app.opened.insert(first, false);
-    }
-    app
-}
-
-/// Whether both screens have the same boxes, whatever their focus is.
-fn is_same_graph(a: &Screen, b: &Screen) -> bool {
-    match (a, b) {
-        (Screen::Map { .. }, Screen::Map { .. }) => true,
-        (Screen::Module { module: a, .. }, Screen::Module { module: b, .. }) => a == b,
-        (Screen::Folders { folder: a, .. }, Screen::Folders { folder: b, .. }) => a == b,
-        (Screen::Imports { file: a, .. }, Screen::Imports { file: b, .. }) => a == b,
-        _ => false,
-    }
-}
-
-/// Opens the group in focus, and goes to its first item.
-fn open_group(mut app: App, group: &[Item]) -> App {
-    if let Some(&first) = group.first() {
-        app.opened.insert(first, true);
-        app.screen = focused_on(app.screen, first);
-    }
-    app
-}
-
-/// Closes the group around the focus, if the user opened it.
-fn close_group(app: &App) -> Option<App> {
-    let project = app.project.as_ref()?;
-    let board = board_of(project, &app.screen)?;
-    let mut groups = board.alike.iter();
-    let first = groups.find_map(|group| {
-        let first = *group.first()?;
-        let is_open = app.opened.get(&first) == Some(&true);
-        (is_open && group.contains(&board.focus)).then_some(first)
-    })?;
-    let mut app = app.clone();
-    app.opened.remove(&first);
-    app.screen = focused_on(app.screen, first);
-    Some(app)
-}
-
-/// The same graph with the focus on `item`.
-fn focused_on(screen: Screen, item: Item) -> Screen {
-    match (screen, item) {
-        (Screen::Map { .. }, Item::Module(module)) => Screen::Map { module },
-        (Screen::Module { module, .. }, focus) => Screen::Module { module, focus },
-        (Screen::Folders { folder, .. }, focus) => Screen::Folders { folder, focus },
-        (Screen::Imports { file, .. }, focus) => Screen::Imports { file, focus },
-        (screen, _) => screen,
-    }
 }
 
 /// The file whose code is needed, if it is not the one already read.
@@ -160,6 +92,11 @@ pub fn receive_source(app: App, path: PathBuf, source: Result<Source, String>) -
 }
 
 fn apply(app: App, action: Action) -> (App, Vec<Effect>) {
+    // Only the levels have something to undo besides going back.
+    let action = match action {
+        Action::Undo if !can_undo(&app) => Action::Back,
+        action => action,
+    };
     let mut app = App {
         notice: None,
         awaiting: None,
@@ -291,6 +228,18 @@ fn apply(app: App, action: Action) -> (App, Vec<Effect>) {
     (app, effects)
 }
 
+/// Whether the keys go to a level, with nothing over it.
+fn can_undo(app: &App) -> bool {
+    matches!(app.screen, Screen::Level { .. })
+        && app.help.is_none()
+        && app.picker.is_none()
+        && app.command.is_none()
+        && app.commit.is_none()
+        && app.reader.is_none()
+        && !app.windows.is_busy()
+        && can_click(app)
+}
+
 /// A key of the window of the review.
 fn in_review(mut app: App, project: &Project, asked: InReview) -> (App, Vec<Effect>) {
     let Some(frame) = app.panel.as_ref().and_then(|panel| panel.review.as_deref()) else {
@@ -413,6 +362,9 @@ fn wheel(mut app: App, pointer: Position, is_down: bool) -> (App, Vec<Effect>) {
             app.structure_scroll = windows::file::scrolled(&app, rows);
             return (app, Vec::new());
         }
+        if let Some(app) = level::wheel(&app, pointer, is_down) {
+            return (app, Vec::new());
+        }
         if scroll::extent(&app).is_some() {
             return (look(app, rows), Vec::new());
         }
@@ -439,37 +391,12 @@ fn look(app: App, rows: i32) -> App {
     }
 }
 
-fn zoom(app: App, closer: bool) -> App {
-    if board_of_app(&app).is_none() {
-        return notify(app, "zoom works on the graphs");
-    }
-    match app.zoom.step(closer) {
-        // With the focus in the middle again: the rows are others.
-        Some(zoom) => App {
-            zoom,
-            scroll: 0,
-            ..app
-        },
-        None if closer => notify(app, "this is the closest"),
-        None => notify(app, "this is the farthest"),
-    }
-}
-
-fn board_of_app(app: &App) -> Option<Board> {
-    board_of(app.project.as_ref()?, &app.screen)
-}
-
 fn update_screen(app: App, project: &Project, action: Action) -> App {
     match action {
         Action::Move(direction) => move_focus(app, project, direction),
-        Action::Enter => match graph::group_in_focus(&app) {
-            Some(group) => open_group(app, &group),
-            None => enter(app, project),
-        },
-        Action::Back => match app.screen {
-            Screen::Map { .. } if app.lit.is_some() => App { lit: None, ..app },
-            _ => close_group(&app).unwrap_or_else(|| back(app)),
-        },
+        Action::Enter => enter(app, project),
+        Action::Back => level::leave(app),
+        Action::Undo => back(app),
         Action::ShowReading
         | Action::ShowImpact
         | Action::MarkPath
@@ -489,7 +416,6 @@ fn update_screen(app: App, project: &Project, action: Action) -> App {
             look(app, if is_down { page } else { -page })
         }
         Action::Edge(is_end) => look(app, if is_end { i32::MAX / 2 } else { i32::MIN / 2 }),
-        Action::Zoom(closer) => zoom(app, closer),
         Action::ToggleHeat => App {
             heat: !app.heat,
             ..app
@@ -498,25 +424,24 @@ fn update_screen(app: App, project: &Project, action: Action) -> App {
             search: Some(Search::default()),
             ..app
         },
-        Action::ShowImports => show(app, project, imports),
-        Action::ShowFolders => show(app, project, |file| folders(project, file)),
-        Action::ShowContents => show(app, project, contents),
-        Action::ShowFileColumns => show(app, project, |file| Screen::FileColumns {
-            file,
-            focus: ColumnFocus::Middle,
-        }),
+        Action::ShowImports => show(app, imports),
+        Action::ShowPlace => match (current_file(&app), app.levels.clone()) {
+            (Some(file), Some(levels)) => show(app, |_| level::on(levels.of(Hit::File(file)))),
+            _ => app,
+        },
+        Action::ShowContents => show(app, contents),
         Action::ShowRelations => match app.screen {
             Screen::Contents { symbol } if app.outlines.contains_key(&symbol.file) => {
                 open(app, relation_columns(symbol))
             }
             _ => notify(app, "r works on a symbol: s shows those of a file"),
         },
-        Action::CycleFile(forward) => cycle(app, project, |file| {
+        Action::CycleFile(forward) => cycle(app, |file| {
             let folder = project.files[file.0 as usize].folder;
             let files = &project.folders[folder.0 as usize].files;
             step(files, |&other| other == file, forward).copied()
         }),
-        Action::CycleFolder(forward) => cycle(app, project, |file| {
+        Action::CycleFolder(forward) => cycle(app, |file| {
             let current = &project.folders[project.files[file.0 as usize].folder.0 as usize];
             let folders: Vec<_> = project
                 .folders
@@ -528,7 +453,7 @@ fn update_screen(app: App, project: &Project, action: Action) -> App {
                 .first()
                 .copied()
         }),
-        Action::CycleModule(forward) => cycle(app, project, |file| {
+        Action::CycleModule(forward) => cycle(app, |file| {
             let current = files::module_of(project, file);
             let firsts: Vec<_> = project
                 .modules
@@ -591,7 +516,7 @@ fn update_search(mut app: App, project: &Project, action: Action) -> App {
             search.selected = walk(search.selected, hits.len(), direction);
         }
         Action::Enter => match hits.get(search.selected) {
-            Some(&hit) => return go_to(app, project, hit),
+            Some(&hit) => return level::go_to(app, hit),
             None => app.notice = Some("nothing found".into()),
         },
         Action::Back => return app,
@@ -683,7 +608,7 @@ fn update_panel(mut app: App, project: &Project, action: Action) -> App {
             }
         }
         Action::Enter => match panel.target().cloned() {
-            Some(Target::Place(hit)) => return go_to(app, project, hit),
+            Some(Target::Place(hit)) => return level::go_to(app, hit),
             // The list stays below, for the next one.
             Some(Target::Patch(..)) if peek::enter(&app, &mut panel) => {}
             Some(Target::Patch(shown, about)) => app = git::patch::open(app, shown, about),
@@ -759,13 +684,8 @@ fn missing(app: &App) -> Vec<Effect> {
 /// Applies an event from the core. See [`apply_event`].
 #[must_use]
 pub fn receive(app: App, event: Event) -> (App, Vec<Effect>) {
-    let before = app.screen.clone();
     let is_ready = matches!(event, Event::ProjectReady(_));
     let (mut app, mut effects) = apply_event(app, event);
-    if app.screen != before {
-        app = arrive(app, &before);
-    }
-    app.group = graph::group_in_focus(&app);
     effects.extend(unread(&app));
     let has_diff = app.project.as_ref().is_some_and(|it| it.diff.is_some());
     let wants_review = is_ready && std::mem::take(&mut app.wants_review);
@@ -808,10 +728,7 @@ pub fn moved(app: App, is_copy: bool) -> App {
 /// The terminal has another size: what fits in it changes.
 #[must_use]
 pub fn resized(mut app: App, size: Size) -> App {
-    if app.size != size {
-        app.size = size;
-        app.group = graph::group_in_focus(&app);
-    }
+    app.size = size;
     app
 }
 
@@ -923,140 +840,32 @@ fn land(app: App) -> App {
 }
 
 fn move_focus(app: App, project: &Project, direction: Direction) -> App {
-    let Some((board, layout)) = graph::drawn(&app) else {
-        let screen = navigate::moved(&app, project, direction);
-        return App {
-            screen: screen.unwrap_or_else(|| app.screen.clone()),
-            jump: None,
-            ..app
-        };
-    };
-    let target = match direction {
-        Direction::Left => beside(&board, &layout, false),
-        Direction::Right => beside(&board, &layout, true),
-        Direction::Up | Direction::Down => across(&board, &layout, direction == Direction::Down),
-    };
-    let screen = match target {
-        Some(item) => focused_on(app.screen, item),
-        None => app.screen,
-    };
-    App { screen, ..app }
-}
-
-/// Next or previous box in the band, or in all the bands that share its row, wrapping around.
-fn beside(board: &Board, layout: &layout::Layout, forward: bool) -> Option<Item> {
-    let bands = || board.bands.iter().zip(&layout.bands);
-    let (_, own) = bands().find(|(band, _)| band.items.contains(&board.focus))?;
-    let items = bands().filter(|(_, row)| *row == own);
-    let items: Vec<Item> = items.flat_map(|(band, _)| band.items.clone()).collect();
-    step(&items, |&item| item == board.focus, forward).copied()
-}
-
-/// Horizontally closest box in the next row that has any.
-fn across(board: &Board, layout: &layout::Layout, down: bool) -> Option<Item> {
-    let focus = layout.find(board.focus)?;
-    let boxes = layout.boxes.iter();
-    let rows = boxes.clone().map(|placed| placed.row);
-    let row = if down {
-        rows.filter(|&row| row > focus.row).min()
-    } else {
-        rows.filter(|&row| row < focus.row).max()
-    }?;
-    boxes
-        .filter(|placed| placed.row == row)
-        .min_by_key(|placed| placed.center().abs_diff(focus.center()))
-        .map(|placed| placed.item)
+    if matches!(app.screen, Screen::Level { .. }) {
+        return level::moved(app, direction);
+    }
+    let screen = navigate::moved(&app, project, direction);
+    App {
+        screen: screen.unwrap_or_else(|| app.screen.clone()),
+        jump: None,
+        ..app
+    }
 }
 
 fn enter(app: App, project: &Project) -> App {
     match app.screen {
         Screen::Loading => app,
-        Screen::Map { module }
-        | Screen::Module {
-            focus: Item::Module(module),
-            ..
-        } => go_to(app, project, Hit::Module(module)),
-        Screen::Module {
-            focus: Item::Folder(folder),
-            ..
-        } => go_to(app, project, Hit::Folder(folder)),
-        Screen::Module {
-            focus: Item::File(file),
-            ..
-        } => go_to(app, project, Hit::File(file)),
-        Screen::Folders { folder, focus } => match focus {
-            Item::File(file) => App {
-                screen: contents(file),
-                ..app
-            },
-            Item::Folder(inner) if inner == folder => go_up(app, project, folder),
-            Item::Folder(inner) => go_to(app, project, Hit::Folder(inner)),
-            Item::Module(module) => go_to(app, project, Hit::Module(module)),
-        },
-        Screen::Imports { file, focus } => match focus {
-            Item::File(other) if other != file => open(app, imports(other)),
-            _ => App {
-                screen: contents(file),
-                ..app
-            },
-        },
+        Screen::Level { .. } => level::enter(app),
         Screen::Contents { .. } | Screen::FileColumns { .. } | Screen::RelationColumns { .. } => {
             navigate::entered(app, project)
         }
     }
 }
 
-/// Opens the screen of a module, folder or file.
-fn go_to(app: App, project: &Project, target: Hit) -> App {
-    match target {
-        Hit::Module(module) => match board::module_folders(project, module).first() {
-            Some(&folder) => open(
-                app,
-                Screen::Module {
-                    module,
-                    focus: Item::Folder(folder),
-                },
-            ),
-            None => app,
-        },
-        Hit::Folder(folder) => {
-            let focus = board::busiest_part(project, folder);
-            open(app, Screen::Folders { folder, focus })
-        }
-        // Where it is comes before what it imports.
-        Hit::File(file) => open(app, folders(project, file)),
-    }
-}
-
-/// Import graph with `file` in the center.
+/// Every file that imports `file` and that it imports.
 pub(crate) const fn imports(file: FileId) -> Screen {
-    Screen::Imports {
+    Screen::FileColumns {
         file,
-        focus: Item::File(file),
-    }
-}
-
-/// Graph of the folder `file` is in, with the focus on it.
-pub(crate) fn folders(project: &Project, file: FileId) -> Screen {
-    Screen::Folders {
-        folder: project.files[file.0 as usize].folder,
-        focus: Item::File(file),
-    }
-}
-
-/// From a folder to the one it is in, or to the module when it is the outermost.
-fn go_up(app: App, project: &Project, folder: FolderId) -> App {
-    let data = &project.folders[folder.0 as usize];
-    let is_top = board::top_folder(project, data.module) == folder;
-    match data.parent.filter(|_| !is_top) {
-        Some(parent) => open(
-            app,
-            Screen::Folders {
-                folder: parent,
-                focus: Item::Folder(folder),
-            },
-        ),
-        None => go_to(app, project, Hit::Module(data.module)),
+        focus: ColumnFocus::Middle,
     }
 }
 
@@ -1074,49 +883,43 @@ pub(crate) const fn relation_columns(symbol: SymbolRef) -> Screen {
     }
 }
 
-/// Another view of the current file. The three tabs replace each other, so that `Esc`
-/// leaves the file instead of walking back through them.
-fn show(app: App, project: &Project, view: impl Fn(FileId) -> Screen) -> App {
-    let Some(file) = current_file(project, &app.screen) else {
-        return notify(app, "open a module first: enter");
+/// Another view of the current file. The tabs replace each other, so that `Esc` leaves the file
+/// instead of walking back through them.
+fn show(app: App, view: impl Fn(FileId) -> Screen) -> App {
+    let Some(file) = current_file(&app) else {
+        return notify(app, "choose a file first: enter goes in, / searches");
     };
     let screen = view(file);
-    let is_tab = |screen: &Screen| {
-        matches!(
-            screen,
-            Screen::Imports { .. } | Screen::Folders { .. } | Screen::Contents { .. }
-        )
-    };
+    let is_tab =
+        |screen: &Screen| matches!(screen, Screen::FileColumns { .. } | Screen::Contents { .. });
     if std::mem::discriminant(&screen) == std::mem::discriminant(&app.screen) {
         app
-    } else if is_tab(&screen) && is_tab(&app.screen) {
+    } else if is_tab(&app.screen) && (is_tab(&screen) || app.history.last() != Some(&screen)) {
         App { screen, ..app }
+    } else if is_tab(&app.screen) {
+        back(app)
     } else {
         open(app, screen)
     }
 }
 
 /// The same view of another file.
-fn cycle(app: App, project: &Project, next: impl Fn(FileId) -> Option<FileId>) -> App {
-    let view: fn(&Project, FileId) -> Screen = match app.screen {
-        Screen::Imports { .. } => |_, file| imports(file),
-        Screen::Folders { .. } => folders,
-        Screen::Contents { .. } | Screen::RelationColumns { .. } => |_, file| contents(file),
-        Screen::FileColumns { .. } => |_, file| Screen::FileColumns {
-            file,
-            focus: ColumnFocus::Middle,
-        },
-        Screen::Loading | Screen::Map { .. } | Screen::Module { .. } => {
-            return notify(app, "this key works on the screens of a file");
-        }
+fn cycle(app: App, next: impl Fn(FileId) -> Option<FileId>) -> App {
+    let Some(file) = current_file(&app) else {
+        return notify(app, "this key goes from file to file: choose one first");
     };
-    match current_file(project, &app.screen).and_then(next) {
-        Some(file) => App {
-            screen: view(project, file),
-            jump: None,
-            ..app
-        },
-        None => app,
+    let Some(file) = next(file) else {
+        return app;
+    };
+    let screen = match (&app.screen, &app.levels) {
+        (Screen::Level { .. }, Some(levels)) => level::on(levels.of(Hit::File(file))),
+        (Screen::Contents { .. } | Screen::RelationColumns { .. }, _) => contents(file),
+        _ => imports(file),
+    };
+    App {
+        screen,
+        jump: None,
+        ..app
     }
 }
 
@@ -1136,14 +939,17 @@ pub(crate) fn walk(position: usize, count: usize, direction: Direction) -> usize
     }
 }
 
-/// Goes to `screen`, keeping the current one for `Esc`.
+/// Goes to `screen`, keeping the current one to come back.
 pub(crate) fn open(mut app: App, screen: Screen) -> App {
+    if app.screen == screen {
+        return app;
+    }
     let previous = std::mem::replace(&mut app.screen, screen);
     app.history.push(previous);
     app
 }
 
-fn back(mut app: App) -> App {
+pub(crate) fn back(mut app: App) -> App {
     if let Some(screen) = app.history.pop() {
         app.screen = screen;
         app.jump = None;
@@ -1169,26 +975,28 @@ fn say(mut app: App, line: impl Into<String>) -> App {
 /// The whole project takes the place of its draft. The ids are the same, so what the user has
 /// on the screen stays.
 fn complete(app: App, project: Arc<Project>) -> App {
-    let start =
-        |project: &Project| board::busiest_module(project).map(|module| Screen::Map { module });
+    let levels = Arc::new(query::levels(project.clone()));
     // Where to start is better known now: go there, unless the user has already moved.
     let is_where_it_started = app.history.is_empty()
-        && app.project.as_deref().and_then(start) == Some(app.screen.clone());
-    let screen = start(&project).filter(|_| is_where_it_started);
+        && app.levels.as_deref().and_then(level::start) == Some(app.screen.clone());
+    let screen = level::start(&levels).filter(|_| is_where_it_started);
     App {
         screen: screen.unwrap_or_else(|| app.screen.clone()),
         project: Some(project),
+        levels: Some(levels),
         is_draft: false,
         ..app
     }
 }
 
 fn show_project(app: App, project: Arc<Project>) -> App {
-    let start = board::busiest_module(&project).map(|module| Screen::Map { module });
-    let (screen, history, notice) = match &app.project {
+    let levels = Arc::new(query::levels(project.clone()));
+    let start = level::start(&levels);
+    let old = app.project.as_deref().zip(app.levels.as_deref());
+    let (screen, mut history, notice) = match old {
         None => (None, Vec::new(), app.notice),
         Some(old) => {
-            let translate = |screen: &Screen| translate(old, &project, screen);
+            let translate = |screen: &Screen| translate(old, (&project, &levels), screen);
             (
                 translate(&app.screen),
                 app.history.iter().filter_map(translate).collect(),
@@ -1198,11 +1006,17 @@ fn show_project(app: App, project: Arc<Project>) -> App {
             )
         }
     };
+    let screen = screen.or(start).unwrap_or_default();
+    // Two places may have become the same one.
+    while history.last() == Some(&screen) {
+        history.pop();
+    }
     App {
-        screen: screen.or(start).unwrap_or_default(),
+        screen,
         history,
         notice,
         project: Some(project),
+        levels: Some(levels),
         failure: None,
         outlines: HashMap::new(),
         relations: HashMap::new(),
@@ -1210,7 +1024,6 @@ fn show_project(app: App, project: Arc<Project>) -> App {
         reader: None,
         panel: None,
         lit: None,
-        opened: BTreeMap::new(),
         mark: None,
         commit: None,
         blame: None,
@@ -1227,61 +1040,33 @@ fn show_project(app: App, project: Arc<Project>) -> App {
 }
 
 /// The same screen in a new scan, found by path. `None` if its subject is gone.
-fn translate(old: &Project, new: &Project, screen: &Screen) -> Option<Screen> {
-    let folder = |id: FolderId| {
-        let path = &old.folders[id.0 as usize].path;
-        new.folders.iter().find(|folder| folder.path == *path)
-    };
-    let module = |id: ModuleId| {
-        let root = folder(old.modules[id.0 as usize].root)?;
-        Some(root.module)
-    };
+fn translate(
+    (old, old_levels): (&Project, &Levels),
+    (new, new_levels): (&Project, &Levels),
+    screen: &Screen,
+) -> Option<Screen> {
     let file = |id: FileId| query::file_at(new, &old.files[id.0 as usize].path);
+    let level = |id| old_levels.same(id, new_levels);
     Some(match *screen {
         Screen::Loading => return None,
-        Screen::Map { module: id } => Screen::Map {
-            module: module(id)?,
-        },
-        Screen::Module { module: id, focus } => {
-            let module_id = module(id)?;
-            let focus = match focus {
-                Item::Folder(id) => folder(id).map(|folder| Item::Folder(folder.id)),
-                Item::Module(id) => module(id).map(Item::Module),
-                Item::File(id) => file(id).map(Item::File),
+        Screen::Level { focus, pin, .. } => {
+            // The focus may be gone while the level it was in stays.
+            let around = || {
+                let open = level(old_levels.get(focus).parent?)?;
+                new_levels.busiest(open)
             };
-            // The focused box may be gone while the module stays.
-            let board = focus.map(|focus| board::module(new, module_id, focus));
-            let is_shown = |board: &Board| {
-                let mut items = board.bands.iter().flat_map(|band| &band.items);
-                items.any(|item| *item == board.focus)
-            };
-            let first = board::module_folders(new, module_id).first().copied();
-            Screen::Module {
-                module: module_id,
-                focus: board
-                    .filter(is_shown)
-                    .map(|board| board.focus)
-                    .or(first.map(Item::Folder))?,
+            Screen::Level {
+                focus: level(focus).or_else(around)?,
+                at: ColumnFocus::Middle,
+                pin: pin.and_then(|pin| {
+                    Some(Pin {
+                        from: level(pin.from)?,
+                        ..pin
+                    })
+                }),
             }
         }
-        Screen::Imports { file: id, .. } => imports(file(id)?),
-        Screen::Folders { folder: id, focus } => {
-            let folder_id = folder(id)?.id;
-            let focus = match focus {
-                Item::Folder(id) => folder(id).map(|folder| Item::Folder(folder.id)),
-                Item::File(id) => file(id).map(Item::File),
-                Item::Module(_) => None,
-            };
-            Screen::Folders {
-                folder: folder_id,
-                // Without the part, the folder is still there.
-                focus: focus.unwrap_or(Item::Folder(folder_id)),
-            }
-        }
-        Screen::FileColumns { file: id, .. } => Screen::FileColumns {
-            file: file(id)?,
-            focus: ColumnFocus::Middle,
-        },
+        Screen::FileColumns { file: id, .. } => imports(file(id)?),
         // The symbols were discarded: back to the first one of the file.
         Screen::Contents { symbol } | Screen::RelationColumns { symbol, .. } => {
             contents(file(symbol.file)?)

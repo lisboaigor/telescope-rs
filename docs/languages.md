@@ -19,7 +19,7 @@ A Python project, after `tscope language add languages/python.toml`:
 
 ![The module map of a Python project](assets/screens/python-map.png)
 
-![The files of one of its modules](assets/screens/python.png)
+![What is in one of its folders](assets/screens/python.png)
 
 ## Format
 

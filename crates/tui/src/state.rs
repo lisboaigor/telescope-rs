@@ -1,24 +1,21 @@
 //! What the screen shows, as data. Nothing here knows how it is drawn or how it changes: that is
 //! [`crate::view`] and [`crate::app`].
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use ratatui::layout::Size;
 use telescope_rs_core::git::{Blame, Entry, Hunk, Patch};
 use telescope_rs_core::model::{
-    FileId, FolderId, Language, Location, LspStatus, ModuleId, Outline, Project, Relations,
-    SymbolRef,
+    FileId, Language, Location, LspStatus, Outline, Project, Relations, SymbolRef,
 };
-use telescope_rs_core::query::Hit;
+use telescope_rs_core::query::{Hit, LevelId, Levels, Side};
 use telescope_rs_core::review::act::Act;
 use telescope_rs_core::source::Source;
 use telescope_rs_editor::Editor;
 
 use crate::ask::{List, Request, Tab, Version};
-use crate::board::Item;
-use crate::layout::Zoom;
 use crate::panel::{Panel, Part, Peek, Tone};
 use crate::reviewed::{Reviewed, Seen};
 use crate::theme::Theme;
@@ -48,9 +45,11 @@ pub struct App {
     pub editor: Option<Editor>,
     /// Current project; `None` until the scan finishes.
     pub project: Option<Arc<Project>>,
+    /// The same project as levels, one inside of the other.
+    pub levels: Option<Arc<Levels>>,
     /// Current screen.
     pub screen: Screen,
-    /// Previous screens, for `Esc`.
+    /// Previous screens, for `Backspace`.
     pub history: Vec<Screen>,
     /// The search, if open.
     pub search: Option<Search>,
@@ -58,7 +57,7 @@ pub struct App {
     pub reader: Option<Reader>,
     /// List floating over the screen, if open.
     pub panel: Option<Panel>,
-    /// Modules lit on the map: what a change reaches, or what the branch touches.
+    /// Files lit on the map: what a change reaches, or what the branch touches.
     pub lit: Option<Lit>,
     /// First end of the path being asked for.
     pub mark: Option<Hit>,
@@ -145,13 +144,6 @@ pub struct App {
     pub theme_name: String,
     /// List of themes, if open. Over everything but the keys.
     pub picker: Option<ThemePicker>,
-    /// Groups of boxes that were opened on this graph, by their first item, and whether the user
-    /// did it: `Esc` closes those.
-    pub opened: BTreeMap<Item, bool>,
-    /// Items of the group in focus, if it is on one: see [`crate::graph::group_in_focus`].
-    pub group: Option<Vec<Item>>,
-    /// How close the graph is seen.
-    pub zoom: Zoom,
     /// Rows the user looked away from the focus of the graph.
     pub scroll: i32,
     /// Rows the user looked away from the focus of the structure.
@@ -170,15 +162,15 @@ impl App {
     }
 }
 
-/// Modules lit on the map.
+/// Files lit on the map.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Lit {
     /// Why, for the title of the map.
     pub reason: String,
-    /// How many files in each one.
-    pub modules: BTreeMap<ModuleId, u32>,
-    /// Weaker: how many files depend on those, in the modules that have none of them.
-    pub reached: BTreeMap<ModuleId, u32>,
+    /// Those it is about.
+    pub files: HashSet<FileId>,
+    /// Weaker: those that depend on them.
+    pub reached: HashSet<FileId>,
 }
 
 /// An open search.
@@ -199,38 +191,22 @@ pub enum Screen {
     /// Reading the project.
     #[default]
     Loading,
-    /// Module map: the initial screen.
-    Map {
-        /// Focused module.
-        module: ModuleId,
-    },
-    /// Inside a module.
-    Module {
-        /// Open module.
-        module: ModuleId,
-        /// Focused box.
-        focus: Item,
-    },
-    /// Import graph centered on a file.
-    Imports {
-        /// File in the center.
-        file: FileId,
-        /// Focused box.
-        focus: Item,
-    },
-    /// Graph of the subfolders and files of a folder.
-    Folders {
-        /// Open folder.
-        folder: FolderId,
-        /// Focused box: a part of the folder, or the folder itself.
-        focus: Item,
+    /// A level of the project: what is in focus among what is beside it, who uses it and what it
+    /// uses. The initial screen.
+    Level {
+        /// What is in focus. The open level is the one it is in.
+        focus: LevelId,
+        /// Where the keys are: in the middle, or on a link of one of the sides.
+        at: ColumnFocus,
+        /// The link that is being followed.
+        pin: Option<Pin>,
     },
     /// Contents of a file.
     Contents {
         /// Focused symbol; index 0 is valid even without symbols.
         symbol: SymbolRef,
     },
-    /// Folder in three columns.
+    /// Every file linked to another one, in three columns.
     FileColumns {
         /// File in the middle column.
         file: FileId,
@@ -244,6 +220,15 @@ pub enum Screen {
         /// Focused column and row.
         focus: ColumnFocus,
     },
+}
+
+/// A link that is being followed through the levels.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Pin {
+    /// Where it comes from.
+    pub from: LevelId,
+    /// Which side of it was followed.
+    pub side: Side,
 }
 
 /// Focus on the three-column screens.

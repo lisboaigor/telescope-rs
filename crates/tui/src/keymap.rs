@@ -107,14 +107,13 @@ pub fn action_for(app: &App, key: KeyEvent) -> Option<Action> {
         KeyCode::PageDown => Action::Page(true),
         KeyCode::Home => Action::Edge(false),
         KeyCode::End => Action::Edge(true),
-        KeyCode::Char('+' | '=') => Action::Zoom(true),
-        KeyCode::Char('-') => Action::Zoom(false),
         KeyCode::Up | KeyCode::Char('k') => Action::Move(Direction::Up),
         KeyCode::Down | KeyCode::Char('j') => Action::Move(Direction::Down),
         KeyCode::Left | KeyCode::Char('h') => Action::Move(Direction::Left),
         KeyCode::Right | KeyCode::Char('l') => Action::Move(Direction::Right),
         KeyCode::Enter => Action::Enter,
-        KeyCode::Esc | KeyCode::Backspace => Action::Back,
+        KeyCode::Esc => Action::Back,
+        KeyCode::Backspace => Action::Undo,
         KeyCode::Tab => Action::CycleFolder(true),
         KeyCode::BackTab => Action::CycleFolder(false),
         KeyCode::Char('/') => Action::StartSearch,
@@ -145,9 +144,8 @@ pub fn action_for(app: &App, key: KeyEvent) -> Option<Action> {
         KeyCode::Char('e') => Action::FollowEditor,
         KeyCode::Char('c') => Action::ToggleHeat,
         KeyCode::Char('g') => Action::ShowImports,
-        KeyCode::Char('t') => Action::ShowFolders,
+        KeyCode::Char('t') => Action::ShowPlace,
         KeyCode::Char('s') => Action::ShowContents,
-        KeyCode::Char('f') => Action::ShowFileColumns,
         KeyCode::Char('r') => Action::ShowRelations,
         KeyCode::Char('n') => Action::CycleFile(true),
         KeyCode::Char('p') => Action::CycleFile(false),
@@ -368,6 +366,7 @@ pub fn keys_of(name: &str) -> Option<Vec<KeyEvent>> {
         "↓" => plain(KeyCode::Down),
         "enter" => plain(KeyCode::Enter),
         "esc" => plain(KeyCode::Esc),
+        "backspace" => plain(KeyCode::Backspace),
         "tab" => plain(KeyCode::Tab),
         "shift tab" => plain(KeyCode::BackTab),
         "PgUp" => plain(KeyCode::PageUp),
@@ -396,10 +395,7 @@ pub fn keys_of(name: &str) -> Option<Vec<KeyEvent>> {
 #[must_use]
 pub fn action_for_mouse(event: MouseEvent) -> Option<Action> {
     let position = Position::new(event.column, event.row);
-    let is_zoom = event.modifiers.contains(KeyModifiers::CONTROL);
     match event.kind {
-        MouseEventKind::ScrollUp if is_zoom => Some(Action::Zoom(true)),
-        MouseEventKind::ScrollDown if is_zoom => Some(Action::Zoom(false)),
         MouseEventKind::ScrollUp => Some(Action::Wheel(position, false)),
         MouseEventKind::ScrollDown => Some(Action::Wheel(position, true)),
         MouseEventKind::Down(MouseButton::Left) => Some(Action::Click(position)),

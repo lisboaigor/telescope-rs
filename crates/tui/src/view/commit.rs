@@ -112,7 +112,7 @@ pub fn draw(buffer: &mut Buffer, app: &App, view: &CommitView) {
         write(buffer, x, body.y, "nothing changed", dim);
         return;
     }
-    let range = layout::centered(rows.len(), view.line, usize::from(body.height));
+    let range = layout::around(rows.len(), view.line, usize::from(body.height));
     let largest = patch.lines.iter().filter_map(|line| line.number).max();
     let digits = largest.map_or(1, |number| number.to_string().len());
     let marks = matches!(view.shown, Shown::Review(_)).then(|| marks(app));

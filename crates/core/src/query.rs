@@ -5,13 +5,17 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
 
+pub use levels::{
+    Level, LevelId, Levels, Neighbor, Order, Place, Relation, Side, levels, short_name, top_folder,
+};
 pub(crate) use nested::module_uses;
 pub use nested::{Nesting, file_cycles, is_nested, nesting};
 pub use reach::{CycleLink, Impact, by_module, cycle_links, impact, path};
 pub use reading::{Library, ReadingList, hidden_coupling, libraries, loose_files, reading_list};
 pub use recent::{Recent, recent};
-pub use structure::{FolderGraph, Part, PartLink, folder_graph, parts};
+pub use structure::{Part, parts};
 
+mod levels;
 mod nested;
 mod reach;
 mod reading;
@@ -65,23 +69,6 @@ pub fn module_links(project: &Project, module: ModuleId) -> Links<ModuleId> {
     links(project, &files, |other| {
         Some(module_of(project, other)).filter(|&other| other != module)
     })
-}
-
-/// Links of a folder, counting its subfolders. A file in another module counts for
-/// the root of that module. A file in the same module counts for the outermost
-/// folder that has it and does not contain `folder`; if it is loose in a folder
-/// above `folder`, it counts for that one.
-#[must_use]
-pub fn folder_links(project: &Project, folder: FolderId) -> Links<FolderId> {
-    folder_links_of(project, folder, &files_under(project, folder), true)
-}
-
-/// Links of the files directly in a folder, without its subfolders. They count for
-/// the same places as in [`folder_links`], plus the subfolders of `folder`.
-#[must_use]
-pub fn loose_links(project: &Project, folder: FolderId) -> Links<FolderId> {
-    let files = &project.folders[folder.0 as usize].files;
-    folder_links_of(project, folder, files, false)
 }
 
 /// Every import, without those that are only there because of a Rust `mod name;`: they say where
@@ -319,33 +306,11 @@ fn short_type(text: &str) -> &str {
     name.rsplit("::").next().unwrap_or(name).trim()
 }
 
-/// Links of `files`, which are in `folder`. `whole` says that the subfolders are part
-/// of this side too.
-fn folder_links_of(
-    project: &Project,
-    folder: FolderId,
-    files: &[FileId],
-    whole: bool,
-) -> Links<FolderId> {
-    let module = project.folders[folder.0 as usize].module;
-    let above: Vec<FolderId> = ancestors(project, folder).collect();
-    links(project, files, |other| {
-        let other_module = module_of(project, other);
-        if other_module != module {
-            return Some(project.modules[other_module.0 as usize].root);
-        }
-        let own = project.files[other.0 as usize].folder;
-        // The outermost folder that does not contain `folder`.
-        let outside = ancestors(project, own)
-            .take_while(|candidate| !above.contains(candidate))
-            .last();
-        let is_inside = ancestors(project, own).any(|candidate| candidate == folder);
-        match outside {
-            Some(_) if is_inside && whole => None,
-            None if own == folder => None,
-            _ => outside.or(Some(own)),
-        }
-    })
+/// Whether a module is in a cycle with others.
+#[must_use]
+pub fn in_cycle(project: &Project, module: ModuleId) -> bool {
+    let mut cycles = project.layering.cycles.iter();
+    cycles.any(|cycle| cycle.contains(&module))
 }
 
 /// Module of a file.
@@ -353,11 +318,6 @@ fn folder_links_of(
 pub fn module_of(project: &Project, file: FileId) -> ModuleId {
     let folder = project.files[file.0 as usize].folder;
     project.folders[folder.0 as usize].module
-}
-
-/// `folder` and the folders above it, up to the module root.
-fn ancestors(project: &Project, folder: FolderId) -> impl Iterator<Item = FolderId> {
-    std::iter::successors(Some(folder), |id| project.folders[id.0 as usize].parent)
 }
 
 /// Links from the strongest to the weakest. Ties stay in id order.

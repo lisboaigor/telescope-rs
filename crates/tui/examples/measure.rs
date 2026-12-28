@@ -38,6 +38,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut app = app::receive(app, Event::ProjectReady(Arc::new(project))).0;
     let mut terminal = Terminal::new(TestBackend::new(size.width, size.height))?;
     let (up, down) = (Action::Move(Direction::Up), Action::Move(Direction::Down));
+    let left = Action::Move(Direction::Left);
     let right = Action::Move(Direction::Right);
     let letters = ['e', 'r', 'r'].map(Action::SearchInput);
     let keys = [
@@ -68,21 +69,15 @@ fn main() -> Result<(), Box<dyn Error>> {
             Action::ShowCycle,
             Action::Back,
         ],
+        &[Action::Enter, down, right, right, Action::Enter, up, left],
+        &[Action::Page(true), Action::Page(false), Action::Back],
         &[
             Action::Enter,
-            down,
-            Action::ShowImports,
-            up,
-            Action::ShowFolders,
-            down,
+            Action::Enter,
+            Action::Enter,
+            Action::ShowPlace,
         ],
-        &[Action::Zoom(false), Action::Page(true), Action::Zoom(true)],
-        &[
-            Action::ShowImports,
-            Action::Zoom(false),
-            Action::Page(false),
-        ],
-        &[Action::ShowFileColumns, down, Action::StartSearch],
+        &[Action::ShowImports, down, Action::StartSearch],
         &letters,
         &[Action::Enter],
     ];

@@ -31,8 +31,8 @@ working, because it proves the separation.
 - Is it a fact about the project? `core::query`.
 - Is it something the screen has to remember? `tui::state`, only data. Reading it: `tui::selection`
   and `tui::lines`. Changing it: `tui::app`.
-- Which boxes a screen has? `tui::board` (map, module and folder) and `tui::files`. Where each one goes?
-  `tui::layout` and `tui::graph`.
+- What is in a level, and what is it linked to? `core::query::levels`. Where does each thing go? `tui::axis`
+  for a level, `tui::cards` for the contents of a file.
 - What does a window say, and where is it? `tui::windows`.
 - Is it a list that answers a question? The answer in `core::query`, the words in
   `tui::lists`, and `tui::panel` keeps the focus.
@@ -51,10 +51,10 @@ Inside the TUI, each row only knows those below it:
 ```text
  terminal
  app, view                    changes the state · draws it
- windows, scroll, reader, keys, lists
- selection, lines, graph      read the state
+ axis, windows, scroll, reader, keys, lists
+ selection, lines, cards      read the state
  state                        what the screen shows, only data
- panel, ask, layout, board, action, names, files, canvas, theme
+ panel, ask, layout, action, names, files, canvas, theme
 ```
 
 `view` may use `app`, never the opposite. When a type is needed below where it is, move the type down
@@ -87,7 +87,8 @@ keeps something across scans keeps the file path.
 | `query::reach`    | Blast radius, path between files, links of a cycle                      |
 | `query::reading`  | Where to start, loose files, hidden coupling, libraries                 |
 | `query::nested`   | Which files are inside of the module of another one, and the cycles between files |
-| `query::structure`| The parts of a folder and the imports between them, in layers           |
+| `query::levels`   | The project as levels, one inside of the other: what is in each one, in layers, and its links |
+| `query::structure`| The parts of a folder                                                   |
 | `source`          | Text of a file, what each piece of it is and what it declares           |
 | `syntax`          | Reads code: with a grammar, or by the patterns of a description (`syntax::plain`) |
 | `languages`       | The [descriptions](languages.md) that the user added                    |
@@ -98,6 +99,7 @@ keeps something across scans keeps the file path.
 
 | Module of `tui`   | Role                                                                    |
 | ----------------- | ----------------------------------------------------------------------- |
+| `app::level`      | Moving among the levels: beside the focus, along its links, in and out  |
 | `app::navigate`   | Moving and entering on the screens of a file                            |
 | `app::git`        | What to ask git, and what to do with the answers                        |
 | `app::reader`     | Walking through the code dialog                                         |
@@ -107,8 +109,9 @@ keeps something across scans keeps the file path.
 | `ask`             | The questions for git and their answers                                 |
 | `selection`       | What is in focus, whatever the screen, and the code to show for it      |
 | `lines`           | What git says about the lines on the screen                             |
-| `graph`           | Where the boxes and cards of the screen go                              |
-| `tiles`           | How the screen is divided among the graph and the windows: a tree       |
+| `axis`            | Where everything goes on the screen of a level                          |
+| `cards`           | Where the cards of the contents of a file go                            |
+| `tiles`           | How the screen is divided among the stage and the windows: a tree       |
 | `windows`         | The room of each tile, and what each window says                        |
 | `scroll`          | How much of a tall drawing is in sight                                  |
 | `popup`, `columns`, `bars` | Where the dialogs, the columns, and the first and last rows go |

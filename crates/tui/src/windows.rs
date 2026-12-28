@@ -29,7 +29,7 @@ pub struct Placed {
     /// Content, one line per row.
     pub lines: Vec<Line<'static>>,
     /// The names in the content that lead somewhere.
-    pub links: Vec<content::Place>,
+    pub links: Vec<content::Anchor>,
 }
 
 impl Placed {
@@ -270,7 +270,7 @@ fn divided(axis: Axis, area: Rect, sizes: &[u16]) -> Vec<Rect> {
 fn is_wanted(app: &App, window: Window) -> bool {
     let has_content = match app.screen {
         Screen::Loading => false,
-        Screen::Imports { .. } | Screen::Folders { .. } | Screen::Contents { .. } => true,
+        Screen::FileColumns { .. } | Screen::Contents { .. } => true,
         _ => window != Window::Folder,
     };
     let toggled = app.windows.toggled.iter();
@@ -279,8 +279,12 @@ fn is_wanted(app: &App, window: Window) -> bool {
         .map(|&(_, is_shown)| is_shown)
         .next_back();
     let is_open = match window {
-        // The graph of that screen already has the same names.
-        Window::Folder => !matches!(app.screen, Screen::Folders { .. }),
+        // The columns of that screen already have the same names.
+        Window::Folder => !matches!(app.screen, Screen::FileColumns { .. }),
+        // The three columns of a level need the width.
+        _ if matches!(app.screen, Screen::Level { .. }) => {
+            app.size.width >= layout::SIDE_OF_LEVEL_FROM
+        }
         _ => app.size.width >= layout::SIDE_FROM,
     };
     has_content && chosen.unwrap_or(is_open)

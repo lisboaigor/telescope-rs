@@ -138,7 +138,7 @@ pub fn theme_rows(size: Size, picker: &ThemePicker) -> List {
     let count = picker.entries.len();
     List {
         area,
-        range: layout::centered(count, picker.selected, usize::from(area.height)),
+        range: layout::around(count, picker.selected, usize::from(area.height)),
         count,
         has_counts: false,
     }

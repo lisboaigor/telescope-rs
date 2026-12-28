@@ -1,10 +1,10 @@
 //! The keys that answer a question with a list.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use telescope_rs_core::model::{Link, ModuleId, Project};
+use telescope_rs_core::model::{FileId, Project};
 use telescope_rs_core::query::Impact;
 use telescope_rs_core::query::{self, Hit};
 
@@ -14,10 +14,9 @@ use crate::ask::{Request, Shown};
 use crate::panel::{Panel, Part, Target, Toggle};
 use crate::reviewed::{self, Seen};
 use crate::selection;
-use crate::selection::current_file;
 use crate::state::dialogs::CommitView;
-use crate::state::{App, Effect, Lit, Screen};
-use crate::{board, lists, names};
+use crate::state::{App, Effect, Lit};
+use crate::{lists, names};
 
 pub(super) fn ask(app: App, project: &Project, action: Action) -> App {
     match action {
@@ -25,11 +24,11 @@ pub(super) fn ask(app: App, project: &Project, action: Action) -> App {
         Action::ShowImpact => impact(app, project),
         Action::MarkPath => path(app, project),
         Action::ShowCycle => match selection::focused(&app, project) {
-            Some(Hit::Module(module)) if board::in_cycle(project, module) => {
+            Some(Hit::Module(module)) if query::in_cycle(project, module) => {
                 show(app, lists::cycle(project, module), "no cycle")
             }
             Some(Hit::Module(_)) => notify(app, "this module is in no cycle"),
-            _ => notify(app, "y works on a module marked with ⇄"),
+            _ => notify(app, "y works on a module whose name has ⇄"),
         },
         Action::ShowDiff => diff(app, project),
         Action::ShowCoupling => show(
@@ -59,24 +58,21 @@ fn show(app: App, panel: Panel, when_empty: &str) -> App {
     }
 }
 
-fn light(app: App, reason: String, modules: &[Link<ModuleId>], reached: &[Link<ModuleId>]) -> App {
-    let counts = |links: &[Link<ModuleId>]| {
-        let links = links.iter();
-        links.map(|link| (link.to, link.weight)).collect()
-    };
-    App {
-        lit: Some(Lit {
-            reason,
-            modules: counts(modules),
-            reached: counts(reached),
-        }),
-        ..app
-    }
+/// What an area, or nothing, in focus is answered with.
+pub(crate) const CHOOSE: &str = "choose a module, a folder or a file first";
+
+fn light(app: App, reason: String, files: HashSet<FileId>, reached: HashSet<FileId>) -> App {
+    let lit = Some(Lit {
+        reason,
+        files,
+        reached,
+    });
+    App { lit, ..app }
 }
 
 fn impact(app: App, project: &Project) -> App {
     let Some(focus) = selection::focused(&app, project) else {
-        return app;
+        return notify(app, CHOOSE);
     };
     let name = names::hit(project, focus);
     let impact = query::impact(project, &selection::files_of(project, focus));
@@ -84,13 +80,18 @@ fn impact(app: App, project: &Project) -> App {
         return notify(app, format!("nothing depends on {name}"));
     }
     let panel = lists::impact(project, &name, &impact);
-    let app = light(app, format!("blast radius of {name}"), &impact.modules, &[]);
+    let reason = format!("blast radius of {name}");
+    let app = light(app, reason, reached(&impact), HashSet::new());
     show(app, panel, "")
+}
+
+fn reached(impact: &Impact) -> HashSet<FileId> {
+    impact.files.iter().map(|&(file, _)| file).collect()
 }
 
 fn path(app: App, project: &Project) -> App {
     let Some(focus) = selection::focused(&app, project) else {
-        return app;
+        return notify(app, CHOOSE);
     };
     let Some(mark) = app.mark else {
         let notice = format!(
@@ -132,21 +133,15 @@ fn diff(app: App, project: &Project) -> App {
         return notify(app, NOTHING_CHANGED);
     };
     let reason = format!("changed since {}", diff.base);
-    // On the map, the key turns the lights off too.
-    if matches!(app.screen, Screen::Map { .. })
-        && app.lit.as_ref().is_some_and(|lit| lit.reason == reason)
-    {
-        return App { lit: None, ..app };
-    }
     let impact = query::impact(project, &diff.files);
-    let changed = query::by_module(project, diff.files.iter().copied());
+    let changed = diff.files.iter().copied().collect();
     let base = diff.base.clone();
     let mut app = app;
     app.review.part = Part::Summary;
     match review_panel(&app, project, &impact) {
         Some(panel) if !diff.files.is_empty() || !diff.others.is_empty() => {
             app.asking.push(Request::Patch(Shown::Review(base)));
-            light(show(app, panel, ""), reason, &changed, &impact.modules)
+            light(show(app, panel, ""), reason, changed, reached(&impact))
         }
         _ => notify(app, format!("nothing {reason}")),
     }
@@ -266,7 +261,6 @@ pub(super) fn toggle_seen(mut app: App, project: &Project) -> (App, Vec<Effect>)
 fn toggle_trail(mut app: App, project: &Project) -> App {
     let file = match selection::focused(&app, project) {
         Some(Hit::File(file)) => Some(file),
-        Some(Hit::Folder(_)) => current_file(project, &app.screen),
         _ => None,
     };
     let Some(file) = file else {

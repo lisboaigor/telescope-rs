@@ -99,9 +99,9 @@ and [code dialog](screens.md#code-dialog).
 **Done when** a window can be pushed to each side and resized with the keys, and no two tiles ever
 overlap, at any size; the graph uses what the windows leave; the mouse is released on
 quitting, even after a `panic`; and you can read a long file in the dialog, going from
-symbol to symbol and finding a text; the graphs scroll without moving the focus and have
-three levels of [zoom](screens.md#looking-around); and the import graph of the most imported
-file shows all of its neighbors.
+symbol to symbol and finding a text; the graphs scroll without moving the focus; and the
+imports of the most imported file show all of its neighbors. The zoom that came with this is gone since
+iteration 31.
 
 ### 11. Where to look
 
@@ -267,6 +267,16 @@ handing over.
 
 **Done when** the owner and five people have filled in the table. An alert that is wrong in more than
 one in four is fixed or removed.
+
+### 31. One screen for every level
+
+Chosen by the owner on 2026-12-28, over a prototype. `core::query::levels` and
+[the screen of a level](screens.md#1-a-level-initial), in the place of the map, the module, the folder and the
+import graph ([ADR 0009](adr/0009-one-screen-for-every-level.md)).
+
+**Done when** the arrows mean the same at every level; following a link and going down keeps in sight where
+it came from; the root of a project with almost 200 modules fits one screen; and each key takes less than
+10 ms on it.
 
 ## Parking lot
 

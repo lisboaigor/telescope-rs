@@ -3,7 +3,7 @@
 use telescope_rs_core::model::{Project, SymbolRef, SymbolTarget};
 use telescope_rs_core::query;
 
-use super::{contents, imports, land, notify, open, relation_columns, step, walk};
+use super::{contents, land, notify, open, relation_columns, step, walk};
 use crate::action::Direction;
 use crate::files;
 use crate::state::{App, ColumnFocus, Screen};
@@ -11,11 +11,7 @@ use crate::state::{App, ColumnFocus, Screen};
 /// The screen after moving the focus. `None` if there is nowhere to go.
 pub(super) fn moved(app: &App, project: &Project, direction: Direction) -> Option<Screen> {
     match app.screen {
-        Screen::Loading
-        | Screen::Map { .. }
-        | Screen::Module { .. }
-        | Screen::Folders { .. }
-        | Screen::Imports { .. } => None,
+        Screen::Loading | Screen::Level { .. } => None,
         Screen::Contents { mut symbol } => {
             let groups = query::symbol_groups(app.outlines.get(&symbol.file)?);
             symbol.index = match direction {
@@ -98,11 +94,7 @@ fn move_columns(focus: ColumnFocus, sides: [usize; 2], direction: Direction) -> 
 /// `Enter` on the screens of a file.
 pub(super) fn entered(app: App, project: &Project) -> App {
     match app.screen {
-        Screen::Loading
-        | Screen::Map { .. }
-        | Screen::Module { .. }
-        | Screen::Folders { .. }
-        | Screen::Imports { .. } => app,
+        Screen::Loading | Screen::Level { .. } => app,
         Screen::Contents { symbol } => {
             if app.outlines.contains_key(&symbol.file) {
                 open(app, relation_columns(symbol))
@@ -113,7 +105,7 @@ pub(super) fn entered(app: App, project: &Project) -> App {
         Screen::FileColumns { file, focus } => {
             let neighbors = query::neighbors(project, file);
             let target = match focus {
-                ColumnFocus::Middle => return open(app, imports(file)),
+                ColumnFocus::Middle => return open(app, contents(file)),
                 ColumnFocus::Left(row) => neighbors.importers.get(row),
                 ColumnFocus::Right(row) => neighbors.imports.get(row),
             };

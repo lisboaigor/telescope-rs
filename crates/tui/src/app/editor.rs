@@ -6,8 +6,8 @@ use telescope_rs_core::model::{Location, SymbolRef};
 use telescope_rs_core::query::{self, Hit};
 use telescope_rs_editor::Editor;
 
+use crate::selection;
 use crate::state::{App, Effect, Screen};
-use crate::{graph, selection};
 
 /// Without one, there is nothing to talk to.
 const NONE: &str =
@@ -105,7 +105,7 @@ pub fn follow(app: App, place: Result<Option<Location>, String>) -> (App, Vec<Ef
         structure_scroll: 0,
         ..app
     };
-    let mut app = match before {
+    let app = match before {
         // Looking inside of a file goes on looking inside: at the symbol of that line.
         Screen::Contents { .. } | Screen::RelationColumns { .. } => {
             let symbol = SymbolRef { file, index: 0 };
@@ -113,12 +113,8 @@ pub fn follow(app: App, place: Result<Option<Location>, String>) -> (App, Vec<Ef
             app.jump = Some((file, location.line));
             super::land(app)
         }
-        _ => super::go_to(app, &project, Hit::File(file)),
+        _ => super::level::go_to(app, Hit::File(file)),
     };
-    if app.screen != before {
-        app = super::arrive(app, &before);
-    }
-    app.group = graph::group_in_focus(&app);
     let name = project.files[file.0 as usize].path.display();
     let notice = format!("the cursor is at {name}:{}", location.line);
     let app = super::notify(app, notice);

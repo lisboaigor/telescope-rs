@@ -1,29 +1,22 @@
-//! The map and the module screen, over real scans of small projects.
+//! The levels of a project, over real scans of small projects.
 
 // Helper functions are not `#[test]`, and clippy.toml only covers those.
 #![allow(clippy::unwrap_used)]
 
-use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
-use ratatui::layout::Size;
-use ratatui::style::Style;
+use ratatui::layout::{Position, Size};
 use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::{ImportGraph, Languages, Module, Project};
+use telescope_rs_core::model::{ImportGraph, Languages, Project};
 use telescope_rs_core::scan;
 use telescope_rs_tui::action::{Action, Direction};
 use telescope_rs_tui::app::{self};
-use telescope_rs_tui::board::Item;
-use telescope_rs_tui::canvas::Point;
-use telescope_rs_tui::graph;
-use telescope_rs_tui::layout::Layout;
-use telescope_rs_tui::layout::Zoom;
-use telescope_rs_tui::state::{App, Effect, Screen};
-use telescope_rs_tui::{names, scroll, theme, view, windows};
+use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
+use telescope_rs_tui::{axis, names, scroll, selection, view};
 
 #[path = "../../core/tests/common/shop.rs"]
 mod shop;
@@ -82,16 +75,22 @@ fn press(app: App, actions: &[Action]) -> App {
         .fold(app, |app, &action| app::update(app, action).0)
 }
 
+/// The open level and what is in focus in it.
+fn place(app: &App) -> [String; 2] {
+    let axis = axis::axis(app).unwrap();
+    let levels = app.levels.as_ref().unwrap();
+    [axis.open, axis.focus].map(|level| names::level(levels, level))
+}
+
 fn focus(app: &App) -> String {
-    let project = app.project.as_ref().unwrap();
-    names::item(
-        project,
-        match app.screen {
-            Screen::Map { module } => Item::Module(module),
-            Screen::Module { focus, .. } => focus,
-            _ => panic!("no box in focus"),
-        },
-    )
+    let [_, focus] = place(app);
+    focus
+}
+
+/// What the keys act on.
+fn subject(app: &App) -> String {
+    let levels = app.levels.as_ref().unwrap();
+    names::level(levels, selection::subject(app).unwrap())
 }
 
 fn draw(app: &App) -> Vec<String> {
@@ -122,54 +121,93 @@ const LEFT: Action = Action::Move(Direction::Left);
 const RIGHT: Action = Action::Move(Direction::Right);
 
 #[test]
-fn the_map_shows_layers_and_the_links_of_the_focus() {
-    let app = press(shop(), &[UP, UP]);
-    assert_eq!(focus(&app), "checkout");
+fn a_level_shows_the_focus_between_who_uses_it_and_what_it_uses() {
+    let app = shop();
+    // Two of them have the most links: the first one.
+    assert_eq!(place(&app), ["shop-ts", "checkout"]);
+    let app = press(app, &[DOWN, DOWN]);
+    assert_eq!(focus(&app), "core");
     for text in [
-        "Entries",
-        "Base",
-        "   checkout   ",
-        "▼ uses 1",
         "3 modules · 6 files",
+        "▲ Who uses it (2)",
+        "Inside of shop-ts (3)",
+        "▼ What it uses (0)",
+        "▲ checkout",
+        "▶ core",
+        "module · 1 file · ",
+        "▲ used by 2 (2 imports)",
     ] {
         assert_shows(&app, text);
     }
-    assert_shows(&app, "▼ Uses (2)");
-    assert_shows(&app, "▲ Used by (0)");
-
-    let app = press(app, &[DOWN, DOWN]);
-    assert_eq!(focus(&app), "core");
-    assert_shows(&app, "▲ used 1");
-    // Below the last layer there is nothing.
-    assert_eq!(focus(&press(app, &[DOWN])), "core");
+    // Who uses comes above who is used, and there is nothing below the last one.
+    assert_eq!(focus(&press(app.clone(), &[DOWN])), "core");
+    let catalog = press(app.clone(), &[UP]);
+    assert_eq!(focus(&catalog), "catalog");
+    assert_shows(&catalog, "▼ core");
+    assert_shows(&catalog, "▲ checkout");
+    assert_eq!(focus(&press(catalog, &[UP])), "checkout");
+    // On the side without links there is nothing to choose.
+    let same = press(app.clone(), &[RIGHT]);
+    assert_eq!(same.screen, app.screen);
+    assert_shows(&same, "it uses nothing of the project");
 }
 
 #[test]
-fn enter_goes_into_a_module_and_back_returns() {
-    let map = press(shop(), &[UP, UP]);
+fn enter_goes_in_and_esc_goes_out() {
+    let map = shop();
+    assert_eq!(focus(&map), "checkout");
     let module = press(map.clone(), &[Action::Enter]);
-    assert_eq!(focus(&module), "cart/");
-    for text in [
-        "Module: checkout",
-        "Used by",
-        "none",
-        "cart/",
-        "flow/",
-        "▲ used 1",
-    ] {
-        assert_shows(&module, text);
-    }
+    assert_eq!(place(&module), ["checkout", "cart/"]);
+    assert_shows(&module, "outside of here");
+    let folder = press(module.clone(), &[Action::Enter]);
+    assert_eq!(place(&folder), ["cart/", "cartStore.ts"]);
+    assert_shows(&folder, "shop-ts › checkout › cart/");
+    let contents = press(folder.clone(), &[Action::Enter]);
+    assert!(matches!(contents.screen, Screen::Contents { .. }));
+    // Out of the contents, to where it was opened.
+    assert_eq!(press(contents, &[Action::Back]).screen, folder.screen);
 
-    let neighbor = press(module.clone(), &[DOWN]);
-    assert_eq!(focus(&neighbor), "catalog");
-    let inside = press(neighbor.clone(), &[Action::Enter]);
-    assert_shows(&inside, "Module: catalog");
-    assert_eq!(press(inside, &[Action::Back]).screen, neighbor.screen);
+    let out = press(folder.clone(), &[Action::Back, Action::Back]);
+    assert_eq!(out.screen, map.screen);
+    let whole = press(out, &[Action::Back]);
+    assert_eq!(whole.screen, map.screen);
+    assert_shows(&whole, "this is the whole project");
+    // Undoing goes back through the steps, and not out.
+    let undone = press(folder, &[Action::Undo, Action::Undo]);
+    assert_eq!(undone.screen, map.screen);
+    assert!(undone.history.is_empty());
+}
 
-    let returned = press(module, &[Action::Back]);
-    assert_eq!(returned.screen, map.screen);
-    // On the first screen, going back does nothing.
-    assert_eq!(press(returned, &[Action::Back]).screen, map.screen);
+#[test]
+fn a_followed_link_stays_in_sight_until_it_is_dropped() {
+    let app = press(shop(), &[DOWN, DOWN, LEFT]);
+    // The strongest first; the focus stays, and so does the middle.
+    assert_eq!(focus(&app), "core");
+    let user = subject(&app);
+    assert_ne!(user, "core");
+    let other = press(app.clone(), &[DOWN]);
+    assert_ne!(subject(&other), user);
+    assert_eq!(subject(&press(app.clone(), &[RIGHT])), "core");
+    assert_eq!(subject(&press(app.clone(), &[Action::Back])), "core");
+
+    let checkout = if user == "checkout" { app } else { other };
+    // The same direction again follows, like Enter.
+    let followed = press(checkout.clone(), &[LEFT]);
+    assert_eq!(followed.screen, press(checkout, &[Action::Enter]).screen);
+    assert_eq!(focus(&followed), "checkout");
+    assert_shows(&followed, "▲ who uses core ✕");
+    // Inside, the focus is on the part with the link, which says how many it has.
+    let inside = press(followed.clone(), &[Action::Enter]);
+    assert_eq!(place(&inside), ["checkout", "cart/"]);
+    assert_shows(&inside, "● 1");
+    let file = press(inside, &[Action::Enter]);
+    assert_eq!(focus(&file), "cartStore.ts");
+    assert_shows(&file, "● 1");
+
+    let whole = press(file, &[Action::Back, Action::Back, Action::Back]);
+    assert!(!draw(&whole).join("\n").contains("who uses core"));
+    let undone = press(followed, &[Action::Undo]);
+    assert_eq!(subject(&undone), "checkout");
 }
 
 #[test]
@@ -177,114 +215,47 @@ fn cycles_are_marked_with_a_symbol() {
     let root = modules("ui-cycle", &[("a", &["b"]), ("b", &["a", "c"]), ("c", &[])]);
     let app = open(&root);
     assert_eq!(focus(&app), "b");
-    for text in ["a ⇄", "b ⇄", "⇄ cycle 2", "▼ uses 1"] {
+    for text in ["⇄ a ⇄", "▶ b ⇄", "▼ c "] {
         assert_shows(&app, text);
     }
 }
 
 #[test]
-fn wide_layers_take_several_rows() {
-    let names: Vec<String> = (0..12).map(|index| format!("m{index:02}")).collect();
-    let mut list: Vec<(&str, &[&str])> = names
-        .iter()
-        .map(|name| (name.as_str(), &["z"][..]))
-        .collect();
-    list.push(("z", &[]));
-    let app = open(&modules("ui-wide", &list));
-    assert_eq!(focus(&app), "z");
-    for name in &names {
-        assert_shows(&app, &format!("     {name}      "));
+fn a_long_level_follows_the_focus_and_can_be_looked_around() {
+    let names: Vec<String> = (0..60).map(|index| format!("f{index:02}.ts")).collect();
+    let file = |name: &String| (format!("src/many/{name}"), "import './z';".to_owned());
+    let mut files: Vec<_> = names.iter().map(file).collect();
+    files.push(("src/many/z.ts".into(), String::new()));
+    let app = press(open(&create("ui-long", &files)), &[Action::Enter]);
+    assert_eq!(focus(&app), "z.ts");
+    assert_shows(&app, "▲ Who uses it (60)");
+    assert_shows(&press(app.clone(), &[UP; 9]), "┄ used by what is above ┄");
+    assert_shows(&app, "↑ ");
+    let mut app = press(app, &[UP]);
+    for name in names.iter().rev() {
+        assert_eq!(focus(&app), *name);
+        assert_shows(&app, &format!("▶ {name}"));
+        app = press(app, &[UP]);
     }
+    assert_shows(&app, "↓ ");
 
-    // Five boxes per row: up from `z` is the unfinished third row, then the second.
-    let last_row = press(app, &[UP]);
-    assert_eq!(focus(&last_row), "m11");
-    assert_eq!(focus(&press(last_row.clone(), &[UP])), "m06");
-    // Sideways, the layer is one sequence, across rows and around the ends.
-    assert_eq!(focus(&press(last_row.clone(), &[RIGHT])), "m00");
-    assert_eq!(focus(&press(last_row.clone(), &[LEFT, LEFT])), "m09");
-    assert_eq!(focus(&press(last_row, &[RIGHT, LEFT])), "m11");
-}
+    let looking = press(app.clone(), &[Action::Page(true)]);
+    assert_eq!(looking.screen, app.screen);
+    assert!(!draw(&looking).join("\n").contains("▶ f00.ts"));
+    // The lists still say what the focus uses, and moving it brings it back.
+    assert_shows(&looking, "z.ts");
+    assert_shows(&press(looking, &[DOWN]), "▶ f01.ts");
 
-#[test]
-fn tall_maps_scroll_with_the_focus() {
-    // Three in each layer, and two layers do not fit in the same row.
-    let name = |layer: usize, column: usize| format!("m{layer:02}{column}");
-    let modules: Vec<(String, Vec<String>)> = (0..12)
-        .flat_map(|layer| (0..3).map(move |column| (layer, column)))
-        .map(|(layer, column)| {
-            let below = (0..3).map(|column| name(layer + 1, column));
-            (name(layer, column), below.filter(|_| layer < 11).collect())
-        })
-        .collect();
-    let uses: Vec<Vec<&str>> = modules
-        .iter()
-        .map(|(_, uses)| uses.iter().map(String::as_str).collect())
-        .collect();
-    let list: Vec<(&str, &[&str])> = modules
-        .iter()
-        .zip(&uses)
-        .map(|((name, _), uses)| (name.as_str(), uses.as_slice()))
-        .collect();
-    let mut app = open(&self::modules("ui-tall", &list));
-    app = press(app, &[UP; 12]);
-    assert!(focus(&app).starts_with("m00"));
-    assert_shows(&app, "↓ more");
-    let column = focus(&app).split_off(3);
-    for layer in 0..12 {
-        let name = format!("m{layer:02}{column}");
-        assert_eq!(focus(&app), name);
-        assert_shows(&app, &format!("     {name}     "));
-        app = press(app, &[DOWN]);
-    }
-    assert_shows(&app, "↑ more");
-}
-
-#[test]
-fn narrow_layers_share_a_row_when_they_do_not_fit() {
-    let names: Vec<String> = (0..9).map(|index| format!("m{index:02}")).collect();
-    let uses: Vec<Vec<&str>> = (0..9)
-        .map(|index| names[index + 1..].iter().map(String::as_str).collect())
-        .collect();
-    let list: Vec<(&str, &[&str])> = names
-        .iter()
-        .zip(&uses)
-        .map(|(name, uses)| (name.as_str(), uses.as_slice()))
-        .collect();
-    let app = open(&modules("ui-shared-rows", &list));
-    // One below the other they do not fit in 42 rows; now nothing needs to scroll.
-    for text in ["Entries", "2–6/9", "7–8/9", "Base", "›"] {
-        assert_shows(&app, text);
-    }
-    for name in &names {
-        assert_shows(&app, &format!("     {name}      "));
-    }
-    let hides = |row: &String| row.contains("↑ more") || row.contains("↓ more");
-    assert!(!draw(&app).iter().any(hides));
-    // The arrows go to every box, also from one layer to the other in the same row.
-    let mut reached = BTreeSet::from([focus(&app)]);
-    let mut left = vec![app.clone()];
-    while let Some(app) = left.pop() {
-        for direction in [
-            Direction::Up,
-            Direction::Down,
-            Direction::Left,
-            Direction::Right,
-        ] {
-            let next = press(app.clone(), &[Action::Move(direction)]);
-            if reached.insert(focus(&next)) {
-                left.push(next);
-            }
-        }
-    }
-    assert_eq!(reached, names.iter().cloned().collect());
-    // With room, each one has its own row again.
-    let tall = App {
-        size: Size::new(130, 90),
-        ..app
-    };
-    assert_shows(&tall, "2 of 9");
-    assert!(draw(&tall).iter().all(|row| !row.contains('›')));
+    // The wheel over a side goes there and walks through it.
+    let hub = press(app, &[Action::Edge(true)]);
+    let column = axis::axis(&hub).unwrap().columns[2].area;
+    let pointer = Position::new(column.x + 2, column.y);
+    let there = press(hub.clone(), &[Action::Wheel(pointer, true)]);
+    assert_eq!(
+        selection::on_level(&there).unwrap().2,
+        ColumnFocus::Right(0)
+    );
+    assert_eq!(scroll::extent(&there), scroll::extent(&hub));
 }
 
 /// Layers of several widths, with links that skip layers, and a cycle.
@@ -320,212 +291,35 @@ fn tangled(name: &str) -> PathBuf {
 }
 
 #[test]
-fn lines_reach_every_linked_box_and_run_over_none() {
+fn lines_reach_every_linked_row_and_run_over_none() {
     let mut app = open(&tangled("ui-lines"));
-    let project = app.project.clone().unwrap();
-    let sizes = [(100, 30), (129, 34), (130, 42), (200, 60)];
-    let zooms = [Zoom::Far, Zoom::Normal, Zoom::Near];
-    for ((width, height), zoom) in sizes
-        .into_iter()
-        .flat_map(|size| zooms.map(|zoom| (size, zoom)))
-    {
+    let levels = app.levels.clone().unwrap();
+    let open = axis::axis(&app).unwrap().open;
+    for (width, height) in [(100, 30), (129, 34), (150, 42), (200, 60)] {
         app.size = Size::new(width, height);
-        for module in &project.modules {
-            for screen in [
-                Screen::Map { module: module.id },
-                Screen::Module {
-                    module: project.modules[0].id,
-                    focus: Item::Module(module.id),
-                },
-            ] {
-                let board = graph::board_of(&project, &screen).unwrap();
-                app.screen = screen.clone();
-                let stage = windows::stage(&app).as_size();
-                let layout = graph::place(&project, &board, stage, zoom);
-                let lines = view::boxes::route(&board, &layout, &theme::NEON);
-                for placed in &layout.boxes {
-                    let near = |y: u16| {
-                        let mut columns = placed.area.x..placed.area.right();
-                        columns.any(|x| lines.cells.contains_key(&Point { x, y }))
-                    };
-                    let is_linked = board.relations.contains_key(&placed.item);
-                    let is_reached =
-                        near(placed.area.y.wrapping_sub(1)) || near(placed.area.bottom());
-                    assert!(
-                        is_reached || !is_linked,
-                        "{placed:?} in {screen:?} at {width}×{height}"
-                    );
-                }
-                for point in lines.cells.keys() {
-                    let over = layout
-                        .boxes
-                        .iter()
-                        .find(|placed| placed.area.contains((point.x, point.y).into()));
-                    assert_eq!(over, None, "{point:?} in {screen:?} at {width}×{height}");
-                    assert!(point.x > 7 && point.x < layout.width, "{point:?}");
-                    assert!(point.y < layout.height, "{point:?}");
+        for focus in levels.order(open).all() {
+            app.screen = Screen::Level {
+                focus,
+                at: ColumnFocus::Middle,
+                pin: None,
+            };
+            let axis = axis::axis(&app).unwrap();
+            let rows: Vec<Vec<char>> = draw(&app).iter().map(|row| row.chars().collect()).collect();
+            let [left, middle, right] = axis.columns.each_ref();
+            assert!(left.area.right() < middle.area.x && middle.area.right() < right.area.x);
+            for (column, x) in [(left, left.area.right()), (right, right.area.x - 1)] {
+                for (y, row) in column.visible() {
+                    let cell = rows[usize::from(y)][usize::from(x)];
+                    let is_linked = matches!(row, axis::Row::Linked(_));
+                    assert_eq!(is_linked, cell != ' ', "{row:?} at {width}×{height}");
                 }
             }
-        }
-    }
-}
-
-/// Places on the map with the focus on each module, at a size and a zoom.
-fn layouts(app: &mut App, size: Size, zoom: Zoom) -> Vec<Layout> {
-    let project = app.project.clone().unwrap();
-    app.size = size;
-    let modules = project.modules.iter();
-    let layout = |module: &Module| {
-        app.screen = Screen::Map { module: module.id };
-        let board = graph::board_of(&project, &app.screen).unwrap();
-        graph::place(&project, &board, windows::stage(app).as_size(), zoom)
-    };
-    modules.map(layout).collect()
-}
-
-#[test]
-fn boxes_line_up_and_do_not_move_with_the_focus() {
-    let mut app = open(&tangled("ui-columns"));
-    for size in [Size::new(100, 30), Size::new(150, 42), Size::new(200, 60)] {
-        for zoom in [Zoom::Far, Zoom::Normal, Zoom::Near] {
-            let layouts = layouts(&mut app, size, zoom);
-            assert!(layouts.iter().all(|layout| *layout == layouts[0]));
-            // All the bands share the columns, with room for a line between them.
-            let boxes = &layouts[0].boxes;
-            let columns: BTreeSet<u16> = boxes.iter().map(|placed| placed.center()).collect();
-            let columns: Vec<_> = columns.into_iter().collect();
-            let width = boxes.iter().map(|placed| placed.area.width).max().unwrap();
-            let step = columns[1] - columns[0];
-            assert!(step >= width + 3, "{columns:?}");
-            assert!(columns.windows(2).all(|pair| pair[1] - pair[0] == step));
-        }
-    }
-}
-
-#[test]
-fn one_trunk_on_each_side_reaches_every_row() {
-    // `z` is used from three layers above it, and uses nothing.
-    let root = modules(
-        "ui-trunk",
-        &[
-            ("a", &["b", "z"]),
-            ("b", &["c", "z"]),
-            ("c", &["z"]),
-            ("z", &[]),
-        ],
-    );
-    let app = press(open(&root), &[DOWN, DOWN]);
-    let project = app.project.clone().unwrap();
-    let board = graph::board_of(&project, &app.screen).unwrap();
-    assert_eq!(focus(&app), "z");
-    let stage = windows::stage(&app).as_size();
-    let layout = graph::place(&project, &board, stage, Zoom::Normal);
-    let lines = view::boxes::route(&board, &layout, &theme::NEON);
-    let middle = layout.find(board.focus).unwrap().center();
-    let columns: BTreeSet<u16> = lines
-        .cells
-        .iter()
-        .filter(|(_, (stroke, _))| stroke.0 & 0b11 == 0b11)
-        .map(|(point, _)| point.x)
-        .collect();
-    let trunks = columns.iter().filter(|&&x| x != middle).count();
-    assert_eq!(trunks, 1, "{columns:?}");
-}
-
-#[test]
-fn no_card_is_cut_where_the_drawing_starts() {
-    let mut app = open(&tangled("ui-starts"));
-    let project = app.project.clone().unwrap();
-    for size in [Size::new(100, 30), Size::new(150, 42), Size::new(130, 34)] {
-        for zoom in [Zoom::Far, Zoom::Normal, Zoom::Near] {
-            let layouts = layouts(&mut app, size, zoom);
-            app.zoom = zoom;
-            for (module, layout) in project.modules.iter().zip(&layouts) {
-                app.screen = Screen::Map { module: module.id };
-                let extent = scroll::extent(&app).unwrap();
-                let end = extent.moved(0, i32::MAX / 2);
-                for top in [extent.top(0), extent.top(end)] {
-                    let mut boxes = layout.boxes.iter();
-                    let cut =
-                        boxes.find(|placed| (placed.area.y..placed.area.bottom()).contains(&top));
-                    assert_eq!(cut, None, "{top} at {size} and {zoom:?}");
-                }
-                // The end is really the end.
-                assert!(extent.top(end) + extent.visible >= layout.height);
-                // The focus is whole.
-                let area = layout.find(Item::Module(module.id)).unwrap().area;
-                let start = extent.top(0);
-                assert!(area.y >= start && area.bottom() <= start + extent.visible);
+            // The first cell of a row is only for its marks.
+            for (y, _) in middle.visible() {
+                let cell = rows[usize::from(y)][usize::from(middle.area.x)];
+                assert!(matches!(cell, ' ' | '┄'), "{cell} at {width}×{height}");
             }
         }
-    }
-}
-
-#[test]
-fn links_of_different_kinds_share_a_neutral_stretch() {
-    // `b` is in a cycle with `a`, beside it, and uses `c`, below both.
-    let root = modules(
-        "ui-shared",
-        &[("a", &["b"]), ("b", &["a", "c"]), ("c", &[])],
-    );
-    let app = open(&root);
-    assert_eq!(focus(&app), "b");
-    let project = app.project.clone().unwrap();
-    let styles = |app: &App| -> Vec<_> {
-        let board = graph::board_of(&project, &app.screen).unwrap();
-        let layout = graph::place(&project, &board, windows::stage(app).as_size(), app.zoom);
-        let cells = view::boxes::route(&board, &layout, &theme::NEON).cells;
-        cells.into_values().map(|(_, style)| style).collect()
-    };
-    let own = |color| Style::new().fg(color);
-    let of_both = styles(&app);
-    for style in [own(theme::NEON.cycle), own(theme::NEON.outgoing)] {
-        assert!(of_both.contains(&style), "{style:?}");
-    }
-    // `c` has a single kind of link: nothing to share.
-    assert!(!styles(&press(app, &[DOWN])).contains(&own(theme::NEON.soft)));
-}
-
-#[test]
-fn the_links_of_the_focus_are_brought_into_sight() {
-    // More users than fit above `hub`, and one module below it.
-    let names: Vec<String> = (0..40).map(|index| format!("m{index:02}")).collect();
-    let mut list: Vec<(&str, &[&str])> = names
-        .iter()
-        .map(|name| (name.as_str(), &["hub"][..]))
-        .collect();
-    list.extend([("hub", &["low"][..]), ("low", &[])]);
-    let app = open(&modules("ui-sight", &list));
-    assert_eq!(focus(&app), "hub");
-    // All of them are linked in the same way, so they start as one.
-    for text in ["40 modules", "▲ used 40"] {
-        assert_shows(&app, text);
-    }
-    let closed = press(app.clone(), &[UP]);
-    for text in ["─ Group ─", "enter opens", "  m00 "] {
-        assert_shows(&closed, text);
-    }
-    let opened = press(closed.clone(), &[Action::Enter]);
-    assert_eq!(focus(&opened), "m00");
-    assert_shows(&opened, "─ Module ─");
-    let again = press(opened.clone(), &[RIGHT, Action::Back]);
-    assert_eq!(
-        (&again.screen, &again.group),
-        (&closed.screen, &closed.group)
-    );
-
-    let app = App {
-        screen: app.screen,
-        group: None,
-        ..opened
-    };
-    for text in [
-        "     hub      ",
-        "     low      ",
-        "     m39      ",
-        "     m20      ",
-    ] {
-        assert_shows(&app, text);
     }
 }
 
@@ -571,14 +365,14 @@ fn a_new_scan_keeps_the_place() {
     fs::create_dir_all(root.join("src/a")).unwrap();
     fs::write(root.join("src/a/index.ts"), "import '../c/index';").unwrap();
     let app = app::receive(asking, Event::ProjectReady(read(&root))).0;
-    assert_shows(&app, "Module: c");
-    assert_eq!(focus(&press(app.clone(), &[Action::Back])), "c");
+    assert_eq!(place(&app), ["c", "index.ts"]);
+    assert_eq!(focus(&press(app.clone(), &[Action::Undo])), "c");
 
-    // Without the module, back to the map.
+    // Without the module, back to the whole project.
     fs::remove_dir_all(root.join("src/c")).unwrap();
     let app = app::receive(app, Event::ProjectReady(read(&root))).0;
-    assert!(matches!(app.screen, Screen::Map { .. }));
-    assert!(app.history.is_empty());
+    assert_eq!(place(&app)[0], "ui-rescan");
+    assert_eq!(app.history, []);
 }
 
 #[test]
@@ -593,64 +387,61 @@ fn a_failed_scan_is_shown() {
     // With a project open, it stays and the message goes to the footer.
     let app = app::receive(shop(), failed).0;
     assert_shows(&app, "the scan failed: /x is not a folder");
-    assert_shows(&app, "Module map");
+    assert_shows(&app, "Map");
 }
 
 #[test]
 fn heat_shows_changes() {
     let app = press(shop(), &[Action::ToggleHeat]);
-    assert_shows(&app, "Module map · heat");
-    assert_shows(&app, "change");
+    assert_shows(&app, "Map · heat");
+    assert_shows(&app, "0 changes");
 }
 
 #[test]
-fn the_links_say_how_strong_they_are_and_how_far_they_go() {
-    // `far` uses `near`, which uses `focus` a lot; `weak` uses it once.
-    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("ui-strength");
-    if root.exists() {
-        std::fs::remove_dir_all(&root).unwrap();
-    }
-    let write = |path: &str, text: &str| {
-        let path = root.join(path);
-        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(path, text).unwrap();
+fn the_links_say_how_strong_they_are_and_the_layers_have_their_names() {
+    let import = "import { x } from '../focus/x';".to_owned();
+    let mut files = vec![
+        ("focus/x.ts".into(), "export const x = 1;".into()),
+        ("weak/a.ts".into(), import.clone()),
+        ("alone/a.ts".into(), String::new()),
+        (
+            "telescope-rs.toml".into(),
+            "layers = [\"Apps\", \"Heart\"]".into(),
+        ),
+    ];
+    files.extend((0..12).map(|index| (format!("near/a{index}.ts"), import.clone())));
+    let app = open(&create("ui-strength", &files));
+    assert_eq!(focus(&app), "focus");
+    let rows = draw(&app);
+    let of = |name: &str| {
+        rows.iter()
+            .find(|row| row.starts_with(name) && row.contains(char::is_numeric))
+            .unwrap()
     };
-    write("focus/x.ts", "export const x = 1;");
-    write("weak/a.ts", "import { x } from '../focus/x';");
-    write("far/a.ts", "import '../near/a0';");
-    for index in 0..12 {
-        let text = "import { x } from '../focus/x';";
-        write(&format!("near/a{index}.ts"), text);
-    }
-    write("telescope-rs.toml", "layers = [\"Apps\", \"A long name\"]");
-    let app = open(&root);
-    let app = App {
-        screen: Screen::Map {
-            module: module_named(&app, "focus"),
-        },
-        ..app
-    };
-    for text in [
-        "┃",
-        "┄",
-        "▲ used 12",
-        "▲▲ indirect",
-        " Apps ",
-        "A long…",
-        "Base",
-    ] {
+    assert!(of("  near").contains("12 ━"));
+    assert!(of("  weak").contains("1 ┄"));
+    for text in ["┄ Apps ┄", "┄ Heart ┄", "┄ no link here ┄"] {
         assert_shows(&app, text);
     }
-    let folder = press(app, &[Action::Enter, Action::Enter]);
-    assert!(matches!(folder.screen, Screen::Folders { .. }));
-    // Alone in its folder: everything that uses it is somewhere else.
-    assert_shows(&folder, "outside ▲ 13 · g shows");
 }
 
-fn module_named(app: &App, name: &str) -> telescope_rs_core::model::ModuleId {
-    let project = app.project.as_ref().unwrap();
-    let mut modules = project.modules.iter();
-    modules.find(|module| module.name == name).unwrap().id
+#[test]
+fn many_modules_open_as_areas() {
+    let names: Vec<String> = (0..16)
+        .map(|index| {
+            let area = ["Shop", "Bank"][index % 2];
+            format!("{area}.Part{index:02}")
+        })
+        .collect();
+    let file = |name: &String| (format!("src/{name}/index.ts"), String::new());
+    let files: Vec<_> = names.iter().map(file).collect();
+    let app = open(&create("ui-areas", &files));
+    assert_shows(&app, "Inside of ui-areas (2)");
+    assert_shows(&app, "area · 8 files");
+    // An area has no history of its own: the question needs something else.
+    let asked = press(app.clone(), &[Action::ShowImpact]);
+    assert_shows(&asked, "choose a module, a folder or a file first");
+    assert_shows(&press(app, &[Action::Enter]), "(8)");
 }
 
 #[test]

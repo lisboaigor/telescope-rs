@@ -25,12 +25,10 @@ use telescope_rs_tui::action::Window;
 use telescope_rs_tui::action::{Action, Direction, InReview};
 use telescope_rs_tui::app::{self};
 use telescope_rs_tui::ask::Request;
-use telescope_rs_tui::graph;
-use telescope_rs_tui::layout::Zoom;
 use telescope_rs_tui::selection;
 use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
 use telescope_rs_tui::windows;
-use telescope_rs_tui::{keymap, reader, scroll, trail, view};
+use telescope_rs_tui::{keymap, reader, trail, view};
 
 const UP: Action = Action::Move(Direction::Up);
 const DOWN: Action = Action::Move(Direction::Down);
@@ -97,6 +95,11 @@ fn go(app: App, path: &str) -> App {
     press(app, &[Action::Enter, Action::ShowImports])
 }
 
+/// With room for the windows beside a level.
+fn wide(app: App) -> App {
+    app::resized(app, Size::new(200, 42))
+}
+
 fn press(app: App, actions: &[Action]) -> App {
     actions
         .iter()
@@ -105,7 +108,7 @@ fn press(app: App, actions: &[Action]) -> App {
 
 fn current(app: &App) -> String {
     let project = app.project.as_ref().unwrap();
-    let file = selection::current_file(project, &app.screen).unwrap();
+    let file = selection::current_file(app).unwrap();
     project.files[file.0 as usize].path.display().to_string()
 }
 
@@ -142,75 +145,34 @@ fn imports_show_every_neighbor_and_walk_through_them() {
     assert_shows(
         &app,
         &[
-            "Import graph",
+            "Imports of",
+            " g imports ",
             "▲ Imported by (6)",
             "▼ Imports (2)",
-            "same folder",
         ],
     );
-    let board = graph::board_of(app.project.as_ref().unwrap(), &app.screen).unwrap();
-    let counts: Vec<_> = board.bands.iter().map(|band| band.items.len()).collect();
-    assert_eq!(counts, [6, 1, 2]);
-
-    // A neighbor goes to the center, and `Esc` undoes it.
-    let centered = press(app.clone(), &[DOWN, Action::Enter]);
-    assert!(matches!(centered.screen, Screen::Imports { .. }));
+    let map = press(app.clone(), &[Action::ShowPlace]);
+    assert_eq!(current(&map), "src/core/hub.ts");
+    assert!(matches!(map.screen, Screen::Level { .. }));
+    // The other file goes to the center, and `Esc` undoes it.
+    let centered = press(app.clone(), &[LEFT, Action::Enter]);
+    assert!(matches!(centered.screen, Screen::FileColumns { .. }));
     assert_ne!(current(&centered), "src/core/hub.ts");
-    assert_eq!(
-        press(centered, &[Action::Back]).screen,
-        press(app, &[DOWN]).screen
-    );
+    assert_eq!(current(&press(centered, &[Action::Back])), current(&app));
+    // And from the center, what is inside.
+    let contents = press(app, &[Action::Enter]);
+    assert!(matches!(contents.screen, Screen::Contents { .. }));
 }
 
 #[test]
-fn the_graph_scrolls_and_zooms_without_moving_the_focus() {
-    let app = App {
-        size: Size::new(100, 30),
-        ..go(shop("files-scroll"), "hub")
-    };
-    let near = press(app.clone(), &[Action::Zoom(true)]);
-    assert_eq!(near.zoom, Zoom::Near);
-    assert_shows(&near, &["more", "0 changes"]);
-    let wheel = |is_down| Action::Wheel(Position::new(60, 15), is_down);
-    let up = press(near.clone(), &[wheel(false)]);
-    assert_eq!(up.screen, near.screen);
-    assert_ne!(rows(&up), rows(&near));
-    assert_eq!(rows(&press(up.clone(), &[wheel(true)])), rows(&near));
-    assert_eq!(
-        press(near.clone(), &[Action::Scroll(false)]).scroll,
-        up.scroll
-    );
-    // At the end, one step back is seen at once.
-    let end = press(near.clone(), &[Action::Edge(true)]);
-    assert_eq!(press(end.clone(), &[wheel(true)]).scroll, end.scroll);
-    assert_ne!(rows(&press(end.clone(), &[wheel(false)])), rows(&end));
-    // Moving the focus brings it back into sight.
-    assert_eq!(press(end, &[UP]).scroll, 0);
-
-    let far = press(app.clone(), &[Action::Zoom(false)]);
-    let extent = |app: &App| scroll::extent(app).unwrap().height;
-    assert!(extent(&far) < extent(&app) && extent(&app) < extent(&near));
-    // The direction is not only in the color.
-    assert_shows(&far, &["▲ a.ts", "▼ y.ts"]);
-    assert_shows(
-        &press(far, &[Action::Zoom(false)]),
-        &["this is the farthest"],
-    );
-}
-
-#[test]
-fn a_file_opens_among_its_folders() {
-    let app = press(shop("files-first"), &[Action::Enter, Action::Enter]);
-    assert!(
-        matches!(app.screen, Screen::Folders { .. }),
-        "{:?}",
-        app.screen
-    );
-    // The columns already have the list of the folder.
+fn a_file_is_seen_among_what_is_beside_it() {
+    let app = press(go(shop("files-first"), "core/x"), &[Action::ShowPlace]);
+    assert_shows(&app, &["Inside of core (3)", "▶ x.ts", "▲ hub.ts"]);
+    // The window with the list of the folder is only for the contents.
     assert_eq!(area(&app, Window::Folder), None);
-    let imports = press(app.clone(), &[Action::ShowImports]);
-    assert!(area(&imports, Window::Folder).is_some());
-    assert_eq!(current(&imports), current(&app));
+    let contents = press(app.clone(), &[Action::ShowContents]);
+    assert!(area(&contents, Window::Folder).is_some());
+    assert_eq!(current(&contents), current(&app));
 }
 
 #[test]
@@ -230,33 +192,28 @@ fn files_folders_and_modules_can_be_cycled() {
 }
 
 #[test]
-fn a_folder_is_a_graph_of_its_parts() {
-    let app = press(go(shop("files-folders"), "cart/a"), &[Action::ShowFolders]);
+fn a_folder_is_a_level_with_its_parts() {
+    let app = press(go(shop("files-folders"), "cart/a"), &[Action::ShowPlace]);
     assert_shows(
         &app,
         &[
-            "Folder: cart",
-            "deep/",
-            "a.ts",
-            "Apart",
-            "▲ used 1",
-            "▲ 0  ▼ 1",
+            "cart",
+            "▲ deep/",
+            "▶ a.ts",
+            "no link here",
+            "▲ used by 1 (1 import)",
+            "▼ uses 1 (1 import)",
+            "outside of here",
         ],
     );
-    // `deep/` uses `a.ts`, so it is above; above it there is only the folder itself.
-    let deep = press(app.clone(), &[UP]);
-    assert_eq!(current(&deep), "src/cart/deep/d.ts");
-    assert_shows(&deep, &["▼ uses 1"]);
+    // `deep/` uses `a.ts`, so it is above.
+    let deep = press(app, &[UP]);
+    let project = deep.project.as_ref().unwrap();
+    let focused = selection::focused(&deep, project);
+    assert!(matches!(focused, Some(query::Hit::Folder(_))));
     let inside = press(deep.clone(), &[Action::Enter]);
-    assert_shows(&inside, &["Folder: cart/deep", "d.ts"]);
-    // From the first box, up to the folder it came from, and then to the module.
-    let outside = press(inside, &[UP, Action::Enter]);
-    assert_eq!(outside.screen, deep.screen);
-    let module = press(outside, &[UP, Action::Enter]);
-    assert!(matches!(module.screen, Screen::Module { .. }));
-
-    let contents = press(app, &[Action::Enter]);
-    assert!(matches!(contents.screen, Screen::Contents { .. }));
+    assert_eq!(current(&inside), "src/cart/deep/d.ts");
+    assert_eq!(press(inside, &[Action::Back]).screen, deep.screen);
 }
 
 /// `hub.ts` with a class of two members and a function.
@@ -390,7 +347,7 @@ fn relations_lead_to_the_symbol_in_another_file() {
 
 #[test]
 fn file_columns_go_from_file_to_file() {
-    let app = press(go(shop("files-columns"), "hub"), &[Action::ShowFileColumns]);
+    let app = go(shop("files-columns"), "hub");
     assert_shows(
         &app,
         &["▲ Imported by (6)", "core/ (3)", "▼ Imports (2)", "./y.ts"],
@@ -411,9 +368,9 @@ fn search_opens_the_chosen_result() {
     assert_shows(&app, &["module   cart", "found"]);
     let second = press(app.clone(), &[DOWN, Action::Enter]);
     assert!(second.search.is_none());
-    assert!(matches!(second.screen, Screen::Folders { .. }));
+    assert!(matches!(second.screen, Screen::Level { .. }));
     let closed = press(app.clone(), &[Action::Back]);
-    assert!(closed.search.is_none() && matches!(closed.screen, Screen::Map { .. }));
+    assert!(closed.search.is_none() && matches!(closed.screen, Screen::Level { .. }));
     let nothing = press(app, &[Action::SearchInput('?'), Action::Enter]);
     assert_shows(&nothing, &["nothing found"]);
 }
@@ -451,7 +408,7 @@ fn a_count_of_links_comes_with_the_links() {
 #[test]
 fn the_structure_follows_the_focus() {
     let app = go(shop("files-preview"), "hub");
-    let (app, effects) = app::update(app, UP);
+    let (app, effects) = app::update(app, LEFT);
     let Some(Effect::ReadSource(path)) = effects.first().cloned() else {
         panic!("{effects:?}");
     };
@@ -514,30 +471,19 @@ fn among_the_symbols_the_window_has_their_code() {
 fn a_folder_shows_what_is_inside_it() {
     // The module `cart` has no main file.
     let app = go(shop("files-inside"), "cart/a");
-    let app = press(app, &[Action::ShowFolders]);
+    let app = wide(press(app, &[Action::ShowPlace]));
     let folder = press(app.clone(), &[UP]);
     assert_eq!(app::update(app, UP).1, []);
     assert_shows(
         &folder,
-        &[
-            "Structure · deep/",
-            "Files ",
-            "d.ts",
-            "▲ 0  ▼ 1",
-            "click goes there",
-        ],
-    );
-    let title = rows(&folder).remove(0);
-    assert!(
-        title.contains("cart › deep ") && !title.contains("d.ts"),
-        "{title}"
+        &["Structure · deep/", "Files ", "d.ts", "click goes there"],
     );
     // No file of it is more the one to read than the others.
     let read = press(folder.clone(), &[Action::OpenReader]);
     assert!(read.reader.is_none());
     assert_shows(&read, &["v reads a file: choose one"]);
 
-    let cart = press(folder, &[UP]);
+    let cart = press(folder, &[Action::Back]);
     assert_shows(
         &cart,
         &[
@@ -554,8 +500,9 @@ fn a_folder_shows_what_is_inside_it() {
     let click = |row| Action::Click(Position::new(place.x + 3, place.y + row));
     assert_eq!(current(&press(cart.clone(), &[click(6)])), "src/cart/a.ts");
     let deep = press(cart, &[click(3)]);
-    assert!(matches!(deep.screen, Screen::Folders { .. }));
-    assert_eq!(current(&deep), "src/cart/deep/d.ts");
+    assert!(matches!(deep.screen, Screen::Level { .. }));
+    let focused = selection::focused(&deep, deep.project.as_ref().unwrap());
+    assert!(matches!(focused, Some(query::Hit::Folder(_))));
 }
 
 #[test]
@@ -609,7 +556,7 @@ fn area(app: &App, window: Window) -> Option<ratatui::layout::Rect> {
 
 #[test]
 fn a_chosen_window_takes_the_keys() {
-    let app = shop("files-windows");
+    let app = wide(shop("files-windows"));
     let home = area(&app, Window::Details).unwrap();
     let chosen = press(app.clone(), &[Action::ChooseWindow]);
     assert_shows(&chosen, &["WINDOW"]);
@@ -624,7 +571,7 @@ fn a_chosen_window_takes_the_keys() {
 
 #[test]
 fn the_mouse_moves_no_window() {
-    let app = shop("files-mouse");
+    let app = wide(shop("files-mouse"));
     let home = area(&app, Window::Activity).unwrap();
     let title = Position::new(home.x + 5, home.y);
     let clicked = press(app.clone(), &[Action::Click(title)]);
@@ -662,7 +609,7 @@ fn questions_are_answered_with_lists() {
     );
     // The map keeps the lights until `Esc`.
     let map = press(app.clone(), &[Action::ShowImpact, Action::Back]);
-    assert_shows(&map, &["Module map · blast radius of", "◉"]);
+    assert_shows(&map, &["Map · blast radius of", "◉"]);
     assert!(press(map, &[Action::Back]).lit.is_none());
 
     // `deep/d.ts` reaches `y.ts`, but not the other way: both orders show the same path.
@@ -713,8 +660,8 @@ fn the_branch_lights_what_it_touches() {
     let files = press(app.clone(), &[Action::Review(InReview::Tab(2))]);
     assert_shows(&files, &["2 files changed since main", "README.md"]);
     let map = press(app, &[Action::Back]);
-    assert_shows(&map, &["Module map · changed since main", "◉ 1 file"]);
-    assert!(press(map, &[Action::ShowDiff]).lit.is_none());
+    assert_shows(&map, &["Map · changed since main", "◉ 1"]);
+    assert!(press(map, &[Action::Back]).lit.is_none());
 }
 
 #[test]
@@ -761,8 +708,7 @@ fn every_screen_draws_at_every_size() {
     let contents = app::receive(contents, Event::OutlineReady(outline(hub))).0;
     let screens = [
         press(app.clone(), &[UP]),
-        press(app.clone(), &[Action::ShowFolders]),
-        press(app.clone(), &[Action::ShowFileColumns]),
+        press(app.clone(), &[Action::ShowPlace]),
         press(
             app.clone(),
             &[Action::StartSearch, Action::SearchInput('c')],
@@ -1052,7 +998,7 @@ fn a_change_opens_its_review_and_the_map_without_one() {
     assert_shows(&app, &["1 Summary"]);
     // The map is behind it.
     let map = press(app, &[Action::Back]);
-    assert!(map.panel.is_none() && matches!(map.screen, Screen::Map { .. }));
+    assert!(map.panel.is_none() && matches!(map.screen, Screen::Level { .. }));
 
     let same = Project {
         diff: None,

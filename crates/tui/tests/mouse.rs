@@ -108,14 +108,14 @@ fn open_hub(app: App) -> App {
 #[test]
 fn a_click_chooses_and_another_one_opens() {
     let app = shop("mouse-graph");
-    let web = find(&app, "  web  ");
+    let web = find(&app, "▲ web ");
     let chosen = press(app.clone(), &[at(web, 3)]);
-    assert!(matches!(chosen.screen, Screen::Map { .. }));
+    assert!(matches!(chosen.screen, Screen::Level { .. }));
     assert_eq!(focus(&chosen), "web");
     let opened = press(chosen.clone(), &[at(web, 3)]);
-    assert!(matches!(opened.screen, Screen::Module { .. }));
-    // Between the boxes there is nothing.
-    let nothing = press(chosen.clone(), &[at(web, 12)]);
+    assert_eq!(focus(&opened), "src/web/main.ts");
+    // Below the lists there is nothing.
+    let nothing = press(chosen.clone(), &[Action::Click(Position::new(web.x, 34))]);
     assert_eq!(nothing.screen, chosen.screen);
 
     let right = keymap::action_for_mouse(ratatui::crossterm::event::MouseEvent {
@@ -131,20 +131,32 @@ fn a_click_chooses_and_another_one_opens() {
 
 #[test]
 fn choosing_with_a_click_moves_nothing() {
+    let root = Path::new(env!("CARGO_TARGET_TMPDIR")).join("mouse-still");
+    if root.exists() {
+        fs::remove_dir_all(&root).unwrap();
+    }
+    fs::create_dir_all(root.join("src/many")).unwrap();
+    for index in 0..60 {
+        let path = root.join(format!("src/many/f{index:02}.ts"));
+        fs::write(path, "import './z';\n").unwrap();
+    }
+    fs::write(root.join("src/many/z.ts"), "").unwrap();
+    let project = scan::scan(&root, 90, &Languages::default(), |_| {}).unwrap();
     let app = App {
         size: MIN_SIZE,
-        ..shop("mouse-still")
+        ..App::default()
     };
-    let app = press(
-        open_hub(app),
-        &[Action::ShowImports, Action::Zoom(true), Action::Edge(true)],
-    );
+    let app = app::receive(app, Event::ProjectReady(Arc::new(project))).0;
+    let app = press(app, &[Action::Enter, Action::Edge(false)]);
     let extent = scroll::extent(&app).unwrap();
     assert!(extent.height > extent.visible, "it has to scroll");
-    let place = find(&app, "   x.ts   ");
+    let place = find(&app, "▲ f07.ts");
     let chosen = press(app, &[at(place, 4)]);
-    assert_eq!(focus(&chosen), "src/core/x.ts");
-    assert_eq!(find(&chosen, "   x.ts   "), place);
+    assert_eq!(focus(&chosen), "src/many/f07.ts");
+    assert_eq!(find(&chosen, "▶ f07.ts"), place);
+    // So that a second click is on the same row.
+    let opened = press(chosen, &[at(place, 4)]);
+    assert!(matches!(opened.screen, Screen::Contents { .. }));
 }
 
 #[test]
@@ -158,8 +170,8 @@ fn tabs_path_and_links_lead_to_their_places() {
     assert_eq!(focus(&app), "src/core/hub.ts");
     assert!(app.search.is_none());
 
-    let imports = click(app.clone(), " g imports ", 4);
-    assert!(matches!(imports.screen, Screen::Imports { .. }));
+    let imports = press(app.clone(), &[Action::ShowImports]);
+    assert!(matches!(imports.screen, Screen::FileColumns { .. }));
     let contents = click(imports.clone(), " s contents ", 4);
     assert!(matches!(contents.screen, Screen::Contents { .. }));
 
@@ -168,15 +180,22 @@ fn tabs_path_and_links_lead_to_their_places() {
     assert_eq!(focus(&main), "src/web/main.ts");
     let other = click(imports.clone(), "x.ts ", 1);
     assert_eq!(focus(&other), "src/core/x.ts");
-    assert!(matches!(other.screen, Screen::Imports { .. }));
+    assert!(matches!(other.screen, Screen::FileColumns { .. }));
 
-    // The path on the first row.
-    let module = click(app.clone(), "› core ›", 3);
-    assert!(matches!(module.screen, Screen::Module { .. }));
-    let map = click(app.clone(), "mouse-links ›", 3);
-    assert!(matches!(map.screen, Screen::Map { .. }));
-    assert_eq!(focus(&map), "core");
-    assert_eq!(press(map, &[Action::Back]).screen, app.screen);
+    // The path of the level, and the one on the first row.
+    let whole = click(app.clone(), "mouse-links ›", 3);
+    assert_eq!(focus(&whole), "core");
+    assert_eq!(press(whole, &[Action::Undo]).screen, app.screen);
+    let module = click(imports, "› core ›", 3);
+    assert_eq!(module.screen, app.screen);
+
+    // A link of one side: chosen, followed, and the pin dropped.
+    let user = click(app, "  web ", 3);
+    assert_eq!(focus(&user), "web");
+    let followed = click(user, "  web ", 3);
+    let dropped = click(followed.clone(), "who uses hub.ts", 2);
+    assert_ne!(dropped.screen, followed.screen);
+    assert_eq!(focus(&dropped), "web");
 }
 
 #[test]
@@ -190,7 +209,7 @@ fn lists_and_columns_open_with_one_click() {
     let outside = press(app, &[Action::Click(Position::new(1, 3))]);
     assert!(outside.panel.is_none());
 
-    let columns = press(read, &[Action::ShowFileColumns]);
+    let columns = press(read, &[Action::ShowImports]);
     let chosen = click(columns.clone(), "x.ts  ", 1);
     assert_eq!(focus(&chosen), "src/core/x.ts");
     let user = click(columns.clone(), "web/main.ts", 1);
@@ -204,7 +223,7 @@ fn lists_and_columns_open_with_one_click() {
 
 #[test]
 fn the_keys_on_the_screen_are_buttons() {
-    let app = shop("mouse-keys");
+    let app = app::resized(shop("mouse-keys"), Size::new(200, 42));
     let search = click(app.clone(), "/  search", 0);
     assert!(search.search.is_some());
     let cancelled = click(search, "esc  cancel", 6);
@@ -269,7 +288,7 @@ fn every_key_on_the_last_row_is_one() {
 #[test]
 fn windows_hide_answer_and_resize() {
     let app = shop("mouse-windows");
-    let app = open_hub(app);
+    let app = press(open_hub(app), &[Action::ShowContents]);
     let places = windows::places(&app);
     let mut places = places.iter();
     let activity = places.find(|placed| placed.window == Window::Activity);
@@ -320,17 +339,17 @@ fn any_click_is_safe_at_any_size() {
     let states = [
         vec![],
         vec![Action::Enter],
-        vec![Action::Enter, Action::ShowFolders],
+        vec![Action::Enter, Action::ShowPlace],
         vec![Action::Enter, Action::ShowImports],
         vec![Action::Enter, Action::ShowContents],
-        vec![Action::Enter, Action::ShowFileColumns],
+        vec![Action::Move(Direction::Left)],
+        vec![Action::Move(Direction::Left), Action::Enter],
         vec![Action::ShowReading],
         vec![Action::OpenGit],
         vec![Action::ToggleHelp],
         vec![Action::StartSearch],
         vec![Action::OpenReader],
         vec![Action::ChooseWindow],
-        vec![Action::Zoom(false)],
     ];
     for size in [
         Size::new(20, 5),

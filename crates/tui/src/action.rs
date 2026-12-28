@@ -68,16 +68,16 @@ pub enum Action {
     Move(Direction),
     /// Open, center or go to the focused item.
     Enter,
-    /// Go back.
+    /// Go out of what is open.
     Back,
-    /// Show the imports of the file.
+    /// Come back from the last step.
+    Undo,
+    /// Show every file that imports the file, and that it imports.
     ShowImports,
-    /// Show the folders of the module.
-    ShowFolders,
+    /// Show the file among what is beside it.
+    ShowPlace,
     /// Show the contents of the file.
     ShowContents,
-    /// Show the folder in three columns.
-    ShowFileColumns,
     /// Show the links of the symbol in three columns.
     ShowRelations,
     /// Next (`true`) or previous file in the folder.
@@ -146,8 +146,6 @@ pub enum Action {
     Scroll(bool),
     /// The wheel of the mouse, down (`true`) or up, with the pointer here.
     Wheel(Position, bool),
-    /// See the graph closer (`true`) or farther.
-    Zoom(bool),
     /// A page down (`true`) or up, in the code or the graph.
     Page(bool),
     /// To the end (`true`) or the beginning of the code or the graph.

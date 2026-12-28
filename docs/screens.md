@@ -5,7 +5,7 @@ columns by 42 rows. **Copy the composition and the meaning, not the fixed
 positions**: the real TUI adapts to the terminal. The references are in Portuguese;
 the product is in English, with the labels given here. Later decisions of the owner
 changed what the references show: the only light around things is their own border, there
-is no row of shortcuts, and the windows are tiles that never cover the graph. Where they differ, this document wins.
+is no row of shortcuts, and the windows are tiles that never cover the graph. Since [ADR 0009](adr/0009-one-screen-for-every-level.md) the screens 1, 2, 4, 5, 6 and 7 of the prototype are a single one. Where they differ, this document wins.
 
 ## Look
 
@@ -14,25 +14,25 @@ planes one above the other. There are four, from the deepest to the highest:
 
 1. **Space**: almost black blue, slightly lighter towards the bottom, with a faint grid
    of dots.
-2. **Graph**: lines and cards. It has no frame, only lit corners (`┏━━`) and its title.
-3. **Windows**: details, code, activity and, on the screens of a file, the list of the
+2. **Stage**: rows, lines and cards. It has no frame, only lit corners (`┏━━`) and its title. Where
+   there are rows of text, the dots are not drawn.
+3. **Windows**: details, code, activity and, on the contents of a file, the list of the
    folder.
 4. **Overlay**: the search, the lists, the code dialog and the keys. The screen behind it
    darkens.
 
-Windows have **their own surface**, lighter than space, and are beside the graph, never over it.
+Windows have **their own surface**, lighter than space, and are beside the stage, never over it.
 Only the overlay floats. Nothing is drawn around them.
 
-A **card** is a thin rounded line (`╭─╮`) and text, **without a fill**. The line runs through
+On the contents of a file, a **card** is a thin rounded line (`╭─╮`) and text, **without a fill**. The line runs through
 the middle of its cells, and a cell has a single background: a fill would either go past the
-line or stop short of it. The lines of the graph join it with `┴` and `┬`. The **focused** one
-has its line and its name in the color of the selection, the name in bold. Zoomed out, a card
-is a single row: there is no room for a line, and it is a solid surface. Windows and dialogs have a border, heavy (`┏━┓`) on
+line or stop short of it. The **focused** one has its line and its name in the color of the
+selection, the name in bold. Windows and dialogs have a border, heavy (`┏━┓`) on
 the chosen window and on what opens over the screen.
 
-A card linked to the focused one takes the color of the link in its line and its caption.
-The border of a window goes from cyan to violet, from left to right. Lines go under the
-cards. Colors come from the [theme](#themes); where they differ from the prototype, the theme wins.
+The focused row has its own surface while the keys are there, and a row linked to it takes the
+color of the link.
+The border of a window goes from cyan to violet, from left to right. Colors come from the [theme](#themes); where they differ from the prototype, the theme wins.
 The ones named in this document are those of `neon`, the default.
 
 ### Without 24-bit color
@@ -61,14 +61,13 @@ Below 100 × 30, only a notice with the current and the required size.
 | --- | -------- | --------------------------------------------------------- | ------------ |
 | `1` | Details  | The focused module, folder, file or symbol, and its links | On the right |
 | `2` | Activity | The last 6 messages of the language server                | On the right |
-| `3` | Folder   | The files of the folder. Only on the screens of a file    | On the left, closed on the folders view |
+| `3` | Folder   | The files of the folder. Only on the contents and the imports of a file | On the left, closed on the imports |
 | `4` | Structure | What the file in focus declares, with the line of each   | On the right |
 
 - Title on the border, on the left; its number, on the right.
 - The number shows or hides it. Below 130 columns, the ones that start on the right start
-  hidden.
-- On the folders view, window `3` starts closed, because the graph already has the same
-  names. `3` opens it.
+  hidden. On a [level](#1-a-level-initial) that is below 190, because its three columns need the
+  width, and it says the essential about the focus by itself.
 - `0` puts them all back: places, sizes and which ones are open.
 - All this belongs to the session: it is not stored, and survives switching screens.
 
@@ -92,22 +91,22 @@ comments above the symbol if they are short, and at the symbol if they are not.
 The wheel scrolls it, until the focus changes, and a click opens the
 [code dialog](#code-dialog) on that line.
 
-**Tiles.** The graph and the windows divide the screen: nothing is over anything else, and
+**Tiles.** The stage and the windows divide the screen: nothing is over anything else, and
 what one leaves the others take. There is an empty row or column between two of them. At the
-start the folder is on the left, the graph in the middle, and the details, the structure and the
+start the folder is on the left, the stage in the middle, and the details, the structure and the
 activity are on the right, one below the other. The structure and the folder fill their column;
-the details and the activity take what their content needs. The windows give way to the graph
+the details and the activity take what their content needs. The windows give way to the stage
 until it has 60 columns by 23 rows, down to 25 columns by 5 rows each. If not even that fits,
-the graph shrinks, down to 44 by 16. With less than that a window does not open, or, if the user
+the stage shrinks, down to 44 by 16. With less than that a window does not open, or, if the user
 asked for it, another one gives its place and a notice says which. In a wide window, the lists
 of the details go side by side.
 
 **Only what looks into something floats**, over a darkened screen, and it closes with `Esc`: the
 code, a commit, the lists, the search, the themes and the keys. Nothing is dragged.
 
-**With the keys.** `w` chooses a window, `w` again the next one, and after the last one the graph.
+**With the keys.** `w` chooses a window, `w` again the next one, and after the last one the stage.
 The chosen tile has a heavy border. While the mode is `WINDOW`, the keys below act on it, and the
-others do not reach the graph.
+others do not reach the stage.
 
 | Key                             | Action                                             |
 | ------------------------------- | -------------------------------------------------- |
@@ -120,34 +119,24 @@ others do not reach the graph.
 
 A push is one step. Among tiles in the same direction, it trades places with the next one; to the
 side of a window, it goes below it, and pushed again, past it. Where there is nothing next, it
-leaves the ones it was with and takes the whole side. The graph is pushed like the others. A
+leaves the ones it was with and takes the whole side. The stage is pushed like the others. A
 hidden window keeps its place and comes back to it.
 
 ## Drawing rules
 
-- Always from top to bottom: `▲` who uses, `▼` what is used.
+- On a level, from left to right: `▲` who uses, the focus among what is beside it, `▼` what is used.
 - Only the links of the **focused item** appear. Drawing them all becomes noise.
 - No line runs over a name.
-- A card is **as wide as its name**, between a narrowest and a widest width. A longer name takes
-  more lines, broken after `_`, `-`, `.`, `/` or before a capital letter, up to 2 lines (3 up close);
-  what still does not fit ends in `…`. The cards of a row are as tall as the tallest, so that no line
-  runs over a name.
-- All the rows of a graph share the same columns of cards, each card in the middle of its column. Within a layer, those that are linked
-  are close: the order comes from the links of the whole graph, computed once. Places depend
-  neither on the focus nor on its links, so nothing moves when the focus does.
-- The line says how strong a link is, next to the strongest one of the focus: thick (`━`) from half
+- The rows of a level keep their order whatever the focus is: what uses is above what is used, and those
+  that are linked are close. Nothing moves when the focus does, except the two sides.
+- The line says how strong a link is, next to the strongest one of its side: thick (`━`) from half
   of it on, dotted (`┄`) up to a tenth of it, and thin otherwise. With few imports in all of them
-  every line is thin. Where links share a stretch, the strongest one shows.
-- One step further than the links there are no lines, only a weaker color and `▲▲ indirect` (who
-  uses the users of the focus) or `▼▼ indirect` (what is used by what it uses).
-- From the focus leaves one trunk up, to who uses it, and one down, to what it uses, in the
-  closest free column between cards, with a branch along each row. As every line is of the
-  focus, one empty row between two rows of cards is enough for all of them. A cell has a
-  single color, so a stretch shared by links of different kinds is neutral, and each link has
-  its color from where it leaves. Layers are one
-  row farther apart than the rows of the same layer. With room to spare, both are looser.
-- Arrows leave from the focused card. On the import graph, they always leave from the file in
-  the center.
+  every line is thin.
+- The rows of a side join in one trunk, which meets the focus. A side is centered on the focus, as far
+  as the room goes.
+- On the contents of a file, a card is **as wide as its name**, between a narrowest and a widest width. A
+  longer name takes more lines, broken after `_`, `-`, `.`, `/` or before a capital letter; what still
+  does not fit ends in `…`.
 - Whoever draws asks the theme for a color by its meaning. In `neon`: cyan is focus; magenta comes in; yellow
   goes out; red is a cycle. The meaning also appears in `▲ ▼ ⇄`, never only in the
   color.
@@ -156,136 +145,101 @@ hidden window keeps its place and comes back to it.
 - A name that does not fit ends in `…`; a path that does not fit **starts** with `…`.
 - Text width is measured in cells (`ratatui::text::Span::width`), not in bytes.
 
-## When it does not fit
-
-Only if a graph is taller than the stage, in this order, and never because of the focus:
-
-1. **Layers share a row.** Those in the middle that fit side by side do, with `›` between them, from
-   the one above to the one below. The label says which ones: `2–4/7`.
-2. **Alike boxes become one.** Four or more of the same layer with the same users and the same uses,
-   or that have a single import from or to the open module, are a box such as `12 modules`. `Enter`
-   opens it in its place and `Esc` closes it; the details window lists what is in it. Going to
-   something that is in a group, by the search for instance, opens the group.
-3. It scrolls.
-
-The import graph never groups: it shows every neighbor.
-
 ## Looking around
 
-![The module map up close, with more on each card](assets/screens/zoom.png)
-
-A drawing taller than the stage scrolls, with `↑ more` and `↓ more` in the corners. The focus
-is always in sight and, on the graphs, the part that shows the most of its links is chosen,
-with something above and something below whenever there is and it fits. It never starts in the
-middle of a card. On the graphs (map, module, folders and imports) and on the
-contents you can also **look around without moving the focus**: the wheel, `Shift`+`↑ ↓` or
-`J` `K`, `PageUp` and `PageDown`, and `Home` and `End`. Moving the focus brings it back
+What is taller than the stage scrolls, with how many rows are missing above and below. The focus is always
+in sight, as close to the middle as it can be. On a level and on the contents you can also **look around
+without moving the focus**: the wheel, `Shift`+`↑ ↓` or `J` `K`, `PageUp` and `PageDown`, and `Home` and
+`End`. The two sides stay, so that the links of the focus are still there. Moving the focus brings it back
 into sight. Where there is nothing to scroll, the wheel walks through the list.
-
-**Zoom**, only on the graphs: `+` and `-`, or `Ctrl` and the wheel.
-
-| Level  | Card                                                                             |
-| ------ | -------------------------------------------------------------------------------- |
-| Far    | One row: the name, with `▲`, `▼` or `⇄` if it is linked. The most relations at once |
-| Normal | Name and one fact. The one it starts with                                        |
-| Near   | Also how many files it has or, for a file, `▲ N ▼ N`, and the changes            |
 
 ## The screens
 
-### 1. Module map (initial)
+### 1. A level (initial)
 
-![The module map in layers](assets/screens/map.png)
+![The project, with a module in focus, who uses it and what it uses](assets/screens/map.png)
 
-![The heat map: changes of each module](assets/screens/heat.png)
+![Inside a module](assets/screens/module.png)
 
-[`01-map.txt`](prototype/screens/01-map.txt), [`02-heat-map.txt`](prototype/screens/02-heat-map.txt)
+![A file among what is beside it, in its folder](assets/screens/folder.png)
 
-- One band of boxes per layer of `Layering`. The prototype has four, with made-up
-  names. In the product, the top layer is called `Entries`, the bottom one `Base`,
-  and the ones in between are `2 of 7`. The explored project may
-  [name them](integrations.md#rules). Rows of the same layer have no mark between them.
-- Box: name and, below it, `N files`. If it is linked to the focused module, the
-  caption becomes `▲ used N`, `▼ uses N` or `⇄ cycle N`. A module in a cycle carries
-  `⇄` in its name.
-- A Rust module and what is inside of it (`git.rs` and `git/log.rs`) use each other all the time and are
-  one subject: that is not a cycle, and the caption is `▼ N  ▲ N`. It is one if the way back goes through
-  something outside of the module.
-- The project name in front of a module name is left out: in the project `shop`,
-  `shop-core` is `core`. The details window has the full name.
-- A layer that does not fit the width takes as many rows as it needs: the map never
-  hides a module. More rows than fit the height: scrolls, keeping the focus in sight.
-- `↑ ↓` goes to the row above or below, to the horizontally closest box. `← →` walks
-  through the whole layer, and the others that share its row, wrapping around.
-- Heat (`c`): the color of the line and of the caption shows the changes in the window, relative to the most
-  active module, and the caption becomes `N changes`. A change is a commit touching a
-  file: a commit that touches 5 files counts 5, so it is not called a commit.
-- Starts at the module with the most links.
-- **Lit map**: after `x` or `d`, the modules reached or changed are lit, with `◉ N files`,
-  and the title says why. After `d`, those that the changes reach say `○ reaches N`. `Esc` turns the lights off.
-- The details of a module start with what it says about itself: the description in its
-  manifest, or else the first paragraph of its `README.md`, or of the `//!` of its main
-  file. Then come the public names of the main file, after `offers`.
+![A link being followed, with the parts that hold it](assets/screens/link.png)
 
-### 2. Module
+![The heat map: changes of each part](assets/screens/heat.png)
 
-![Inside a module: who uses it, its folders, what it uses](assets/screens/module.png)
+![A folder of a Python project](assets/screens/python.png)
 
-[`04-module.txt`](prototype/screens/04-module.txt)
+There is a single screen to walk through the project, at every level: the project, its areas, its modules,
+their folders and the files ([ADR 0009](adr/0009-one-screen-for-every-level.md)).
 
-Three bands: who uses the module, the folders inside it, what it uses. A module that
-is on both sides (cycle) appears only on top. Folders that only lead to another one,
-such as a lonely `src`, are skipped, and files outside any subfolder get a box with the
-name of the folder they are in. `Enter` on a folder opens it on the
-folders view; on a neighbor, it opens that module.
+- **On top, the path**, with what each step is below it. The last one is what is open.
+- **In the middle, what is inside** of it, one row each: the name and, on the right, how many files. What
+  uses is above what is used. A dotted line starts each layer: what is below it is used by something in
+  the group right above, so the first group is where things start and the last one is the base. The
+  first line in sight says so, `used by what is above`. At the end, under `no link here`,
+  what has no link to the others. At the project, the lines have the names of the layers, if the project
+  [names them](integrations.md#rules). The row in focus has `▶`, and those linked to it `▲` (uses it), `▼`
+  (is used by it) or `⇄` (both).
+- **On the left, who uses the focus, and on the right, what it uses**, with how many imports, from the
+  strongest link. First what is in the open level and then, under `outside of here`, the rest, with the
+  place it is in before its name. What is far is told by its largest part: the user of a file that is in
+  another module is that module.
+- **At the bottom**, about what the keys act on: the path, how much it changed, how much it is used and
+  what it says about itself or, without that, its last commit. The details window, when it is open, says
+  that and more, so this goes away.
 
-### 3. File: three views of the same file
+How to move:
 
-![Folders: the graph of the open folder](assets/screens/folders.png)
+- `↑ ↓` goes through what is inside. `←` goes to who uses the focus and `→` to what it uses, and there
+  `↑ ↓` chooses a link.
+- `Enter` goes into the focus. On a file, it opens its contents. On a link, it follows it, and so does the
+  same arrow again: the other end is the new focus, in its own level.
+- `Esc` comes back from a side to the middle, and from there goes out to the level above, with the focus on
+  where it was. `Backspace` undoes the last step, whatever it was.
+- A level opens with the focus on the part with the most links, or on the one the user comes from.
+- **A link that is followed stays in sight** on the right of the path: `▲ who uses core`. Down the levels,
+  the parts that hold those imports say `● 12`, and the focus goes to the one with the most. A click on
+  it, following another link or `Esc` at the project drop it.
 
-![Imports: who imports the file and what it imports](assets/screens/imports.png)
+What counts:
+
+- **Areas** appear when there are more than 12 modules. They come from the dots in the names, if most have
+  them (`Shop.Orders.Api`), and otherwise from the folders the modules are in. What all the names share is
+  left out, and an area with a single thing in it is not one. A module with the name of its area is
+  `(module)`.
+- Folders that only lead to another one are skipped, and what is left out is part of the name.
+- The project name in front of a module name is left out: in the project `shop`, `shop-core` is `core`.
+  The details window has the full name.
+- A module in a cycle carries `⇄` after its name. A Rust module and what is inside of it (`git.rs` and
+  `git/log.rs`) use each other all the time and are one subject: that is not a cycle, unless the way back
+  goes through something outside of the module.
+- In Rust, a `mod name;` is not a link here: it only says where a file is, which the level already shows.
+- **Heat** (`c`): on the right of the row, its changes in the window, in a color relative to the most active
+  one of the level. A change is a commit touching a file: a commit that touches 5 files counts 5, so it is
+  not called a commit.
+- **Lit files**: after `x` or `d`, the parts with what is reached or changed say how many files, `◉ 3`, at
+  every level, and the title says why. After `d`, those that the changes reach say `○ 2`. `Esc` at the
+  project turns the lights off.
+- The details of a module start with what it says about itself: the description in its manifest, or else
+  the first paragraph of its `README.md`, or of the `//!` of its main file. Then come the public names of
+  the main file, after `offers`.
+
+### 2. The file by itself: imports and contents
+
+![Imports: every file that imports it, its folder and every file it imports](assets/screens/imports.png)
 
 ![Contents: the types of the file and their members](assets/screens/contents.png)
 
-![A long name takes two lines of its card](assets/screens/python.png)
+The tabs `t map`, `g imports`, `s contents` are on the first row of the stage. Switching tabs keeps the
+file. They replace each other, so `Esc` leaves the file instead of walking back through them. `t` shows the
+file on its level. Window `3` lists the folder.
 
-The tabs `t folders`, `g imports`, `s contents` are on the first row of the stage.
-Switching tabs keeps the file. The tabs replace each other, so `Esc` leaves the file
-instead of walking back through them. The folders come first: a folder of the module
-screen, a search result and a row of a list all open that view. Window `3` lists the folder
-on the other two.
+**Imports (`g`)**: [`09-file-columns.txt`](prototype/screens/09-file-columns.txt)
 
-**Folders (`t`)**: [`07-folders.txt`](prototype/screens/07-folders.txt) shows a tree, which the
-owner replaced by a graph.
-
-- Each subfolder and each file of the open folder is a node, and the imports between them
-  are the edges, drawn as on the map: layers from top to bottom, and only the edges of the
-  focus. A subfolder stands for everything below it. Imports to or from outside the folder
-  are not edges: beside the tabs, `outside ▲ 7 ▼ 4` counts those of the focus, and `g` shows them.
-- The file of the module of the folder, as `scan.rs` beside `scan/`, is also a node when it imports
-  something of the folder, or the folder imports it. Without it, files that only that one brings
-  together would look unrelated.
-- The first card, `Folder`, is the open folder itself. Then come the layers, from `Entries`
-  to `Base`, and at the end, under `Apart`, what has no link to the others.
-- In Rust, a `mod name;` is not an edge here: it only says where a file is, which the
-  folder already shows. It still counts everywhere else.
-- The caption of a file is `▲ N ▼ N`: how many files of the whole project import it and how
-  many it imports. That of a folder is how many files it has. If it is linked to the focus,
-  the caption says how, as on the map.
-- It opens with the focus on the file it was asked for or, for a folder, on the part with
-  the most links.
-- `Enter` on a subfolder goes into it, and on a file shows its contents. On the first card
-  it goes up: to the parent folder or, from the top one, to the module.
-
-**Imports (`g`)**: [`05-imports.txt`](prototype/screens/05-imports.txt), [`06-imports-overflow.txt`](prototype/screens/06-imports-overflow.txt)
-
-- The file in the center, **every** file that imports it above, everything it imports below,
-  in as many rows as it takes. It is the drawing of the map, with the same scroll and zoom.
-- A file on both sides appears only above, in the color of a cycle and with `⇄`, unless one is inside of
-  the module of the other.
-- `Enter` on the file in the center shows its contents.
-- `Enter` on a neighbor puts it in the center, still on this view. `Esc` undoes it.
-- Caption of the card: `same folder`, the folder (if in the same module) or
-  `module/folder`.
+- Three columns: **every** file that imports it, its folder, and every file it imports, one by one. It is
+  where the far links of a level are told by name.
+- `← →` changes columns. `Enter` on a side puts that file in the center, and `Esc` undoes it. In the
+  middle, it shows the contents.
 
 **Contents (`s`)**: [`08-contents.txt`](prototype/screens/08-contents.txt)
 
@@ -303,18 +257,14 @@ owner replaced by a graph.
 - Without LSP: says which program is missing, and `R` tries again. While indexing: the
   details window says links may be missing.
 
-### 4. Three columns
+### 3. Links of a symbol
 
-![Three columns of files](assets/screens/columns.png)
+[`10-symbol-columns.txt`](prototype/screens/10-symbol-columns.txt)
 
-[`09-file-columns.txt`](prototype/screens/09-file-columns.txt), [`10-symbol-columns.txt`](prototype/screens/10-symbol-columns.txt)
-
-The same links, as full lists: useful when there are too many neighbors for the graph.
-`f` shows who imports, the folder and what it imports. `r`, from a symbol, shows who
-calls it, the symbols of the file and what it calls. A trait or interface shows who
-implements it, and any other symbol where it is used, both only on the left. `← →` changes
-columns; `Enter` on a side item goes to it. A symbol outside the project only shows its
-path, and what its file declares in window `4`.
+`r`, from a symbol, shows who calls it, the symbols of the file and what it calls. A trait or interface
+shows who implements it, and any other symbol where it is used, both only on the left. `← →` changes
+columns; `Enter` on a side item goes to it. A symbol outside the project only shows its path, and what its
+file declares in window `4`.
 
 ## Over the screen
 
@@ -324,8 +274,8 @@ path, and what its file declares in window `4`.
 
 [`03-search.txt`](prototype/screens/03-search.txt). `/` opens a window in the center. Below
 the text, up to 8 results, each with its kind (`module`, `folder`, `file`), and how many
-were found. `↑ ↓` chooses and `Enter` goes to the chosen one (the first, at the start): a
-file or folder opens on the folders view, and a module on its own screen. `Esc` cancels.
+were found. `↑ ↓` chooses and `Enter` goes to the chosen one (the first, at the start): it
+is in focus among what is beside it. `Esc` cancels.
 
 ### Code dialog
 
@@ -365,7 +315,7 @@ dialog, on the right, and `Esc` forgets them.
 | `gd`                        | Where the word is declared: in this file or in the ones it imports. It is static, by name: of several, the first one, and a notice says how many |
 | `]]` `[[`                   | Next, previous symbol                                       |
 | `]c` `[c`                   | Next, previous change that is not committed                 |
-| `Ctrl+o`, `Tab`             | Back to where the cursor was before a jump, also in another file, and forward. For a terminal `Tab` and `Ctrl+i` are the same key |
+| `Ctrl+o`, `Tab`             | Back to where the cursor was before a jump, also in another file, and forward. For a terminal `Tab` and `Ctrl+i` are the same key; without a jump to go forward to, it goes to the symbols |
 | `gO`, `Shift+Tab`           | From the code to the symbols and back                       |
 | `Enter`                     | The links of the symbol the line is in                      |
 | `Esc`, `v`                  | Close                                                       |
@@ -399,7 +349,7 @@ closes the dialog.
 
 The questions about the whole project are answered with a list in the center: a title, what
 the list says as a whole, and rows with the reason on the right. `↑ ↓` chooses, skipping the
-headings, `Enter` opens the file on the folders view, or the module, `Esc` closes. An empty answer opens no list:
+headings, `Enter` goes to the file or the module, among what is beside it, `Esc` closes. An empty answer opens no list:
 the last row says so.
 
 | Key | List                                                                                   |
@@ -633,22 +583,21 @@ their sections. Everything also works with the [mouse](#mouse).
 
 | Key                   | Action                                   | Where              |
 | --------------------- | ---------------------------------------- | ------------------ |
-| `← ↑ ↓ →`, `h j k l`  | Move the focus                           | All                |
-| `Enter`               | Open, center or go                       | All                |
-| `Esc`, `Backspace`    | Go back, step by step                    | All                |
+| `← ↑ ↓ →`, `h j k l`  | Move the focus. On a level, `←` is who uses it and `→` what it uses | All |
+| `Enter`               | Go in, follow the link or open           | All                |
+| `Esc`                 | Go out: of the side, of the level or of what is open | All    |
+| `Backspace`           | Undo the last step                       | All                |
 | `/`                   | Search                                   | All                |
-| `Shift`+`↑ ↓`, `J K`  | Look around, without moving the focus    | Graphs and contents |
-| `PageUp` `PageDown`   | The same, a page at a time               | Graphs and contents |
-| `Home` `End`          | The same, to the beginning or the end    | Graphs and contents |
-| `+` `-`               | Zoom                                     | Graphs             |
+| `Shift`+`↑ ↓`, `J K`  | Look around, without moving the focus    | Levels and contents |
+| `PageUp` `PageDown`   | The same, a page at a time               | Levels and contents |
+| `Home` `End`          | The same, to the beginning or the end    | Levels and contents |
 | `?`                   | All the keys                             | All                |
-| `t` `g` `s`           | Folders, imports, contents               | Module and file    |
-| `f`                   | Three columns of files                   | Module and file    |
+| `t` `g` `s`           | Its place on the map, imports, contents  | File               |
 | `r`                   | Three columns of the symbol              | Contents           |
 | `n` `p`               | Next, previous file                      | File               |
 | `Tab` `Shift+Tab`     | Next, previous folder                    | File               |
 | `]` `[`               | Next, previous module                    | File               |
-| `c`                   | Heat map                                 | Map and module     |
+| `c`                   | Heat map                                 | Levels             |
 | `i` `u` `L` `z` `d`   | The [lists](#lists) about the project    | All                |
 | `x` `m`               | Blast radius and path                    | All                |
 | `y`                   | Why there is a cycle                     | A module with `⇄`  |
@@ -676,8 +625,8 @@ It is a Neovim on the same project, wherever the explorer runs, and VS Code insi
 
 - `o` opens what is on the screen: the line and column of the cursor in the code dialog, the line
   of the symbol in focus, or the file. With only terminals, Neovim opens it in another tab.
-- `e` goes to the file where the cursor of Neovim is, in its folder, or at the symbol of that line
-  if the screen was showing the inside of a file. `Esc` comes back. VS Code does not tell.
+- `e` goes to the file where the cursor of Neovim is, among what is beside it, or at the symbol of that line
+  if the screen was showing the inside of a file. `Backspace` comes back. VS Code does not tell.
 - With Neovim, its language server answers, and the explorer starts none: the activity window says
   `using the language server of the editor`.
 - What cannot be done is said on the last row.
@@ -686,9 +635,10 @@ It is a Neovim on the same project, wherever the explorer runs, and VS Code insi
 
 | Where                         | What a click does                                                  |
 | ----------------------------- | ------------------------------------------------------------------ |
-| Card of a graph, symbol of the contents | Chooses it, and nothing moves. On the one in focus, what `Enter` does: opens it, or its group |
+| Row of a level, symbol of the contents | Chooses it, and nothing moves. On the one in focus, what `Enter` does |
 | Columns                       | In the middle, chooses. On a side, goes there                      |
-| Path on the first row         | Goes to that folder or module, or to the map from the project      |
+| Path of the level, and on the first row | Goes there                                               |
+| `▲ who uses …`, on a level    | Stops following that link                                          |
 | Tabs, `↑ more`, `↓ more`      | The other view, a page                                             |
 | Last row, and the `?` dialog  | What the key does. In the dialog, a key that does nothing where you were says so |
 | Row of the search or of a list | Goes there. On a count of hidden rows, shows them                 |
@@ -700,7 +650,8 @@ It is a Neovim on the same project, wherever the explorer runs, and VS Code insi
 | Out of a dialog               | Closes it                                                          |
 
 - The **right button** goes back, as `Esc`.
-- The **wheel** scrolls what is under the pointer, or walks through the list. With `Ctrl`, it zooms.
+- The **wheel** scrolls what is under the pointer, or walks through the list. Over a side of a level, it walks
+  through that side.
 - While a window is chosen with `w`, a click chooses another one, and on the same one it ends that.
 - To select text with the mouse, most terminals ask for `Shift` (in iTerm2, `Option`).
 

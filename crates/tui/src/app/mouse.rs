@@ -7,16 +7,16 @@ use telescope_rs_core::model::{Project, SymbolRef};
 use telescope_rs_core::query::{self, Hit, Part};
 
 use super::{
-    arrive, cycle, focused_on, git, go_to, imports, missing, navigate, notify, open, reader,
-    relation_columns, show, themes, update,
+    cycle, git, imports, level, missing, navigate, notify, open, reader, relation_columns, show,
+    themes, update,
 };
 use crate::action::{Action, Direction, Window};
 use crate::popup::{self, Spot};
-use crate::selection::{Goal, current_file};
+use crate::selection::{self, Goal};
 use crate::state::dialogs::Page;
 use crate::state::{App, ColumnFocus, Effect, Screen};
 use crate::windows::{self, content};
-use crate::{bars, columns, files, graph, keymap, keys, layout, scroll};
+use crate::{bars, cards, columns, files, keymap, keys, layout, scroll};
 
 type Done = (App, Vec<Effect>);
 
@@ -57,18 +57,16 @@ pub(super) fn click(mut app: App, pointer: Position) -> Done {
         return on_search(app, &project, pointer);
     }
     if let Some(goal) = bars::step_at(&app, pointer) {
-        return follow(app, &project, goal);
+        return follow(app, goal);
     }
     on_tiles(app, &project, pointer)
 }
 
-/// After going somewhere: the groups and the scroll are those of the new screen, and what it
-/// needs is asked for.
-fn arrived(app: App, before: &Screen) -> Done {
+/// After going somewhere: what the new screen needs is asked for.
+fn arrived(mut app: App, before: &Screen) -> Done {
     if app.screen == *before {
         return (app, Vec::new());
     }
-    let mut app = arrive(app, before);
     app.scroll = 0;
     let effects = missing(&app);
     (app, effects)
@@ -226,13 +224,13 @@ fn on_tiles(mut app: App, project: &Project, pointer: Position) -> Done {
     let under = places.iter().find(|placed| placed.area.contains(pointer));
     match under.map(|placed| (placed.window, placed)) {
         None => on_stage(app, project, pointer),
-        Some((Window::Structure, _)) => on_structure(app, project, pointer),
+        Some((Window::Structure, _)) => on_structure(app, pointer),
         Some((Window::Folder, placed)) => {
             let before = app.screen.clone();
             let entry = content::entry_at(&app, project, placed.text(), pointer);
             let app = match entry {
-                Some(Hit::File(file)) => cycle(app, project, |_| Some(file)),
-                Some(hit) => go_to(app, project, hit),
+                Some(Hit::File(file)) => cycle(app, |_| Some(file)),
+                Some(hit) => level::go_to(app, hit),
                 None => app,
             };
             arrived(app, &before)
@@ -245,20 +243,20 @@ fn on_tiles(mut app: App, project: &Project, pointer: Position) -> Done {
                 links.find(|link| link.row == y && link.columns.contains(&x))
             });
             match link.flatten() {
-                Some(link) => follow(app, project, link.goal),
+                Some(link) => follow(app, link.goal),
                 None => (app, Vec::new()),
             }
         }
     }
 }
 
-fn on_structure(app: App, project: &Project, pointer: Position) -> Done {
+fn on_structure(app: App, pointer: Position) -> Done {
     if let Some(part) = windows::structure_part(&app, pointer) {
         let hit = match part {
             Part::Folder(folder) => Hit::Folder(folder),
             Part::File(file) => Hit::File(file),
         };
-        return follow(app, project, Goal::Place(hit));
+        return follow(app, Goal::Place(hit));
     }
     match windows::structure_line(&app, pointer) {
         Some(line) => {
@@ -270,15 +268,16 @@ fn on_structure(app: App, project: &Project, pointer: Position) -> Done {
     }
 }
 
-fn follow(app: App, project: &Project, goal: Goal) -> Done {
+fn follow(app: App, goal: Goal) -> Done {
     let before = app.screen.clone();
     let app = match goal {
-        Goal::Map => match map_of(project, &before) {
-            Some(map) if !matches!(before, Screen::Map { .. }) => open(app, map),
-            _ => app,
-        },
-        Goal::Place(hit) => go_to(app, project, hit),
-        Goal::Imports(_) => show(app, project, imports),
+        Goal::Open(level) => {
+            let from = selection::level(&app);
+            level::show(app, level, from)
+        }
+        Goal::Level(level) => open(app, level::on(level)),
+        Goal::Place(hit) => level::go_to(app, hit),
+        Goal::Imports(_) => show(app, imports),
         Goal::Relation(side) => match before {
             Screen::Contents { symbol } | Screen::RelationColumns { symbol, .. } => {
                 match navigate::target(&app, symbol, side) {
@@ -295,15 +294,6 @@ fn follow(app: App, project: &Project, goal: Goal) -> Done {
     arrived(app, &before)
 }
 
-/// The map, on the module the screen is about.
-fn map_of(project: &Project, screen: &Screen) -> Option<Screen> {
-    let module = match *screen {
-        Screen::Module { module, .. } => module,
-        _ => files::module_of(project, current_file(project, screen)?),
-    };
-    Some(Screen::Map { module })
-}
-
 /// Cells of the notice that there is more to see.
 const MORE: u16 = 8;
 
@@ -314,6 +304,9 @@ fn on_stage(app: App, project: &Project, pointer: Position) -> Done {
     }
     if let Some((column, spot)) = columns::at(&app, pointer) {
         return on_columns(app, project, column, spot);
+    }
+    if matches!(app.screen, Screen::Level { .. }) {
+        return on_level(app, pointer);
     }
     let (Some(extent), Some(point)) = (scroll::extent(&app), scroll::in_drawing(&app, pointer))
     else {
@@ -328,36 +321,49 @@ fn on_stage(app: App, project: &Project, pointer: Position) -> Done {
             return update(app, Action::Page(true));
         }
     }
-    let (screen, is_focused) = match app.screen {
-        Screen::Contents { symbol } => match graph::symbol_at(&app, point) {
-            Some(index) => {
-                let file = symbol.file;
-                let screen = Screen::Contents {
-                    symbol: SymbolRef { file, index },
-                };
-                (screen, index == symbol.index)
-            }
-            None => return (app, Vec::new()),
-        },
-        _ => match graph::box_at(&app, point) {
-            Some((item, is_focused)) => (focused_on(app.screen.clone(), item), is_focused),
-            None => return (app, Vec::new()),
-        },
+    let (Screen::Contents { symbol }, Some(index)) = (&app.screen, cards::symbol_at(&app, point))
+    else {
+        return (app, Vec::new());
     };
-    if is_focused {
+    if index == symbol.index {
         return update(app, Action::Enter);
     }
-    let mut app = App {
-        screen,
+    let file = symbol.file;
+    let symbol = SymbolRef { file, index };
+    let app = App {
+        screen: Screen::Contents { symbol },
         jump: None,
         ..app
     };
-    // Nothing moves under the pointer, so that a second click is on the same place.
+    let app = still(app, top);
+    let effects = missing(&app);
+    (app, effects)
+}
+
+/// Nothing moves under the pointer, so that a second click is on the same place.
+fn still(mut app: App, top: u16) -> App {
     if let Some(extent) = scroll::extent(&app) {
         app.scroll = i32::from(top) - i32::from(extent.start);
     }
-    let effects = missing(&app);
-    (app, effects)
+    app
+}
+
+fn on_level(app: App, pointer: Position) -> Done {
+    let Some(click) = level::click(&app, pointer) else {
+        return (app, Vec::new());
+    };
+    match click {
+        level::Click::Step(step) => follow(app, Goal::Open(step)),
+        level::Click::Unpin => (level::unpinned(app), Vec::new()),
+        level::Click::Page(is_down) => update(app, Action::Page(is_down)),
+        level::Click::Enter => update(app, Action::Enter),
+        level::Click::Choose(focus, at) => {
+            let top = scroll::extent(&app).map_or(0, |extent| extent.top(app.scroll));
+            let pin = selection::on_level(&app).and_then(|(.., pin)| pin);
+            let screen = Screen::Level { focus, at, pin };
+            (still(App { screen, ..app }, top), Vec::new())
+        }
+    }
 }
 
 /// A side leads to its place, and the middle chooses.

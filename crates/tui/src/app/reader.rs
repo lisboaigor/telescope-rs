@@ -417,8 +417,13 @@ fn jumped(
         reader.jump.checked_sub(times)
     };
     let Some(next) = next else {
+        // For a terminal this key is `Tab`, which is expected to go to what is beside the code.
+        if forward && outline(&app, &reader).is_some() {
+            reader.in_symbols = true;
+            return (app, reader);
+        }
         let text = if forward {
-            "no jump to go forward to: g O shows the symbols"
+            "no jump to go forward to, and no symbols here"
         } else {
             "no jump to go back from"
         };

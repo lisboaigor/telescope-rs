@@ -13,7 +13,7 @@ use telescope_rs_core::review::parts::{self, Part};
 
 use super::open_link;
 use crate::action::{Action, Direction};
-use crate::app::{go_to, notify, questions};
+use crate::app::{level, notify, questions};
 use crate::ask::{Reply, Request, Shown};
 use crate::layout;
 use crate::names;
@@ -264,7 +264,7 @@ pub(crate) fn update(mut app: App, project: &Project, action: Action) -> App {
                 panel: None,
                 ..app
             };
-            return go_to(app, project, Hit::File(file));
+            return level::go_to(app, Hit::File(file));
         }
         _ => {}
     }
@@ -290,7 +290,7 @@ fn file_at(app: &App, pointer: Position) -> Option<usize> {
         return None;
     };
     let rows = rows(patch);
-    let range = layout::centered(rows.len(), view.line, usize::from(body.height));
+    let range = layout::around(rows.len(), view.line, usize::from(body.height));
     let mut range = range.skip(usize::from(pointer.y - body.y));
     range.next().filter(|&row| is_file(&rows[row]))
 }

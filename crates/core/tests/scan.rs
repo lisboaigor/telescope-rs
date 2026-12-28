@@ -7,9 +7,11 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use telescope_rs_core::model::{FileId, FolderId, Languages, Link, Project};
+use telescope_rs_core::model::{FileId, Languages, Link, ModuleId, Project};
+use telescope_rs_core::query::{Hit, LevelId, Levels, Place, Relation, Side};
 use telescope_rs_core::scan::ScanError;
 use telescope_rs_core::{git, query, rules, scan};
 
@@ -265,25 +267,6 @@ fn unusable_roots_are_errors() {
     }
 }
 
-fn folder_at(project: &Project, path: &str) -> FolderId {
-    project
-        .folders
-        .iter()
-        .find(|folder| folder.path == Path::new(path))
-        .unwrap()
-        .id
-}
-
-fn folder_weights<'a>(project: &'a Project, links: &[Link<FolderId>]) -> Vec<(&'a str, u32)> {
-    links
-        .iter()
-        .map(|link| {
-            let path = &project.folders[link.to.0 as usize].path;
-            (path.to_str().unwrap(), link.weight)
-        })
-        .collect()
-}
-
 #[test]
 fn modules_that_import_each_other_form_a_cycle() {
     let root = create(
@@ -308,48 +291,6 @@ fn modules_that_import_each_other_form_a_cycle() {
     assert_eq!(
         links.used_by,
         [Link { to: app, weight: 1 }, Link { to: b, weight: 1 }]
-    );
-}
-
-#[test]
-fn folder_links_group_the_other_side() {
-    let root = create(
-        "folders",
-        &[
-            ("a/package.json", "{}"),
-            ("a/loose.ts", "import './one/deep/x';"),
-            (
-                "a/one/deep/x.ts",
-                "import '../y'; import '../../two/in/z'; import '../../two/w'; import '../../../b/q/v';",
-            ),
-            ("a/one/y.ts", ""),
-            ("a/two/in/z.ts", ""),
-            ("a/two/w.ts", ""),
-            ("b/package.json", "{}"),
-            ("b/q/v.ts", ""),
-        ],
-    );
-    let project = scan::scan(&root, 90, &Languages::default(), |_| {}).unwrap();
-
-    let one = query::folder_links(&project, folder_at(&project, "a/one"));
-    assert_eq!(
-        folder_weights(&project, &one.uses),
-        [("a/two", 2), ("b", 1)]
-    );
-    assert_eq!(folder_weights(&project, &one.used_by), [("a", 1)]);
-
-    let deep = query::folder_links(&project, folder_at(&project, "a/one/deep"));
-    assert_eq!(
-        folder_weights(&project, &deep.uses),
-        [("a/two", 2), ("a/one", 1), ("b", 1)]
-    );
-
-    let loose = query::loose_links(&project, folder_at(&project, "a"));
-    assert_eq!(folder_weights(&project, &loose.uses), [("a/one", 1)]);
-    let loose = query::loose_links(&project, folder_at(&project, "a/one"));
-    assert_eq!(
-        folder_weights(&project, &loose.used_by),
-        [("a/one/deep", 1)]
     );
 }
 
@@ -574,10 +515,28 @@ fn rules_find_forbidden_imports() {
     assert_eq!(error.to_string(), "no module is called “typo”");
 }
 
+/// Names of the levels in the path of one, and of those linked to it.
+fn level_names(levels: &Levels, ids: impl IntoIterator<Item = LevelId>) -> Vec<&str> {
+    let names = ids.into_iter().map(|id| levels.get(id).name.as_str());
+    names.collect()
+}
+
+fn read_levels(name: &str, files: &[(&str, &str)]) -> (Arc<Project>, Levels) {
+    let root = create(name, files);
+    let project = scan::scan(&root, 90, &Languages::default(), |_| {}).unwrap();
+    let project = Arc::new(project);
+    (project.clone(), query::levels(project))
+}
+
+fn level_at(project: &Project, levels: &Levels, path: &str) -> LevelId {
+    let file = query::file_at(project, Path::new(path)).unwrap();
+    levels.of(Hit::File(file))
+}
+
 #[test]
-fn a_folder_is_a_graph_in_layers() {
-    let root = create(
-        "folder-graph",
+fn a_level_is_ordered_in_layers_and_tells_far_files_by_their_part() {
+    let (project, levels) = read_levels(
+        "levels",
         &[
             ("src/m/top.ts", "import './in/x'; import './low';"),
             ("src/m/in/x.ts", "import '../low'; import './y';"),
@@ -587,93 +546,133 @@ fn a_folder_is_a_graph_in_layers() {
             ("src/n/z.ts", ""),
         ],
     );
-    let project = scan::scan(&root, 90, &Languages::default(), |_| {}).unwrap();
-    let file = |path: &str| query::file_at(&project, Path::new(path)).unwrap();
-    let low = file("src/m/low.ts");
-    let folder = project.files[low.0 as usize].folder;
-    let inner = project.files[file("src/m/in/x.ts").0 as usize].folder;
-    let graph = query::folder_graph(&project, folder);
-    let (top, inner, low) = (
-        query::Part::File(file("src/m/top.ts")),
-        query::Part::Folder(inner),
-        query::Part::File(low),
-    );
-    assert_eq!(graph.layers, [vec![top], vec![inner], vec![low]]);
-    assert_eq!(graph.apart, [query::Part::File(file("src/m/alone.ts"))]);
-    let links: Vec<_> = graph
-        .links
-        .iter()
-        .map(|link| (link.from, link.to, link.weight))
-        .collect();
-    assert_eq!(links.len(), 3);
-    // Both files of the subfolder import it; the one between them does not count.
-    assert!(links.contains(&(inner, low, 2)));
-}
-
-#[test]
-fn declaring_a_module_is_not_an_edge_of_the_folder() {
-    let root = create(
-        "folder-declarations",
-        &[
-            ("Cargo.toml", "[package]\nname = \"a\"\n"),
-            ("src/lib.rs", "mod low; mod top; mod used; pub use used::U;"),
-            ("src/low.rs", "pub struct L;"),
-            ("src/top.rs", "use crate::low::L;"),
-            ("src/used.rs", "pub struct U;"),
-        ],
-    );
-    let project = scan::scan(&root, 90, &Languages::default(), |_| {}).unwrap();
-    let file = |path: &str| query::file_at(&project, Path::new(path)).unwrap();
-    let lib = file("src/lib.rs");
-    // Everywhere else it still counts: it is how the crate reaches the file.
-    assert_eq!(query::neighbors(&project, lib).imports.len(), 3);
-    let graph = query::folder_graph(&project, project.files[lib.0 as usize].folder);
-    let links: Vec<_> = graph
-        .links
-        .iter()
-        .map(|link| (link.from, link.to))
-        .collect();
-    let part = |path| query::Part::File(file(path));
+    let low = level_at(&project, &levels, "src/m/low.ts");
     assert_eq!(
-        links,
-        [
-            (part("src/lib.rs"), part("src/used.rs")),
-            (part("src/top.rs"), part("src/low.rs")),
-        ]
+        level_names(&levels, levels.path(low)),
+        ["levels", "m", "low.ts"]
     );
+    let module = levels.get(low).parent.unwrap();
+    let order = levels.order(module);
+    let layers: Vec<_> = order
+        .layers
+        .iter()
+        .map(|layer| level_names(&levels, layer.clone()))
+        .collect();
+    assert_eq!(layers, [["top.ts"], ["in/"], ["low.ts"]]);
+    assert_eq!(level_names(&levels, order.apart.clone()), ["alone.ts"]);
+
+    let linked = |side| -> Vec<(&str, u32)> {
+        let linked = levels.linked(low, side).into_iter();
+        linked
+            .map(|it| (levels.get(it.level).name.as_str(), it.imports(side)))
+            .collect()
+    };
+    // Both files of the folder import it, and it uses another module.
+    assert_eq!(linked(Side::Users), [("in/", 2), ("top.ts", 1)]);
+    assert_eq!(linked(Side::Used), [("n", 1)]);
+    // Seen from the module, which part holds the link with `n`.
+    let n = levels.of(Hit::Module(files_module(&project, "src/n/z.ts")));
+    let holding = levels.holding(module, n, Side::Users);
+    assert_eq!(holding.into_iter().collect::<Vec<_>>(), [(low, 1)]);
+    assert_eq!(levels.get(module).files, 5);
+}
+
+fn files_module(project: &Project, path: &str) -> ModuleId {
+    query::module_of(project, query::file_at(project, Path::new(path)).unwrap())
 }
 
 #[test]
-fn the_file_of_the_module_is_in_the_graph_of_its_folder() {
-    let root = create(
-        "module-file",
+fn a_module_file_and_its_folder_are_not_a_cycle_and_declaring_is_not_using() {
+    let (project, levels) = read_levels(
+        "levels-rust",
         &[
             ("Cargo.toml", "[package]\nname = \"a\"\n"),
             ("src/lib.rs", "mod scan;\nmod bare;\n"),
             (
                 "src/scan.rs",
-                "mod walk;\nmod churn;\nfn a() { walk::go(); churn::go() }\n",
+                "mod walk;\npub struct S;\nfn a() { walk::go(); }\n",
             ),
-            ("src/scan/walk.rs", "pub fn go() {}\n"),
-            ("src/scan/churn.rs", "pub fn go() {}\n"),
-            // Only declares: there is nothing to show about it.
+            ("src/scan/walk.rs", "use super::S;\npub fn go() {}\n"),
             ("src/bare.rs", "mod one;\n"),
             ("src/bare/one.rs", "pub fn go() {}\n"),
         ],
     );
-    let project = scan::scan(&root, 90, &Languages::default(), |_| {}).unwrap();
-    let file = |path: &str| query::file_at(&project, Path::new(path)).unwrap();
-    let folder = |path: &str| project.files[file(path).0 as usize].folder;
-    let part = |path| query::Part::File(file(path));
+    // Only declared: nothing is used.
+    let one = level_at(&project, &levels, "src/bare/one.rs");
+    assert!(levels.neighbors(one).is_empty());
 
-    let graph = query::folder_graph(&project, folder("src/scan/walk.rs"));
-    assert_eq!(graph.layers[0], [part("src/scan.rs")]);
-    assert_eq!(graph.links.len(), 2);
-    assert!(graph.apart.is_empty());
+    let walk = level_at(&project, &levels, "src/scan/walk.rs");
+    let [neighbor] = levels.neighbors(walk) else {
+        panic!("{:?}", levels.neighbors(walk));
+    };
+    assert_eq!(neighbor.relation, Relation::Inside);
+    let file = level_at(&project, &levels, "src/scan.rs");
+    let other = levels.neighbors(file);
+    assert_eq!(other.len(), 1);
+    assert_eq!(other[0].relation, Relation::Around);
+}
 
-    let graph = query::folder_graph(&project, folder("src/bare/one.rs"));
-    assert_eq!(graph.apart, [part("src/bare/one.rs")]);
-    assert!(graph.layers.is_empty());
+#[test]
+fn many_modules_are_grouped_by_their_names_or_their_folders() {
+    let named: Vec<(String, String)> = (0..14)
+        .map(|index| {
+            let area = ["Sales", "Stock"][index % 2];
+            let name = format!("Shop.{area}.M{index}");
+            (
+                format!("m{index}/package.json"),
+                format!("{{\"name\": \"{name}\"}}"),
+            )
+        })
+        .chain([(
+            "sales/package.json".into(),
+            "{\"name\": \"Shop.Sales\"}".into(),
+        )])
+        .collect();
+    let mut files = named.clone();
+    files.extend(
+        named
+            .iter()
+            .map(|(path, _)| (path.replace("package.json", "a.ts"), String::new())),
+    );
+    let files: Vec<_> = files
+        .iter()
+        .map(|(path, text)| (path.as_str(), text.as_str()))
+        .collect();
+    let (_, levels) = read_levels("levels-named", &files);
+    let top = levels.get(LevelId::PROJECT).children.clone();
+    assert_eq!(level_names(&levels, top.clone()), ["Sales", "Stock"]);
+    let sales = levels.get(top[0]);
+    assert_eq!((sales.place, sales.files), (Place::Area, 8));
+    // The module of the area itself is inside of it, with the same name.
+    assert_eq!(
+        level_names(&levels, sales.children.clone())[..2],
+        ["Sales", "M0"]
+    );
+
+    let paths: Vec<String> = (0..14)
+        .map(|index| format!("{}/deep/m{index:02}", ["apps", "libs"][index % 2]))
+        .collect();
+    let files: Vec<_> = paths
+        .iter()
+        .flat_map(|path| {
+            [
+                (format!("{path}/package.json"), "{}"),
+                (format!("{path}/a.ts"), ""),
+            ]
+        })
+        .collect();
+    let files: Vec<_> = files
+        .iter()
+        .map(|(path, text)| (path.as_str(), *text))
+        .collect();
+    let (_, levels) = read_levels("levels-folders", &files);
+    let top = levels.get(LevelId::PROJECT).children.clone();
+    assert_eq!(
+        level_names(&levels, top.clone()),
+        ["apps/deep", "libs/deep"]
+    );
+    let inside = &levels.get(top[0]).children;
+    assert_eq!(level_names(&levels, inside.clone())[..2], ["m00", "m02"]);
 }
 
 /// Names of the files in each cycle.

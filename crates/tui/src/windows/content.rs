@@ -6,20 +6,19 @@ use ratatui::layout::{Position, Rect};
 use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
 use telescope_rs_core::model::{
-    FileId, FolderId, Language, Link, LspStatus, ModuleId, Project, SymbolRef, SymbolTarget,
+    FileId, FolderId, Language, LspStatus, Project, SymbolRef, SymbolTarget,
 };
-use telescope_rs_core::query::Hit;
+use telescope_rs_core::query::{Hit, LevelId, Levels, Part, Place, Side};
 use telescope_rs_core::source::{Source, TokenKind};
 use telescope_rs_core::{lsp, query};
 
-use crate::board::{self, Item};
 use crate::canvas::{fit, fit_path, width};
 use crate::names;
 use crate::popup::{List as Rows, Spot};
 use crate::selection::Goal;
 use crate::state::{App, ColumnFocus, Screen};
 use crate::theme::Theme;
-use crate::{files, layout, lines};
+use crate::{files, layout, lines, selection};
 
 /// Cells for text in a window: the border and one cell on each side are left out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -39,12 +38,12 @@ pub struct Text {
     /// One per row.
     pub lines: Vec<Line<'static>>,
     /// The names that lead somewhere.
-    pub links: Vec<Place>,
+    pub links: Vec<Anchor>,
 }
 
 /// A name that leads somewhere.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Place {
+pub struct Anchor {
     /// Row, from the first line.
     pub row: usize,
     /// Columns, from the first cell of text.
@@ -72,124 +71,52 @@ struct Row {
 /// Title and lines of the details, in at most the rows of `space`.
 #[must_use]
 pub fn details(app: &App, project: &Project, space: Space) -> (String, Text) {
-    if let Some(group) = &app.group {
-        return about_group(app, project, group, space);
-    }
     match app.screen {
         Screen::Loading => (String::new(), Text::default()),
-        Screen::Map { module } => about_item(app, project, Item::Module(module), space),
-        Screen::Module { focus, .. } => about_item(app, project, focus, space),
-        Screen::Imports { file, .. } | Screen::FileColumns { file, .. } => {
-            about_file(app, project, file, space)
-        }
-        Screen::Folders { folder, focus } => match focus {
-            Item::File(file) => about_file(app, project, file, space),
-            // The outermost folder stands for the module.
-            Item::Folder(inner) if inner == folder => {
-                let module = project.folders[folder.0 as usize].module;
-                let is_top = board::top_folder(project, module) == folder;
-                let item = if is_top { Item::Module(module) } else { focus };
-                about_item(app, project, item, space)
-            }
-            _ => about_item(app, project, focus, space),
+        Screen::Level { .. } => match (selection::subject(app), &app.levels) {
+            (Some(level), Some(levels)) => about_level(app, project, levels, level, space),
+            _ => (String::new(), Text::default()),
         },
+        Screen::FileColumns { file, .. } => about_file(app, project, file, space),
         Screen::Contents { symbol } | Screen::RelationColumns { symbol, .. } => {
             about_symbol(app, project, symbol, space)
         }
     }
 }
 
-/// A group: what is in it.
-fn about_group(app: &App, project: &Project, group: &[Item], space: Space) -> (String, Text) {
+fn about_level(
+    app: &App,
+    project: &Project,
+    levels: &Levels,
+    id: LevelId,
+    space: Space,
+) -> (String, Text) {
     let theme = &app.theme;
-    let files = group.iter().flat_map(|&item| board::files(project, item));
-    let files = names::count(files.count(), "file");
-    let title = names::group(group);
-    let mut lines = vec![
-        Line::styled(title, Style::new().fg(theme.text).bold()),
-        Line::styled(
-            fit(&format!("{files} · enter opens"), space.width),
-            theme.dim,
-        ),
-        Line::styled(fit("linked in the same way", space.width), theme.dim),
-        Line::default(),
-    ];
-    let room = usize::from(space.rows).saturating_sub(lines.len());
-    // The last row says how many are missing.
-    let shown = if group.len() > room {
-        room.saturating_sub(1)
-    } else {
-        group.len()
-    };
-    let first = lines.len();
-    lines.extend(group[..shown].iter().map(|&item| {
-        let name = format!("  {}", names::item(project, item));
-        Line::styled(fit(&name, space.width), theme.text)
-    }));
-    if shown < group.len() {
-        let hidden = group.len() - shown;
-        lines.push(Line::styled(format!("  … {hidden} more"), theme.dim));
-    }
-    let links = group[..shown].iter().zip(first..);
-    let links = links.map(|(&item, row)| Place {
-        row,
-        columns: 0..space.width,
-        goal: Goal::Place(item.into()),
-    });
-    let links = links.collect();
-    ("Group".into(), Text { lines, links })
-}
-
-fn about_item(app: &App, project: &Project, item: Item, space: Space) -> (String, Text) {
-    let theme = &app.theme;
-    let files = board::files(project, item);
-    let (kind, name, uses, used_by) = match item {
-        Item::File(file) => return about_file(app, project, file, space),
-        Item::Module(module) => {
-            let links = query::module_links(project, module);
-            let row = |link: &Link<ModuleId>| Row {
-                name: names::module(project, link.to).to_owned(),
-                weight: Some(link.weight),
-                goal: Some(Goal::Place(Hit::Module(link.to))),
-            };
-            let name = project.modules[module.0 as usize].name.clone();
-            let uses: Vec<Row> = links.uses.iter().map(row).collect();
-            (
-                "Module",
-                name,
-                uses,
-                links.used_by.iter().map(row).collect::<Vec<_>>(),
-            )
+    let level = levels.get(id);
+    let name = match level.place {
+        Place::File(file) => return about_file(app, project, file, space),
+        Place::Module(module) => project.modules[module.0 as usize].name.clone(),
+        Place::Folder(folder) => {
+            format!("{}/", project.folders[folder.0 as usize].path.display())
         }
-        Item::Folder(folder) => {
-            let data = &project.folders[folder.0 as usize];
-            let links = if board::top_folder(project, data.module) == folder {
-                query::loose_links(project, folder)
-            } else {
-                query::folder_links(project, folder)
-            };
-            // Another module by its name; a folder of the same one as `./name`.
-            let row = |link: &Link<FolderId>| Row {
-                name: match project.folders[link.to.0 as usize].module {
-                    other if other != data.module => names::module(project, other).to_owned(),
-                    _ => format!("./{}", names::folder(project, link.to)),
-                },
-                weight: Some(link.weight),
-                goal: Some(Goal::Place(
-                    match project.folders[link.to.0 as usize].module {
-                        other if other != data.module => Hit::Module(other),
-                        _ => Hit::Folder(link.to),
-                    },
-                )),
-            };
-            (
-                "Folder",
-                format!("{}/", data.path.display()),
-                links.uses.iter().map(row).collect(),
-                links.used_by.iter().map(row).collect(),
-            )
-        }
+        Place::Project | Place::Area => names::level(levels, id),
     };
+    let kind = match level.place {
+        Place::Module(_) => "Module",
+        Place::Folder(_) => "Folder",
+        _ => "Area",
+    };
+    let rows = |side: Side| -> Vec<Row> {
+        let linked = selection::linked(levels, id, side).into_iter();
+        let rows = linked.map(|neighbor| Row {
+            name: names::level(levels, neighbor.level),
+            weight: Some(neighbor.imports(side)),
+            goal: Some(Goal::Level(neighbor.level)),
+        });
+        rows.collect()
+    };
+    let (uses, used_by) = (rows(Side::Used), rows(Side::Users));
+    let files: Vec<FileId> = levels.files(id).collect();
     let changes = query::changes(project, &files) as usize;
     let summary = format!(
         "{} · {}/{}d",
@@ -205,7 +132,7 @@ fn about_item(app: &App, project: &Project, item: Item, space: Space) -> (String
         Line::styled(fit(&summary, space.width), theme.dim),
     ];
     lines.extend(recent(app, project, &files, space.width));
-    if let Item::Module(module) = item {
+    if let Place::Module(module) = level.place {
         let module = &project.modules[module.0 as usize];
         if let Some(summary) = &module.summary {
             lines.extend(wrapped(summary, space.width, 3, theme.text));
@@ -216,11 +143,8 @@ fn about_item(app: &App, project: &Project, item: Item, space: Space) -> (String
         }
     }
     lines.push(Line::default());
-    // The screen of the module has everyone.
-    let all = match item {
-        Item::Module(module) => Some(Goal::Place(Hit::Module(module))),
-        Item::Folder(_) | Item::File(_) => None,
-    };
+    // The sides of the level have everyone.
+    let all = Some(Goal::Level(id));
     let lists = [
         list("▼ Uses", theme.outgoing, uses, all),
         list("▲ Used by", theme.incoming, used_by, all),
@@ -446,7 +370,7 @@ fn push_side_by_side(text: &mut Text, lists: &[List], space: Space, theme: &Them
         push_rows(&mut column, list, count, each - 2, theme);
         let start = each * index as u16;
         text.links
-            .extend(column.links.into_iter().map(|link| Place {
+            .extend(column.links.into_iter().map(|link| Anchor {
                 row: first + link.row,
                 columns: start + link.columns.start..start + link.columns.end,
                 ..link
@@ -519,7 +443,7 @@ fn push_rows(text: &mut Text, list: &List, count: usize, width: u16, theme: &The
     };
     let largest = list.rows.iter().filter_map(|row| row.weight).max();
     let mut link = |row: usize, goal: Option<Goal>| {
-        let place = goal.map(|goal| Place {
+        let place = goal.map(|goal| Anchor {
             row,
             columns: 0..width,
             goal,
@@ -592,22 +516,19 @@ pub fn activity(app: &App, space: Space) -> Vec<Line<'static>> {
 pub fn entry_at(app: &App, project: &Project, area: Rect, pointer: Position) -> Option<Hit> {
     let (folder, focus) = listed(app, project)?;
     let entries = query::parts(project, folder);
-    let mut items = entries.iter().map(|&entry| Item::from(entry));
-    let focus = items.position(|entry| entry == focus).unwrap_or(0);
+    let focus = entries.iter().position(|&entry| entry == focus);
     let (Spot::Row(index) | Spot::Hidden(index)) =
-        Rows::new(area, entries.len(), focus).at(pointer)?;
-    Some(Item::from(entries[index]).into())
+        Rows::new(area, entries.len(), focus.unwrap_or(0)).at(pointer)?;
+    Some(match entries[index] {
+        Part::Folder(folder) => Hit::Folder(folder),
+        Part::File(file) => Hit::File(file),
+    })
 }
 
 /// The folder in the list, and what is in focus there.
-fn listed(app: &App, project: &Project) -> Option<(FolderId, Item)> {
-    match app.screen {
-        Screen::Folders { folder, focus } => Some((folder, focus)),
-        _ => {
-            let file = crate::selection::current_file(project, &app.screen)?;
-            Some((project.files[file.0 as usize].folder, Item::File(file)))
-        }
-    }
+fn listed(app: &App, project: &Project) -> Option<(FolderId, Part)> {
+    let file = selection::current_file(app)?;
+    Some((project.files[file.0 as usize].folder, Part::File(file)))
 }
 
 /// Title and rows of the list of the folder.
@@ -617,10 +538,7 @@ pub fn folder(app: &App, project: &Project, space: Space) -> (String, Vec<Line<'
     let Some((folder, focus)) = listed(app, project) else {
         return (String::new(), Vec::new());
     };
-    let entries: Vec<Item> = query::parts(project, folder)
-        .into_iter()
-        .map(Item::from)
-        .collect();
+    let entries = query::parts(project, folder);
     let room = space.width;
     let position = entries.iter().position(|&entry| entry == focus);
     let lines = windowed(
@@ -629,7 +547,10 @@ pub fn folder(app: &App, project: &Project, space: Space) -> (String, Vec<Line<'
         space.rows,
         |index| {
             let entry = entries[index];
-            let name = names::item(project, entry);
+            let name = match entry {
+                Part::Folder(folder) => names::folder(project, folder),
+                Part::File(file) => names::file(project, file),
+            };
             let name = fit(&name, room);
             if entry == focus {
                 let padding = " ".repeat(usize::from(room - width(&name)));
