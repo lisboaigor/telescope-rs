@@ -12,7 +12,8 @@ use super::changed::{Changed, Code};
 use super::order::is_test;
 use super::{Changes, calls, checks, dependencies, name_of, signal};
 use crate::git::{PatchKind, PatchLine};
-use crate::model::{Duplicate, Pattern, Project, Review, Signal, SignalKind};
+use crate::model::{Duplicate, FileId, Pattern, Project, Review, Signal, SignalKind};
+use crate::query;
 
 /// How many of one kind are told in one file.
 const PER_FILE: usize = 3;
@@ -55,8 +56,22 @@ pub(super) fn find(
 }
 
 fn of_structure(project: &Project, review: &Review) -> Vec<Signal> {
-    let path = |file: crate::model::FileId| &*project.files[file.0 as usize].path;
-    let cycles = review.new_cycles.iter().filter_map(|cycle| {
+    let path = |file: FileId| &*project.files[file.0 as usize].path;
+    // Where files see each other by package, the ones of a module need each other all the time.
+    let is_usual = |cycle: &[FileId]| {
+        let Some((&first, others)) = cycle.split_first() else {
+            return true;
+        };
+        let language = project.files[first.0 as usize].language;
+        let description = project.languages.description(language);
+        let module = query::module_of(project, first);
+        description.is_some_and(|it| it.package.is_some())
+            && others
+                .iter()
+                .all(|&file| query::module_of(project, file) == module)
+    };
+    let cycles = review.new_cycles.iter().filter(|cycle| !is_usual(cycle));
+    let cycles = cycles.filter_map(|cycle| {
         let names = cycle.iter().map(|&file| crate::paths::slashed(path(file)));
         let names: Vec<String> = names.collect();
         let first = path(*cycle.first()?);
@@ -74,7 +89,7 @@ fn of_structure(project: &Project, review: &Review) -> Vec<Signal> {
 }
 
 fn of_copy(project: &Project, copy: &Duplicate) -> Option<Signal> {
-    let path = |file: crate::model::FileId| &project.files[file.0 as usize].path;
+    let path = |file: FileId| &project.files[file.0 as usize].path;
     let name = copy.function.clone()?;
     Some(Signal {
         also: vec![(path(copy.other).clone(), copy.other_line)],
@@ -223,7 +238,8 @@ fn skips(code: &str, _: &str) -> bool {
     let has = |signs: &[&str]| signs.iter().any(|sign| code.contains(sign));
     starts(&[
         "#[ignore",
-        "[Ignore",
+        "[Ignore]",
+        "[Ignore(",
         "@Disabled",
         "@Ignore",
         "@pytest.mark.skip",

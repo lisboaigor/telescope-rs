@@ -101,6 +101,8 @@ pub(super) fn is_test(path: &Path) -> bool {
         ["tests", "test", "__tests__", "spec"]
             .iter()
             .any(|name| part == *name)
+            // `Shop.UnitTests/`, `Shop.Tests/`.
+            || part.to_string_lossy().ends_with("Tests")
     });
     let name = path.file_name().unwrap_or_default().to_string_lossy();
     let stem = name.split('.').next().unwrap_or_default();
@@ -132,7 +134,13 @@ mod tests {
 
     #[test]
     fn tests_are_known_by_their_names() {
-        for path in ["tests/a.rs", "a.test.ts", "src/a_spec.rb", "test_a.py"] {
+        for path in [
+            "test_a.py",
+            "tests/a.rs",
+            "a.test.ts",
+            "src/a_spec.rb",
+            "Shop.UnitTests/Fake.cs",
+        ] {
             assert!(is_test(Path::new(path)), "{path}");
         }
         for path in ["src/latest.rs", "contest.py", "src/testing.rs"] {
