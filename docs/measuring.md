@@ -40,7 +40,8 @@ so it **does not replace** that of the people below.
   and two cycles of classes in one module were told. After the fixes it has 2 alerts, both useful.
 - Seven of the eight of C are copies between two projects, in only two changes: it is a narrow sample.
 - Of 12 mistakes planted in the same project (handlers emptied, bodies not written, parameters added,
-  functions copied), 12 are told now. It took two fixes to get there.
+  functions copied), 12 were told after two fixes. Planted again later, 11 were: the class of the
+  other one exists twice, in two projects, and the copy still takes the old call. In doubt, it is not told.
 - These changes had almost no tests: the alerts about tests are only checked by the tests of this
   repository.
 - What a person would have found and the alerts missed **was not measured**: it takes someone who knows
