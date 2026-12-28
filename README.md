@@ -87,7 +87,13 @@
 
 ## 🛠️ Installation
 
-Download the package of your system from the
+With Homebrew, on macOS or Linux:
+
+```shell
+brew install lisboaigor/tap/telescope-rs
+```
+
+Or download the package of your system from the
 [latest release](https://github.com/lisboaigor/telescope-rs/releases/latest), for Linux or macOS,
 on x86_64 or ARM, and put the program in a folder of your `PATH`:
 
