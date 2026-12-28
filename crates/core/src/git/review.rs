@@ -42,17 +42,31 @@ pub fn since(root: &Path, base: &str) -> Result<Since, GitError> {
     let commit = output(&mut merge)?.trim().to_owned();
 
     let mut list = reading_disk(root);
-    list.args(["diff", "--name-status", "--no-renames", "--relative", "-z"]);
-    list.args([&commit, "--"]);
+    // `--raw` also has files where only the date changed, which `--numstat` leaves out: asking git
+    // to look better would make it write to the index.
+    list.args(["diff", "--raw", "--numstat", "--no-renames", "--relative"]);
+    list.args(["-z", &commit, "--"]);
     let list = output(&mut list)?;
+    let mut statuses = Vec::new();
+    let mut changed = BTreeSet::new();
+    let mut fields = list.split('\0').filter(|field| !field.is_empty());
+    while let Some(field) = fields.next() {
+        if field.starts_with(':') {
+            let status = field.chars().last();
+            statuses.extend(status.zip(fields.next()));
+        } else {
+            changed.extend(counted(field));
+        }
+    }
     let (mut added, mut modified, mut deleted) =
         (BTreeSet::new(), BTreeSet::new(), BTreeSet::new());
-    let mut fields = list.split('\0').filter(|field| !field.is_empty());
-    while let (Some(status), Some(path)) = (fields.next(), fields.next()) {
+    for (status, path) in statuses {
+        let path = PathBuf::from(path);
         match status {
-            "A" => added.insert(PathBuf::from(path)),
-            "D" => deleted.insert(PathBuf::from(path)),
-            _ => modified.insert(PathBuf::from(path)),
+            'A' => added.insert(path),
+            'D' => deleted.insert(path),
+            _ if changed.contains(&path) => modified.insert(path),
+            _ => false,
         };
     }
 
@@ -66,7 +80,7 @@ pub fn since(root: &Path, base: &str) -> Result<Since, GitError> {
     let mut dirty = reading_disk(root);
     dirty.args([
         "diff",
-        "--name-only",
+        "--numstat",
         "--no-renames",
         "--relative",
         "-z",
@@ -75,7 +89,7 @@ pub fn since(root: &Path, base: &str) -> Result<Since, GitError> {
     ]);
     let dirty = output(&mut dirty)?;
     let dirty = dirty.split('\0').filter(|path| !path.is_empty());
-    let uncommitted = dirty.map(PathBuf::from).chain(unknown.iter().cloned());
+    let uncommitted = dirty.filter_map(counted).chain(unknown.iter().cloned());
 
     let mut diff = reading_disk(root);
     diff.arg("diff").args(patch_options()).arg("--no-renames");
@@ -99,6 +113,11 @@ pub fn since(root: &Path, base: &str) -> Result<Since, GitError> {
             is_cut,
         },
     })
+}
+
+/// The path of a row of `--numstat`: `added`, `removed` and `path`, with tabs between them.
+fn counted(row: &str) -> Option<PathBuf> {
+    row.splitn(3, '\t').nth(2).map(PathBuf::from)
 }
 
 /// The whole of a file, relative to `root`, with what changed in it since `commit`.
