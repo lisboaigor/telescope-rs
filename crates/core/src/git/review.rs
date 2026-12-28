@@ -2,9 +2,17 @@
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use std::process::Stdio;
+use std::thread;
+use std::time::{Duration, Instant};
 
 use super::disk::reading_disk;
+use super::link::remote;
+use super::log::first_line;
 use super::{GitError, Patch, PatchKind, PatchLine, command, output, parse_diff, patch_options};
+
+/// How long to wait for the remote.
+const PATIENCE: Duration = Duration::from_secs(5);
 
 /// Changes since a commit, with what is not committed.
 #[derive(Debug, Clone)]
@@ -228,38 +236,60 @@ pub fn lines_of(
     Ok(lines)
 }
 
-/// The branch that the current one most likely left: of the usual ones, the one with the fewest
-/// commits since. `None` if there is none besides the current one.
+/// The default branch of the repository, as its remote says. Without a remote, the one that `git`
+/// is set to start repositories with. `None` if there is none, or it is the current one.
+///
+/// No name is assumed: each team has its own.
 #[must_use]
-pub fn nearest_base(root: &Path) -> Option<String> {
+pub fn default_branch(root: &Path) -> Option<String> {
     let (_, current) = head(root).ok()?;
-    let mut default = command(root);
-    default.args([
-        "symbolic-ref",
-        "--quiet",
-        "--short",
-        "refs/remotes/origin/HEAD",
-    ]);
-    let default = output(&mut default).ok();
-    let usual = [
-        "origin/main",
-        "origin/master",
-        "origin/develop",
-        "main",
-        "master",
-        "develop",
-    ];
-    let names = default.iter().map(|name| name.trim()).chain(usual);
-    names
-        .filter(|&name| name != current && resolve(root, name))
-        .filter_map(|name| {
-            let mut count = command(root);
-            count.args(["rev-list", "--count", "--end-of-options"]);
-            count.arg(format!("{name}..HEAD"));
-            let count: u32 = output(&mut count).ok()?.trim().parse().ok()?;
-            Some((count, name))
-        })
-        // The first of the ones that are as near.
-        .min_by_key(|&(count, _)| count)
-        .map(|(_, name)| name.to_owned())
+    let exists = |name: &String| resolve(root, name);
+    let found = match remote(root) {
+        Some(remote) => cloned_default(root, &remote)
+            .filter(exists)
+            .or_else(|| asked_default(root, &remote).filter(exists)),
+        None => first_line(command(root).args(["var", "GIT_DEFAULT_BRANCH"]))
+            .ok()
+            .filter(exists),
+    };
+    found.filter(|name| *name != current)
+}
+
+/// What `git clone` wrote down about the remote.
+fn cloned_default(root: &Path, remote: &str) -> Option<String> {
+    let head = format!("refs/remotes/{remote}/HEAD");
+    first_line(command(root).args(["symbolic-ref", "--quiet", "--short", &head])).ok()
+}
+
+/// Asks the remote, for who did not get it by `git clone`. It gives up instead of asking for a
+/// password or of waiting for a network that does not answer.
+fn asked_default(root: &Path, remote: &str) -> Option<String> {
+    let mut asking = command(root)
+        .args(["ls-remote", "--symref", "--", remote, "HEAD"])
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .env("GIT_ASKPASS", "false")
+        .env("SSH_ASKPASS", "false")
+        .env("SSH_ASKPASS_REQUIRE", "force")
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let start = Instant::now();
+    // The answer is two short lines: it fits in the pipe without being read.
+    while asking.try_wait().ok()?.is_none() {
+        if start.elapsed() > PATIENCE {
+            let _ = asking.kill();
+            let _ = asking.wait();
+            return None;
+        }
+        thread::sleep(Duration::from_millis(20));
+    }
+    let answer = asking.wait_with_output().ok()?;
+    let answer = String::from_utf8_lossy(&answer.stdout);
+    let name = answer.lines().find_map(|line| {
+        let name = line.strip_prefix("ref: refs/heads/")?;
+        name.strip_suffix("\tHEAD")
+    })?;
+    Some(format!("{remote}/{name}"))
 }

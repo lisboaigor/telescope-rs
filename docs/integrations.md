@@ -336,7 +336,7 @@ READ IN THIS ORDER, THE RISKIEST FIRST
 
 | Option | Meaning |
 | ------ | ------- |
-| `--base <branch>` | What to compare with. Without it, the branch that the current one left |
+| `--base <branch>` | What to compare with. Without it, the default branch of the repository, as the remote says |
 | `--format text` | For a person or an assistant |
 | `--format markdown` | For a comment on a pull request. It starts with `<!-- tscope review -->`, to be found and updated |
 | `--format github` | A line for each alert, which GitHub Actions shows on the code |

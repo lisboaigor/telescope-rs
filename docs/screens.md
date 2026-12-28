@@ -489,9 +489,10 @@ The `Actions` tab of the git dialog lists the newest runs (`✓` passed, `✗` f
 of its log. While something runs, it updates by itself. `r`, in the review of a pull
 request, lists those of its last commit.
 
-**The program opens here** when something changed: since the branch that the current one left (of
-`origin/HEAD`, `main`, `master` and `develop`, the one with the fewest commits since) with what is not
-committed. Without a change it opens on the map and says so, and `Esc` goes there from the review. Who is already looking at
+**The program opens here** when something changed: since the current branch left the
+**default branch of the repository**, with what is not committed. Its name is never assumed: the remote says it
+(`refs/remotes/<remote>/HEAD`, or asking the remote for up to 5 seconds if that is missing), and without a
+remote `init.defaultBranch` of git does. Without a change it opens on the map and says so, and `Esc` goes there from the review. Who is already looking at
 something when the comparison ends is not interrupted. `--diff` and `--pr` choose what to compare with.
 
 `d` opens it again and lights the modules on the map. Below the fixed part, **tabs**, each with how much it has (`← →`, `Tab`, `1` to `5` or a click):

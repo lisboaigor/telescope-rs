@@ -15,7 +15,7 @@ pub use link::{Page, link};
 pub use log::{Contributor, Entry, Filter, GraphRow, Search, commits, contributors, graph};
 pub use refs::{RefKind, Reference, Worktree, references, stashes, worktrees};
 pub use review::{
-    Since, files_at, head, is_in_head, lines_of, nearest_base, resolve, since, text_at, whole,
+    Since, default_branch, files_at, head, is_in_head, lines_of, resolve, since, text_at, whole,
 };
 
 mod disk;

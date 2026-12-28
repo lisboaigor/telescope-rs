@@ -77,7 +77,7 @@ fn work(project: &Project, readings: &[Reading]) -> Result<Option<Diff>, DiffErr
     if !git::resolve(&project.root, "HEAD") {
         return Ok(None);
     }
-    let base = git::nearest_base(&project.root).unwrap_or_else(|| "HEAD".to_owned());
+    let base = git::default_branch(&project.root).unwrap_or_else(|| "HEAD".to_owned());
     let diff = since_read(project, readings, &base)?;
     let is_empty = diff.files.is_empty() && diff.others.is_empty();
     Ok((!is_empty).then_some(diff))

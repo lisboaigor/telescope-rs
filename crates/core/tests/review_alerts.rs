@@ -45,6 +45,7 @@ fn project_with(name: &str, files: &[(&str, &str)]) -> PathBuf {
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
     run(&root, &["init", "-q", "-b", "main"]);
+    run(&root, &["config", "init.defaultBranch", "main"]);
     for (path, text) in files {
         write(&root, path, text);
     }
@@ -186,6 +187,27 @@ fn what_is_being_worked_on_is_found_without_asking() {
     run(&root, &["switch", "-qc", "work"]);
     run(&root, &["commit", "-qam", "Change"]);
     assert_eq!(read(&root).1.unwrap().base, "main");
+}
+
+#[test]
+fn the_base_is_the_default_branch_of_the_remote_whatever_its_name() {
+    let server = project_with("alerts-server", &[("A.cs", &class("A", ""))]);
+    run(&server, &["branch", "-m", "trunk"]);
+    let root = server.with_file_name("alerts-clone");
+    let _ = fs::remove_dir_all(&root);
+    let to = root.to_str().unwrap();
+    run(&server, &["clone", "-q", server.to_str().unwrap(), to]);
+    // Nearer, and with a name that many projects use, but not the default one.
+    run(&root, &["switch", "-qc", "main"]);
+    write(&root, "A.cs", &class("A", "    int a;\n"));
+    run(&root, &["commit", "-qam", "Change"]);
+    run(&root, &["push", "-q", "origin", "main"]);
+    run(&root, &["switch", "-qc", "work"]);
+    assert_eq!(read(&root).1.unwrap().base, "origin/trunk");
+
+    // Who did not clone, such as a CI, does not have it written down.
+    run(&root, &["remote", "set-head", "origin", "--delete"]);
+    assert_eq!(read(&root).1.unwrap().base, "origin/trunk");
 }
 
 #[test]

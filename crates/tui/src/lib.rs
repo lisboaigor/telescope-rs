@@ -113,8 +113,8 @@ pub enum Command {
         /// Project folder.
         #[arg(default_value = ".")]
         path: PathBuf,
-        /// Compare with this branch, tag or commit. Without it, with the branch that the current
-        /// one left, or with the last commit.
+        /// Compare with this branch, tag or commit. Without it, with the default branch of
+        /// the repository or, on that branch, with the last commit.
         #[arg(long)]
         base: Option<String>,
         /// How to say it.
