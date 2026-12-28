@@ -14,7 +14,9 @@ pub use disk::{Hunk, changes, committed_line, hunks};
 pub use link::{Page, link};
 pub use log::{Contributor, Entry, Filter, GraphRow, Search, commits, contributors, graph};
 pub use refs::{RefKind, Reference, Worktree, references, stashes, worktrees};
-pub use review::{Since, head, is_in_head, resolve, since, text_at, whole};
+pub use review::{
+    Since, head, is_in_head, lines_with, nearest_base, resolve, since, text_at, whole,
+};
 
 mod disk;
 mod link;

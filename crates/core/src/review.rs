@@ -7,14 +7,19 @@ use std::thread;
 
 use crate::git::{self, PatchLine};
 use crate::imports::Reading;
-use crate::model::{ApiKind, FileId, Project, Review, Risk};
+use crate::model::{ApiKind, FileId, Project, Review, Risk, Signal, SignalKind};
 use crate::rules;
 
 pub mod act;
 pub mod actions;
 pub mod api;
+pub mod brief;
+mod calls;
+mod changed;
+mod checks;
 pub mod copy;
 pub mod coverage;
+mod dependencies;
 pub mod duplicates;
 pub mod order;
 pub mod parts;
@@ -72,17 +77,11 @@ pub fn analyze(
     let report = rules::read(&project.root)
         .ok()
         .and_then(|rules| rules.coverage);
+    let left_out = skipped.iter().map(|(path, _)| path.as_path()).collect();
+    let changed = changed::read(project, since, changes, &left_out);
     // The slow ones do not depend on each other: they run at the same time.
     let (mut review, api, duplicates, untested) = thread::scope(|scope| {
-        let api = scope.spawn(|| {
-            api::changes(
-                project,
-                since,
-                &changes.modified,
-                &changes.added,
-                &changes.new_lines,
-            )
-        });
+        let api = scope.spawn(|| api::changes(project, &changed));
         let duplicates = scope.spawn(|| duplicates::find(project, changes, files));
         let untested = scope.spawn(|| order::untested(project, files));
         let review = Review {
@@ -92,7 +91,6 @@ pub fn analyze(
             added_by_file,
             lines_by_file,
             coverage: coverage::read(&project.root, report.as_deref(), &changes.new_lines),
-            signals: signals::find(&changes.lines, &changes.deleted),
             assisted: git::assisted(&project.root, since).unwrap_or_default(),
             skipped,
             uncommitted: uncommitted.collect(),
@@ -118,6 +116,7 @@ pub fn analyze(
             review.skipped.iter().any(|(skipped, _)| skipped == path)
         })
         .collect();
+    review.signals = signals::find(project, changes, &changed, &review);
     review.risks = risks(project, changes, &review);
     review
 }
@@ -149,7 +148,7 @@ fn risks(project: &Project, changes: &Changes, review: &Review) -> Vec<Risk> {
             }
             let signals = review.signals.iter().filter(|s| s.path == *path).count();
             if signals > 0 {
-                add(20 + signals as u32, count(signals, "warning"));
+                add(20 + signals as u32, count(signals, "alert"));
             }
             let broken = review.new_violations.iter().any(|v| v.from == id)
                 || review.new_cycles.iter().any(|cycle| cycle.contains(&id));
@@ -195,6 +194,21 @@ fn risks(project: &Project, changes: &Changes, review: &Review) -> Vec<Risk> {
 fn count(how_many: usize, what: &str) -> String {
     let s = if how_many == 1 { "" } else { "s" };
     format!("{how_many} {what}{s}")
+}
+
+fn signal(kind: SignalKind, path: &Path, line: Option<u32>, text: String) -> Signal {
+    Signal {
+        kind,
+        path: path.to_path_buf(),
+        line,
+        text,
+        also: Vec::new(),
+    }
+}
+
+fn name_of(path: &Path) -> String {
+    let name = path.file_name().unwrap_or_default();
+    name.to_string_lossy().into_owned()
 }
 
 /// Text of a file of the project. Empty if it cannot be read.

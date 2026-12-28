@@ -125,7 +125,10 @@ fn path(app: App, project: &Project) -> App {
 
 fn diff(app: App, project: &Project) -> App {
     let Some(diff) = &project.diff else {
-        return notify(app, "open with --diff <branch> to compare");
+        return notify(
+            app,
+            "nothing changed: --diff <branch> compares with another one",
+        );
     };
     let reason = format!("changed since {}", diff.base);
     // On the map, the key turns the lights off too.
@@ -138,15 +141,9 @@ fn diff(app: App, project: &Project) -> App {
     let changed = query::by_module(project, diff.files.iter().copied());
     let base = diff.base.clone();
     let mut app = app;
-    app.review.part = Part::Files;
+    app.review.part = Part::Summary;
     match review_panel(&app, project, &impact) {
-        Some(mut panel) if !diff.files.is_empty() || !diff.others.is_empty() => {
-            // Where the reading stopped.
-            let unread = panel.rows.iter().position(|row| {
-                matches!(row.target, Some(Target::Patch(..)))
-                    && !row.marks.iter().any(|mark| mark.text.starts_with('✓'))
-            });
-            panel.selected = unread.unwrap_or(panel.selected);
+        Some(panel) if !diff.files.is_empty() || !diff.others.is_empty() => {
             app.asking.push(Request::Patch(Shown::Review(base)));
             light(show(app, panel, ""), reason, &changed, &impact.modules)
         }

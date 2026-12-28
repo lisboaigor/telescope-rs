@@ -385,7 +385,7 @@ fn scan_event(options: &Options, is_first: bool, outbox: &Sender<Event>) -> Even
         Ok((mut project, readings)) => {
             if let Some(base) = &options.base {
                 match scan::diff::compare_read(&project, &readings, base) {
-                    Ok(diff) => project.diff = Some(diff),
+                    Ok(diff) => project.diff = diff,
                     Err(error) => {
                         let message = with_cause(&error);
                         let _ = outbox.send(match error {

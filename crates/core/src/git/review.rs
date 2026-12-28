@@ -188,3 +188,61 @@ pub fn resolve(root: &Path, name: &str) -> bool {
     command.arg(format!("{name}^{{commit}}"));
     output(&mut command).is_ok()
 }
+
+/// The lines that have `text` as a word, in the files of a commit. Without any, git refuses.
+///
+/// # Errors
+///
+/// See [`GitError`].
+pub fn lines_with(
+    root: &Path,
+    commit: &str,
+    text: &str,
+) -> Result<Vec<(PathBuf, String)>, GitError> {
+    let mut command = command(root);
+    command.args(["grep", "-I", "-F", "-w", "-z", "--no-color", "-e", text]);
+    command.args([commit, "--"]);
+    let found = output(&mut command)?;
+    let lines = found.lines().filter_map(|line| {
+        let (place, line) = line.split_once('\0')?;
+        let (_, path) = place.split_once(':')?;
+        Some((PathBuf::from(path), line.to_owned()))
+    });
+    Ok(lines.collect())
+}
+
+/// The branch that the current one most likely left: of the usual ones, the one with the fewest
+/// commits since. `None` if there is none besides the current one.
+#[must_use]
+pub fn nearest_base(root: &Path) -> Option<String> {
+    let (_, current) = head(root).ok()?;
+    let mut default = command(root);
+    default.args([
+        "symbolic-ref",
+        "--quiet",
+        "--short",
+        "refs/remotes/origin/HEAD",
+    ]);
+    let default = output(&mut default).ok();
+    let usual = [
+        "origin/main",
+        "origin/master",
+        "origin/develop",
+        "main",
+        "master",
+        "develop",
+    ];
+    let names = default.iter().map(|name| name.trim()).chain(usual);
+    names
+        .filter(|&name| name != current && resolve(root, name))
+        .filter_map(|name| {
+            let mut count = command(root);
+            count.args(["rev-list", "--count", "--end-of-options"]);
+            count.arg(format!("{name}..HEAD"));
+            let count: u32 = output(&mut count).ok()?.trim().parse().ok()?;
+            Some((count, name))
+        })
+        // The first of the ones that are as near.
+        .min_by_key(|&(count, _)| count)
+        .map(|(_, name)| name.to_owned())
+}

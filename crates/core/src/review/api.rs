@@ -9,9 +9,10 @@ use crate::model::{ApiChange, ApiKind};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
+use super::changed::Changed;
+use crate::imports;
 use crate::model::{Language, Project, SymbolKind};
-use crate::source::{self, Declaration, Source};
-use crate::{git, imports, query};
+use crate::source::{Declaration, Source};
 
 /// A declaration that others can use, with what it looks like from outside.
 struct Public {
@@ -25,42 +26,30 @@ struct Public {
     is_function: bool,
 }
 
-/// The public declarations of the `modified` and `added` files that changed since `since`.
-#[must_use]
-pub fn changes(
-    project: &Project,
-    since: &str,
-    modified: &BTreeSet<PathBuf>,
-    added: &BTreeSet<PathBuf>,
-    new_lines: &[(PathBuf, BTreeSet<u32>)],
-) -> Vec<ApiChange> {
+/// The public declarations of the changed files that are not as they were.
+pub(super) fn changes(project: &Project, changed: &[Changed<'_>]) -> Vec<ApiChange> {
     let mut found = Vec::new();
-    for path in modified.iter().chain(added) {
-        let Some(file) = query::file_at(project, path) else {
+    for file in changed {
+        // Nobody uses a test, and what is gone with its file is told by who is left.
+        let (Some(now), false) = (&file.now, file.is_test) else {
             continue;
         };
-        let language = project.files[file.0 as usize].language;
-        if language == Language::Unknown {
+        if file.language == Language::Unknown {
             continue;
         }
-        let parse = |text: &str| source::analyze(&project.languages, Some(language), text);
-        let now = public(&parse(&super::text(&project.root, path)));
-        let before = if added.contains(path) {
-            Vec::new()
-        } else {
-            let text = git::text_at(&project.root, since, path).unwrap_or_default();
-            public(&parse(&text))
-        };
-        let lines = new_lines.iter().find(|(other, _)| other == path);
+        let before = file.before.as_ref().map(|code| public(&code.source));
         let is_touched = |item: &Public| {
-            lines.is_some_and(|(_, lines)| {
-                lines
-                    .range(item.line..=item.last_line.max(item.line))
-                    .next()
-                    .is_some()
-            })
+            let mut lines = file
+                .new_lines
+                .range(item.line..=item.last_line.max(item.line));
+            lines.next().is_some()
         };
-        found.extend(compare(path, &before, &now, is_touched));
+        found.extend(compare(
+            &file.path,
+            &before.unwrap_or_default(),
+            &public(&now.source),
+            is_touched,
+        ));
     }
     // Overloads are told once: the first of each, which is the most important.
     let mut told = BTreeSet::new();
@@ -105,7 +94,10 @@ fn compare(
                 found.push(change(ApiKind::Body, item));
             }
         } else if old.is_empty() {
-            found.push(change(ApiKind::Unused, item));
+            // What a type asks for is called through that type.
+            if !item.signature.contains("override ") {
+                found.push(change(ApiKind::Unused, item));
+            }
         } else {
             found.push(change(ApiKind::Signature, item));
         }
@@ -144,11 +136,11 @@ fn public(source: &Source) -> Vec<Public> {
         if !is_public || !is_wanted {
             continue;
         }
-        let owner = owner.map(|owner| {
-            // `impl Trait for Type` is about `Type`.
-            let name = owner.name.rsplit(' ').next().unwrap_or_default();
-            name.split('<').next().unwrap_or_default().to_owned()
-        });
+        let owner = owner.map(|owner| type_name(&owner.name));
+        // Whoever creates one names the type.
+        if owner.as_ref() == Some(&item.name) {
+            continue;
+        }
         found.push(Public {
             name: item.name.clone(),
             owner,
@@ -159,6 +151,12 @@ fn public(source: &Source) -> Vec<Public> {
         });
     }
     found
+}
+
+/// The type that a declaration is about: `impl Trait for Type<T>` is about `Type`.
+pub(super) fn type_name(declared: &str) -> String {
+    let name = declared.rsplit(' ').next().unwrap_or_default();
+    name.split('<').next().unwrap_or_default().to_owned()
 }
 
 /// From the line of the name up to where the body starts, with single spaces.

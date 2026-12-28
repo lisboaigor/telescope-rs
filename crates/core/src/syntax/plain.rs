@@ -338,7 +338,7 @@ fn end_by_braces(code: &str, from: usize) -> usize {
 }
 
 /// Byte after the last line that is more indented than the one of `start`, with its `end`.
-fn end_by_indent(code: &str, start: usize) -> usize {
+pub(crate) fn end_by_indent(code: &str, start: usize) -> usize {
     let line_start = code[..start].rfind('\n').map_or(0, |at| at + 1);
     let indent = |line: &str| line.len() - line.trim_start().len();
     let mut lines = code[line_start..].split_inclusive('\n');

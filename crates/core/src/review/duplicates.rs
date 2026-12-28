@@ -3,13 +3,18 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 
 use super::Changes;
+use super::order::is_test;
+use super::reading::{is_generated_by_name, says_generated};
 use crate::imports;
-use crate::model::{Duplicate, FileId, Language, Project};
+use crate::model::{Duplicate, FileId, Language, Project, SymbolKind};
+use crate::source::{self, Declaration};
 
 /// Lines of code in a row from which it is a copy, and not how everybody writes.
 const WINDOW: usize = 6;
 /// How many of them must be new.
 const NEW: usize = 3;
+/// How much of a function, in percent, makes it a copy.
+const MOST_OF_IT: usize = 70;
 /// How many copies are told.
 const MOST: usize = 50;
 
@@ -29,14 +34,20 @@ pub fn find(project: &Project, changes: &Changes, files: &[FileId]) -> Vec<Dupli
         .collect();
     let read = |file: usize| {
         let file = &project.files[file];
-        if file.language == Language::Unknown {
+        if file.language == Language::Unknown || is_generated_by_name(&file.path) {
             return Vec::new();
         }
-        significant(&super::text(&project.root, &file.path))
+        let text = super::text(&project.root, &file.path);
+        if says_generated(&text) {
+            return Vec::new();
+        }
+        significant(&text)
     };
     let changed: Vec<(FileId, Vec<Line>)> = files
         .iter()
         .filter(|&file| new_lines.contains_key(file))
+        // Tests are alike because what they prepare is.
+        .filter(|file| !is_test(&project.files[file.0 as usize].path))
         .map(|&file| (file, read(file.0 as usize)))
         .collect();
 
@@ -107,13 +118,58 @@ pub fn find(project: &Project, changes: &Changes, files: &[FileId]) -> Vec<Dupli
                 other: project.files[other].id,
                 other_line: code.get(at).map_or(0, |line| line.0),
                 lines: u32::try_from(length).unwrap_or(u32::MAX),
+                function: None,
             });
             start += length;
         }
     }
-    found.sort_by_key(|copy| std::cmp::Reverse(copy.lines));
+    name_functions(project, &changed, &new_lines, &mut found);
+    // The whole functions are the ones that are told.
+    found.sort_by_key(|copy| (copy.function.is_none(), std::cmp::Reverse(copy.lines)));
     found.truncate(MOST);
     found
+}
+
+/// Fills in the new functions that are copies, by how much of them the copies have.
+fn name_functions(
+    project: &Project,
+    changed: &[(FileId, Vec<Line>)],
+    new_lines: &HashMap<FileId, &BTreeSet<u32>>,
+    copies: &mut [Duplicate],
+) {
+    for copy in copies {
+        let Some((_, lines)) = changed.iter().find(|(file, _)| *file == copy.file) else {
+            continue;
+        };
+        if is_test(&project.files[copy.other.0 as usize].path) {
+            continue;
+        }
+        let path = project.root.join(&project.files[copy.file.0 as usize].path);
+        let Ok(source) = source::read(&project.languages, &path) else {
+            continue;
+        };
+        let Some(first) = lines.iter().position(|line| line.0 == copy.line) else {
+            continue;
+        };
+        let copied = &lines[first..(first + copy.lines as usize).min(lines.len())];
+        let is_copy = |item: &&Declaration| {
+            let inside = |line: &&Line| (item.line..=item.last_line).contains(&line.0);
+            let own = lines.iter().filter(inside).count();
+            let same = copied.iter().filter(inside).count();
+            let is_new = new_lines
+                .get(&copy.file)
+                .is_some_and(|new| new.contains(&item.line));
+            is_new && same >= WINDOW && same * 100 >= own * MOST_OF_IT
+        };
+        copy.function = source
+            .outline
+            .iter()
+            .filter(|item| matches!(item.kind, SymbolKind::Function | SymbolKind::Method))
+            // Every program starts in about the same way.
+            .filter(|item| !matches!(&*item.name, "main" | "Main"))
+            .find(is_copy)
+            .map(|item| item.name.clone());
+    }
 }
 
 /// The text of a stretch of lines, to be compared.
@@ -132,6 +188,8 @@ fn significant(text: &str) -> Vec<Line> {
             let is_noise = ["//", "/*", "*", "#", "use ", "pub use ", "import ", "from "]
                 .iter()
                 .any(|start| line.starts_with(start));
+            // `using (var file = Open())` is code.
+            let is_noise = is_noise || line.starts_with("using ") && !line.contains(['(', '=']);
             let says = line.chars().any(char::is_alphanumeric);
             (says && !is_noise).then(|| (number, line.to_owned()))
         })

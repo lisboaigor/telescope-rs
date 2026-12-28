@@ -17,7 +17,7 @@ use telescope_rs_core::explorer::Event;
 use telescope_rs_core::git::{Patch, PatchKind, PatchLine};
 use telescope_rs_core::model::{
     Diff, FileId, Language, Languages, Location, LspStatus, Outline, Project, Pull, Relations,
-    Review, Step, Symbol, SymbolKind, SymbolRef, SymbolTarget,
+    Review, Risk, Step, Symbol, SymbolKind, SymbolRef, SymbolTarget,
 };
 use telescope_rs_core::review::act::{Act, Method, Standing, Verdict};
 use telescope_rs_core::{query, scan, source};
@@ -698,7 +698,7 @@ fn the_branch_lights_what_it_touches() {
     let app = shop("files-diff");
     assert_shows(
         &press(app.clone(), &[Action::ShowDiff]),
-        &["open with --diff <branch>"],
+        &["nothing changed"],
     );
     let project = Project {
         diff: Some(Diff {
@@ -710,7 +710,8 @@ fn the_branch_lights_what_it_touches() {
         ..Project::clone(app.project.as_ref().unwrap())
     };
     let app = press(open(project), &[Action::ShowDiff]);
-    assert_shows(&app, &["2 files changed since main", "README.md"]);
+    let files = press(app.clone(), &[Action::Review(InReview::Tab(2))]);
+    assert_shows(&files, &["2 files changed since main", "README.md"]);
     let map = press(app, &[Action::Back]);
     assert_shows(&map, &["Module map · changed since main", "◉ 1 file"]);
     assert!(press(map, &[Action::ShowDiff]).lit.is_none());
@@ -826,6 +827,11 @@ fn with_pull_request(name: &str) -> Project {
                     comments: Vec::new(),
                     ..Pull::default()
                 }),
+                risks: vec![Risk {
+                    file,
+                    score: 10,
+                    reasons: vec!["no test".into()],
+                }],
                 ..Review::default()
             },
         }),
@@ -838,7 +844,10 @@ fn a_file_of_the_review_is_marked_as_seen() {
     let project = with_pull_request("files-review");
     let root = project.root.clone();
     let app = press(open(project), &[Action::ShowDiff]);
-    assert_shows(&app, &["PR #3: A change", "Read by risk", "0 of 1 files"]);
+    assert_shows(
+        &app,
+        &["PR #3: A change", "Read in this order", "0 of 1 files"],
+    );
 
     let (app, effects) = app::update(app, Action::ToggleSeen);
     let seen = [(PathBuf::from("src/core/y.ts"), [7].into())].into();
@@ -849,10 +858,11 @@ fn a_file_of_the_review_is_marked_as_seen() {
 #[test]
 fn the_review_has_a_tab_for_each_part() {
     let app = press(open(with_pull_request("files-tabs")), &[Action::ShowDiff]);
-    assert_shows(&app, &["1 Files 1", "2 Alerts 0", "3 API 0", "5 Talk 0"]);
+    assert_shows(&app, &["1 Summary 0", "2 Files 1", "3 API 0", "5 Talk 0"]);
     let next = Action::Review(InReview::Beside(true));
-    let alerts = press(app.clone(), &[next]);
-    assert_shows(&alerts, &["Only you can answer"]);
+    assert_shows(&app, &["Only you can answer", "Nothing found"]);
+    let files = press(app.clone(), &[next]);
+    assert_shows(&files, &["Read by risk"]);
     let structure = press(app.clone(), &[Action::Review(InReview::Tab(4))]);
     assert_shows(&structure, &["New imports"]);
     let talk = press(app.clone(), &[Action::Review(InReview::Beside(false))]);
@@ -863,9 +873,9 @@ fn the_review_has_a_tab_for_each_part() {
     assert_eq!(keys('a'), Some(Action::Review(InReview::Button('a'))));
 
     // A click on a tab goes there.
-    let (line, row) = find(&app, "2 Alerts");
+    let (line, row) = find(&app, "2 Files");
     let clicked = press(app.clone(), &[Action::Click(Position::new(line, row))]);
-    assert_shows(&clicked, &["Only you can answer"]);
+    assert_shows(&clicked, &["Read by risk"]);
     let (line, row) = find(&app, "request changes");
     let clicked = press(app, &[Action::Click(Position::new(line, row))]);
     assert_shows(&clicked, &["write the message"]);
@@ -1026,4 +1036,30 @@ fn a_merge_needs_the_number_of_the_pull_request() {
     let (_, effects) = app::update(typed(app, "3"), Action::Enter);
     let merge = Act::Merge(Method::Squash);
     assert!(matches!(&effects[..], [Effect::ActOnPull { act, .. }] if *act == merge));
+}
+
+#[test]
+fn a_change_opens_its_review_and_the_map_without_one() {
+    let receive =
+        |app: App, project: Project| app::receive(app, Event::ProjectReady(Arc::new(project))).0;
+    let waiting = || App {
+        wants_review: true,
+        size: Size::new(140, 42),
+        ..App::default()
+    };
+    let changed = with_pull_request("files-start");
+    let app = receive(waiting(), changed.clone());
+    assert_shows(&app, &["1 Summary"]);
+    // The map is behind it.
+    let map = press(app, &[Action::Back]);
+    assert!(map.panel.is_none() && matches!(map.screen, Screen::Map { .. }));
+
+    let same = Project {
+        diff: None,
+        ..changed.clone()
+    };
+    let app = receive(waiting(), same);
+    assert!(app.panel.is_none());
+    // What changes later does not open over what is being read.
+    assert!(receive(app, changed).panel.is_none());
 }

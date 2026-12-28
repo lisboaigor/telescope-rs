@@ -10,6 +10,8 @@ use telescope_rs_core::query;
 use telescope_rs_core::rules::{Rules, Violation};
 use telescope_rs_core::trend::Week;
 
+pub mod review;
+
 /// The modules and their links as a Mermaid diagram, layer by layer.
 #[must_use]
 pub fn mermaid(project: &Project) -> String {

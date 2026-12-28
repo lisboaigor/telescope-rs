@@ -3,7 +3,7 @@
 use std::collections::{BTreeSet, VecDeque};
 use std::path::Path;
 
-use crate::model::{FileId, Project, Step, SymbolKind};
+use crate::model::{FileId, Language, Project, Step, SymbolKind};
 use crate::{layers, source};
 
 /// What is used comes before who uses it, also through files that did not change. The tests are
@@ -60,6 +60,12 @@ fn reached(project: &Project, file: FileId) -> BTreeSet<FileId> {
 /// Changed files with functions that have no test inside and that no test imports.
 #[must_use]
 pub fn untested(project: &Project, files: &[FileId]) -> Vec<FileId> {
+    // Where almost nothing has tests, saying it of each file says nothing. In Rust they may be
+    // inside.
+    let tests = project.files.iter().filter(|file| is_test(&file.path));
+    let has_tests = tests.count() * 100 >= project.files.len();
+    let is_expected =
+        |file: FileId| has_tests || project.files[file.0 as usize].language == Language::Rust;
     let is_tested = |file: FileId| {
         let path = &project.files[file.0 as usize].path;
         let importers = &project.imports.importers[file.0 as usize];
@@ -84,7 +90,7 @@ pub fn untested(project: &Project, files: &[FileId]) -> Vec<FileId> {
     files
         .iter()
         .copied()
-        .filter(|&file| !is_tested(file) && has_functions(file))
+        .filter(|&file| is_expected(file) && !is_tested(file) && has_functions(file))
         .collect()
 }
 

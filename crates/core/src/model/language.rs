@@ -66,9 +66,33 @@ pub struct Description {
     /// Who answers about its symbols.
     #[serde(default)]
     pub server: Option<Server>,
+    /// What the review of a change looks for. Without it, only what any line tells.
+    #[serde(default)]
+    pub review: Option<ReviewRules>,
     /// Words it uses for some kinds: `protocol` for an interface.
     #[serde(default)]
     pub words: std::collections::BTreeMap<SymbolKind, String>,
+}
+
+/// What the review of a change looks for. Comments are blank for every pattern, and so is
+/// what is between the `"` of a string.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct ReviewRules {
+    /// Finds a test up to the `(` of its parameters, with what it is called in the group `name`.
+    pub test: Option<Pattern>,
+    /// Finds each check of a test.
+    pub check: Option<Pattern>,
+    /// Finds the checks that say little, such as that something is not null.
+    pub weak_check: Option<Pattern>,
+    /// Finds an error that is dropped. One with a comment is a decision, and is not told.
+    pub dropped_error: Option<Pattern>,
+    /// Searched in what `dropped_error` found: errors that are fine to drop.
+    pub harmless_error: Option<Pattern>,
+    /// Finds code that only says that it is not written yet.
+    pub unwritten: Option<Pattern>,
+    /// A call may leave parameters out, or pass more, and still be right.
+    pub loose_calls: bool,
 }
 
 /// How the text of a language is made.

@@ -768,8 +768,10 @@ pub fn receive(app: App, event: Event) -> (App, Vec<Effect>) {
     app.group = graph::group_in_focus(&app);
     effects.extend(unread(&app));
     let has_diff = app.project.as_ref().is_some_and(|it| it.diff.is_some());
-    if is_ready && app.wants_review && has_diff {
-        app.wants_review = false;
+    let wants_review = is_ready && std::mem::take(&mut app.wants_review);
+    // Whoever is already looking at something else is not interrupted.
+    let is_free = app.panel.is_none() && app.search.is_none() && app.history.is_empty();
+    if wants_review && has_diff && is_free {
         let (app, more) = update(app, Action::ShowDiff);
         effects.extend(more);
         return (app, effects);

@@ -5,11 +5,12 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
 use telescope_rs_core::model::{
-    ApiChange, ApiKind, Diff, FileId, Project, Pull, Review, ReviewState, Skip, Step,
+    ApiChange, ApiKind, Diff, FileId, Level, Project, Pull, Review, ReviewState, Signal, Skip, Step,
 };
 use telescope_rs_core::paths;
 use telescope_rs_core::query::{self, Impact};
 use telescope_rs_core::review::act::Verdict;
+use telescope_rs_core::review::brief;
 
 use super::{file_row, heading, import_rows, module_row, reason, worrying};
 use crate::ask::{List, Shown};
@@ -26,6 +27,8 @@ const SITTING: u32 = 400;
 const MOST: usize = 200;
 /// How many of who names a declaration are listed under it.
 const USERS: usize = 5;
+/// How many places of one kind of alert are in the summary.
+const PLACES: usize = 5;
 
 /// What no tool answers, asked at the end of every review.
 const QUESTIONS: [&str; 6] = [
@@ -62,8 +65,8 @@ pub fn review(
         + review.new_module_links.len()
         + review.new_libraries.len();
     let mut tabs = vec![
+        (Part::Summary, review.signals.len()),
         (Part::Files, steps.len()),
-        (Part::Alerts, review.signals.len()),
         (Part::Api, api),
         (Part::Structure, structure),
     ];
@@ -79,6 +82,19 @@ pub fn review(
 
     let mut rows = Vec::new();
     match part {
+        Part::Summary => {
+            group(&mut rows, size_rows(review));
+            group(&mut rows, alert_rows(review, &patch));
+            group(&mut rows, coverage_rows(review, &patch));
+            group(&mut rows, careful_rows(project, review, seen, &patch));
+            group(&mut rows, skipped_rows(review, view, &patch));
+            let mut questions = vec![heading("Only you can answer", "")];
+            questions.extend(QUESTIONS.map(|question| Row {
+                target: Some(Target::Nowhere),
+                ..heading(format!("· {question}"), "")
+            }));
+            group(&mut rows, questions);
+        }
         Part::Files => {
             if !steps.is_empty() {
                 let title = if view.by_order {
@@ -99,17 +115,6 @@ pub fn review(
             tell_apart(&mut rows);
             group(&mut rows, skipped_rows(review, view, &patch));
             group(&mut rows, other_rows(diff, &patch));
-        }
-        Part::Alerts => {
-            group(&mut rows, size_rows(review));
-            group(&mut rows, signal_rows(review, &patch));
-            group(&mut rows, coverage_rows(review, &patch));
-            let mut questions = vec![heading("Only you can answer", "")];
-            questions.extend(QUESTIONS.map(|question| Row {
-                target: Some(Target::Nowhere),
-                ..heading(format!("· {question}"), "")
-            }));
-            group(&mut rows, questions);
         }
         Part::Api => group(&mut rows, api_rows(project, review, &patch)),
         Part::Structure => structure_rows(&mut rows, project, review, impact),
@@ -554,38 +559,102 @@ fn buttons(pull: &Pull) -> Vec<Button> {
     ]
 }
 
-/// The clues in the new lines.
-fn signal_rows(review: &Review, patch: &impl Fn(&Path) -> Option<Target>) -> Vec<Row> {
-    if review.signals.is_empty() {
+/// What may go wrong, by kind, with why it matters said once for each.
+fn alert_rows(review: &Review, patch: &impl Fn(&Path) -> Option<Target>) -> Vec<Row> {
+    let brief = brief::brief(review);
+    if brief.alerts.is_empty() {
+        let is_not_all = "it does not say that it is right";
+        return vec![heading("Nothing found that may go wrong", is_not_all)];
+    }
+    let told = format!(
+        "{} serious · {} to look at",
+        brief.serious,
+        brief.alerts.len() - brief.serious
+    );
+    let mut rows = vec![heading("What may go wrong", told)];
+    for alerts in brief.alerts.chunk_by(|a, b| a.kind == b.kind) {
+        let Some(kind) = alerts.first().map(|alert| alert.kind) else {
+            continue;
+        };
+        let sign = match kind.level() {
+            Level::Serious => "✗",
+            Level::Look => "⚠",
+        };
+        rows.push(heading(format!("{sign} {}", kind.describe()), ""));
+        rows.push(heading(format!("  {}", kind.why()), ""));
+        rows.extend(alerts.iter().take(PLACES).map(|it| alert_row(it, patch)));
+        if alerts.len() > PLACES {
+            let more = alerts.len() - PLACES;
+            rows.push(heading(format!("    and {more} more, in Files"), ""));
+        }
+    }
+    rows
+}
+
+fn alert_row(alert: &Signal, patch: &impl Fn(&Path) -> Option<Target>) -> Row {
+    let place = |path: String, line: Option<u32>| match line {
+        Some(line) => format!("{path}:{line}"),
+        None => path,
+    };
+    let others = alert.also.iter().take(USERS);
+    let others = others.map(|(path, line)| place(short(path), Some(*line)));
+    let others: Vec<String> = others.collect();
+    let others = if others.is_empty() {
+        String::new()
+    } else {
+        format!("see {}", others.join(", "))
+    };
+    let mut why = vec![
+        Span::new(format!("⚠ {}", alert.kind.describe()), Tone::Warning),
+        Span::new(alert.kind.why(), Tone::Plain),
+    ];
+    why.extend(
+        [&alert.text, &others]
+            .into_iter()
+            .filter(|text| !text.is_empty())
+            .map(|text| Span::new(text, Tone::Plain)),
+    );
+    let about = About {
+        short: format!("    {}", place(short(&alert.path), alert.line)),
+        mark: Detail::joined([Span::new(&alert.text, Tone::Plain)]),
+        why,
+        line: alert.line,
+    };
+    let path = alert.path.display().to_string();
+    Row {
+        target: patch(&alert.path),
+        detail: Detail::joined([
+            Span::new(&alert.text, Tone::Plain),
+            Span::new(others, Tone::Plain),
+        ]),
+        about: Some(Box::new(about)),
+        ..heading(format!("    {}", place(path, alert.line)), "")
+    }
+}
+
+/// The files that ask for more care than the others.
+fn careful_rows(
+    project: &Project,
+    review: &Review,
+    seen: &Seen,
+    patch: &impl Fn(&Path) -> Option<Target>,
+) -> Vec<Row> {
+    let brief = brief::brief(review);
+    let others = names::count(brief.others, "other file");
+    if brief.careful.is_empty() {
         return Vec::new();
     }
-    let mut rows = vec![heading("⚠ Look here first", "clues, found by the text")];
-    rows.extend(review.signals.iter().take(MOST).map(|signal| {
-        let place = match signal.line {
-            Some(line) => format!("{}:{line}", signal.path.display()),
-            None => signal.path.display().to_string(),
-        };
-        let line = signal.line.map(|line| format!(":{line}"));
-        let about = About {
-            short: format!("{}{}", short(&signal.path), line.unwrap_or_default()),
-            mark: Detail::joined([Span::new(signal.kind.describe(), Tone::Warning)]),
-            why: vec![
-                Span::new(format!("⚠ {}", signal.kind.describe()), Tone::Warning),
-                Span::new(&signal.text, Tone::Plain),
-            ],
-            line: signal.line,
-        };
-        Row {
-            target: patch(&signal.path),
-            detail: Detail::joined([
-                Span::new(signal.kind.describe(), Tone::Warning),
-                Span::new(&signal.text, Tone::Plain),
-            ]),
-            about: Some(Box::new(about)),
-            ..heading(place, "")
-        }
-    }));
-    rows.extend(more(review.signals.len()));
+    let mut rows = vec![heading("Read in this order", "the riskiest first")];
+    let view = ReviewView::default();
+    let steps = brief.careful.iter().filter_map(|risk| {
+        let mut steps = review.steps.iter();
+        steps.find(|step| step.file == risk.file)
+    });
+    rows.extend(steps.map(|&step| step_row(project, review, seen, view, step, patch)));
+    tell_apart(&mut rows);
+    if brief.others > 0 {
+        rows.push(heading(format!("  and {others}, in Files"), ""));
+    }
     rows
 }
 
@@ -754,7 +823,12 @@ fn skipped_rows(
     if review.skipped.is_empty() {
         return Vec::new();
     }
-    let kinds = [Skip::Generated, Skip::Formatting, Skip::Moved];
+    let kinds = [
+        Skip::Generated,
+        Skip::Formatting,
+        Skip::Moved,
+        Skip::Imports,
+    ];
     let told: Vec<String> = kinds
         .iter()
         .filter_map(|&kind| {

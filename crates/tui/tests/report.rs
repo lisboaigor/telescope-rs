@@ -101,3 +101,60 @@ fn the_project_can_be_exported() {
     assert_eq!((code, output.as_str()), (1, ""));
     assert!(error.contains("could not compare with nope"), "{error}");
 }
+
+#[test]
+fn a_review_is_told_without_a_screen() {
+    let root = create("report-review");
+    let git = |arguments: &[&str]| {
+        let done = Command::new("git")
+            .args(["-c", "user.name=a", "-c", "user.email=a@b.c"])
+            .args(["-c", "commit.gpgsign=false"])
+            .args(arguments)
+            .current_dir(&root)
+            .output()
+            .unwrap();
+        assert!(done.status.success(), "{done:?}");
+    };
+    git(&["init", "-q", "-b", "main"]);
+    git(&["add", "."]);
+    git(&["commit", "-qm", "Start"]);
+    let review = |arguments: &[&str]| run(&root, &[&["review"], arguments].concat());
+
+    let (code, output, _) = review(&["--fail-on", "any"]);
+    assert_eq!(code, 0);
+    assert_eq!(output, "Nothing changed: there is nothing to review.\n");
+
+    fs::write(
+        root.join("b/index.ts"),
+        "try {\n  save('`a`');\n} catch {}\n",
+    )
+    .unwrap();
+    let (code, output, _) = review(&[]);
+    assert_eq!(code, 0);
+    for told in [
+        "1 file changed since HEAD, with 3 new lines",
+        "WHAT MAY GO WRONG (1 serious, 0 to look at)",
+        "✗ an error is dropped",
+        "b/index.ts:3  } catch {}",
+        "1. b/index.ts",
+    ] {
+        assert!(output.contains(told), "{told}: {output}");
+    }
+    assert_eq!(review(&["--fail-on", "serious"]).0, 1);
+
+    let (_, output, _) = review(&["--format", "markdown"]);
+    assert!(output.starts_with("<!-- tscope review -->\n"), "{output}");
+    assert!(
+        output.contains("  - `b/index.ts:3` `} catch {}`"),
+        "{output}"
+    );
+
+    let (_, output, _) = review(&["--format", "github"]);
+    let start = "::error file=b/index.ts,line=3,title=an error is dropped::} catch {} · ";
+    assert!(output.starts_with(start), "{output}");
+
+    let (_, output, _) = review(&["--format", "json"]);
+    let found: serde_json::Value = serde_json::from_str(&output).unwrap();
+    assert_eq!(found["serious"], 1);
+    assert_eq!(found["alerts"][0]["kind"], "ErrorSwallowed");
+}
