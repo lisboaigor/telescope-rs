@@ -189,26 +189,43 @@ pub fn resolve(root: &Path, name: &str) -> bool {
     output(&mut command).is_ok()
 }
 
-/// The lines that have `text` as a word, in the files of a commit. Without any, git refuses.
+/// The files of a commit inside of `root`, relative to it.
 ///
 /// # Errors
 ///
 /// See [`GitError`].
-pub fn lines_with(
+pub fn files_at(root: &Path, commit: &str) -> Result<Vec<PathBuf>, GitError> {
+    let mut command = command(root);
+    command.args(["ls-tree", "-r", "-z", "--name-only", commit]);
+    let found = output(&mut command)?;
+    let paths = found.split('\0').filter(|path| !path.is_empty());
+    Ok(paths.map(PathBuf::from).collect())
+}
+
+/// Every line of some files of a commit, with its file. One `git` reads many of them: starting
+/// one for each file, or searching in all the files, takes seconds in a large project.
+///
+/// # Errors
+///
+/// See [`GitError`].
+pub fn lines_of(
     root: &Path,
     commit: &str,
-    text: &str,
+    paths: &[PathBuf],
 ) -> Result<Vec<(PathBuf, String)>, GitError> {
-    let mut command = command(root);
-    command.args(["grep", "-I", "-F", "-w", "-z", "--no-color", "-e", text]);
-    command.args([commit, "--"]);
-    let found = output(&mut command)?;
-    let lines = found.lines().filter_map(|line| {
-        let (place, line) = line.split_once('\0')?;
-        let (_, path) = place.split_once(':')?;
-        Some((PathBuf::from(path), line.to_owned()))
-    });
-    Ok(lines.collect())
+    let mut lines = Vec::new();
+    // A command line has a limit, and on Windows it is short.
+    for paths in paths.chunks(100) {
+        let mut command = command(root);
+        command.args(["grep", "-I", "-z", "--no-color", "-e", "", commit, "--"]);
+        let found = output(command.args(paths))?;
+        lines.extend(found.lines().filter_map(|line| {
+            let (place, line) = line.split_once('\0')?;
+            let (_, path) = place.split_once(':')?;
+            Some((PathBuf::from(path), line.to_owned()))
+        }));
+    }
+    Ok(lines)
 }
 
 /// The branch that the current one most likely left: of the usual ones, the one with the fewest

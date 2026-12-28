@@ -10,7 +10,7 @@ use regex::Regex;
 
 use super::changed::{Changed, Code};
 use super::order::is_test;
-use super::{Changes, calls, checks, dependencies, name_of, signal};
+use super::{Changes, checks, name_of, signal};
 use crate::git::{PatchKind, PatchLine};
 use crate::model::{Duplicate, FileId, Pattern, Project, Review, Signal, SignalKind};
 use crate::query;
@@ -21,20 +21,18 @@ const PER_FILE: usize = 3;
 /// The first and the last line of something, from 1.
 type Place = (u32, u32);
 
-/// Everything that asks for a look, the most serious first.
+/// Everything that asks for a look, the most serious first. `others` are the ones that take long
+/// to find, and were looked for before.
 pub(super) fn find(
     project: &Project,
     changes: &Changes,
     changed: &[Changed<'_>],
     review: &Review,
+    others: Vec<Signal>,
 ) -> Vec<Signal> {
     let skipped: BTreeSet<&Path> = review.skipped.iter().map(|(path, _)| &**path).collect();
     let mut found = of_lines(&changes.lines, &skipped);
-    found.extend(dependencies::new(
-        &project.root,
-        &review.since,
-        &changes.lines,
-    ));
+    found.extend(others);
     // Without rules for its language, only the name tells that a file has tests.
     let untold = changes.deleted.iter().filter(|path| {
         let mut files = changed.iter().filter(|file| file.path == **path);
@@ -47,7 +45,6 @@ pub(super) fn find(
     found.extend(untold.map(|path| signal(kind, path, None, String::new())));
     found.extend(changed.iter().flat_map(of_code));
     found.extend(checks::compare(changed));
-    found.extend(calls::left_behind(project, changed));
     found.extend(of_structure(project, review));
     let copies = review.duplicates.iter();
     found.extend(copies.filter_map(|copy| of_copy(project, copy)));

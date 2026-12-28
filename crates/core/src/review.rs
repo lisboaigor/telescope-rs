@@ -80,9 +80,11 @@ pub fn analyze(
     let left_out = skipped.iter().map(|(path, _)| path.as_path()).collect();
     let changed = changed::read(project, since, changes, &left_out);
     // The slow ones do not depend on each other: they run at the same time.
-    let (mut review, api, duplicates, untested) = thread::scope(|scope| {
+    let (mut review, api, duplicates, untested, others) = thread::scope(|scope| {
         let api = scope.spawn(|| api::changes(project, &changed));
         let duplicates = scope.spawn(|| duplicates::find(project, changes, files));
+        let calls = scope.spawn(|| calls::left_behind(project, &changed));
+        let packages = scope.spawn(|| dependencies::new(&project.root, since, &changes.lines));
         let untested = scope.spawn(|| order::untested(project, files));
         let review = Review {
             since: since.to_owned(),
@@ -103,6 +105,7 @@ pub fn analyze(
             finished(api),
             finished(duplicates),
             finished(untested),
+            [finished(calls), finished(packages)].concat(),
         )
     });
     review.api = api;
@@ -116,7 +119,7 @@ pub fn analyze(
             review.skipped.iter().any(|(skipped, _)| skipped == path)
         })
         .collect();
-    review.signals = signals::find(project, changes, &changed, &review);
+    review.signals = signals::find(project, changes, &changed, &review, others);
     review.risks = risks(project, changes, &review);
     review
 }

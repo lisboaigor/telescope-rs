@@ -1,6 +1,6 @@
 //! The packages that a change asks for and that the project did not have.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::name_of;
@@ -26,17 +26,36 @@ pub(super) fn new(root: &Path, since: &str, lines: &[PatchLine]) -> Vec<Signal> 
             _ => {}
         }
     }
-    let is_known = |name: &str| {
-        let places = git::lines_with(root, since, name).unwrap_or_default();
-        let mut places = places.iter();
-        // Another version, or another part of the project that already had it.
-        places.any(|(path, line)| package(path, line) == Some(name))
-    };
+    if asked.is_empty() {
+        return Vec::new();
+    }
+    // Another version, or another part of the project that already had it.
+    let mut manifests = git::files_at(root, since).unwrap_or_default();
+    manifests.retain(|path| is_manifest(&name_of(path)));
+    let lines = git::lines_of(root, since, &manifests).unwrap_or_default();
+    let known: BTreeSet<&str> = lines
+        .iter()
+        .filter_map(|(path, line)| package(path, line))
+        .collect();
     asked
         .into_iter()
-        .filter(|(name, _)| !is_known(name))
+        .filter(|(name, _)| !known.contains(name))
         .map(|(_, signal)| signal)
         .collect()
+}
+
+/// Whether [`package`] reads files with this name.
+fn is_manifest(name: &str) -> bool {
+    name.ends_with("proj")
+        || matches!(
+            name,
+            "Directory.Packages.props"
+                | "package.json"
+                | "composer.json"
+                | "Cargo.toml"
+                | "requirements.txt"
+                | "go.mod"
+        )
 }
 
 /// The package that a line of a manifest asks for.

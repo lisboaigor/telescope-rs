@@ -73,8 +73,12 @@ pub fn trail(app: &App) -> Option<Trail> {
     );
     if app.is_draft {
         // The lines of the map come with the imports.
-        let read = names::count(app.files_read, "file");
-        counts.push_str(&format!(" · reading the imports… {read}"));
+        if app.wants_review && app.files_read >= project.files.len() {
+            counts.push_str(" · looking at what changed…");
+        } else {
+            let read = names::count(app.files_read, "file");
+            counts.push_str(&format!(" · reading the imports… {read}"));
+        }
     }
     let x = area.x + width(NAME) + 3;
     let right = area.right().saturating_sub(width(editor(app)) + 1);
