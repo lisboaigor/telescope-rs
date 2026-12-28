@@ -450,8 +450,6 @@ the name of the file.
 
 ![Walking through the code of a file](assets/screens/review-code.png)
 
-![Alerts and the questions only a person answers](assets/screens/review-alerts.png)
-
 ![Public declarations, and who names them](assets/screens/review-api.png)
 
 ![What changed between files and modules](assets/screens/review-structure.png)
@@ -491,19 +489,27 @@ The `Actions` tab of the git dialog lists the newest runs (`✓` passed, `✗` f
 of its log. While something runs, it updates by itself. `r`, in the review of a pull
 request, lists those of its last commit.
 
-`d` opens the review of what changed since the base and lights the modules on the map. Below the
-fixed part, **tabs**, each with how much it has (`← →`, `Tab`, `1` to `5` or a click):
+**The program opens here** when something changed: since the branch that the current one left (of
+`origin/HEAD`, `main`, `master` and `develop`, the one with the fewest commits since) with what is not
+committed. Without a change it opens on the map, and `Esc` goes there. Who is already looking at
+something when the comparison ends is not interrupted. `--diff` and `--pr` choose what to compare with.
 
-1. **Files**, where it opens, on the first one not read: the files to read, **the riskiest
+`d` opens it again and lights the modules on the map. Below the fixed part, **tabs**, each with how much it has (`← →`, `Tab`, `1` to `5` or a click):
+
+1. **Summary**, where it opens, all of it in one screen:
+   - the size, when it is more than one sitting of 400 new lines of code, and the commits written
+     with an assistant;
+   - **what may go wrong**: the alerts by kind, `✗` serious first and then `⚠` to look at, each kind
+     with **why it matters** and up to 5 places; the [list](#alerts) is below;
+   - the new lines that no test ran;
+   - **read in this order**: up to 7 files, the riskiest first, with their reasons;
+   - the files that need **no reading** (generated, only formatting, only moved, only imports), folded
+     into one row that `Enter` unfolds;
+   - the **questions only a person can answer**;
+2. **Files**: all the files to read, **the riskiest
    first** (`o` changes to the **order of reading**, what is used first, and back); then the files
-   that need **no reading** (generated, only formatting, only moved), folded into one row that
-   `Enter` unfolds; and what was deleted or is not code. `Enter` goes to the code (below), and `Space`
+   that need no reading; and what was deleted or is not code. `Enter` goes to the code (below), and `Space`
    marks the whole file as read;
-2. **Alerts**: the size, when it is more than one sitting of 400 new lines of code; the commits
-   written with an assistant; **look here first** (a secret, a skipped or removed test, fewer
-   assertions, a silenced warning, a dropped error, something left to do, a new dependency, a
-   change of the pipeline); the new lines that no test ran; and the **questions only a person can
-   answer**;
 3. **API**: the public declarations removed or changed, with the files that name them;
 4. **Structure**: what is **new**, the worst first (cycles, imports that the rules forbid,
    dependencies between modules, external libraries), the new imports and the ones that are gone,
@@ -530,6 +536,29 @@ file not read, `◐ 2/5` one read in part and `✓` one read. `⚠` on a new lin
 no test ran.
 
 Approving or merging with files not marked as read says so.
+
+#### Alerts
+
+An alert needs evidence in the code; in doubt, nothing is said. Generated files, such as
+`*Designer.cs`, are never told of, nor used as the original of a copy.
+
+| Alert | Told when |
+| ----- | --------- |
+| ✗ a secret in the code | The shape of a known key; or a name such as `password` with a value that looks like one, out of tests |
+| ✗ calls to the old one are left | A call in a file that did not change fitted the declaration before, by how many arguments it has, and fits none of now |
+| ✗ breaks a rule, ✗ new cycle | From the imports. A cycle inside a module is not told where files see each other by package, as in C# |
+| ✗ a test is gone | No other test has its name or half of its lines, and what it tested was not removed too |
+| ✗ a test checks less, ✗ or something weaker | The same test has fewer checks, or more that only say that there is something |
+| ✗ a test is skipped | |
+| ✗ an error is dropped | An empty handler, also when it was emptied, without a comment and out of tests |
+| ✗ not written yet | `todo!()`, `NotImplementedException` |
+| ⚠ a copy of a function | 6 lines or more, and 70% of a new function, are in another file, out of tests |
+| ⚠ a new dependency | No manifest of the project had it, in any version |
+| ⚠ a warning is silenced | Without saying why, out of tests |
+| ⚠ the pipeline changed, ⚠ left to be done | `TODO:` and `FIXME` in comments. `TODO` alone is a word in Portuguese and Spanish |
+
+Tests, dropped errors and calls need a language that says [what to look
+for](languages.md#what-the-review-looks-for): Rust, TypeScript, JavaScript and C#.
 
 ### Trend
 

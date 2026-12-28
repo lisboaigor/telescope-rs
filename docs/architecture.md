@@ -18,7 +18,9 @@ The core asks a server that somebody else runs through `lsp::host::Host`, which 
 so the core still does not know editors ([ADR 0005](adr/0005-the-server-of-the-editor.md)).
 
 `core::review` says what a change does to the project: it takes the changes that git tells and
-builds the graph of the base to compare with.
+builds the graph of the base to compare with. `review::changed` reads both sides of each file once,
+`review::signals` gathers the alerts and `review::brief` reduces it all to one screen, which is what
+the `Summary` tab and `tscope review` say.
 
 Another UI depends on `core`, on `editor` if it wants to, and never on `tui`. The
 example `crates/core/examples/dump.rs` is the smallest possible other UI: keep it

@@ -17,8 +17,8 @@ files and `using` lines. Whoever sees one wrong alert in two stops reading them.
 1. `tscope` on a folder with changes **opens the review**. It compares with the default branch or,
    on that branch, with the last commit. Without changes it opens the map, as before. `Esc` leaves
    the review for the map.
-2. The first tab, **Summary**, answers on one screen: what may go wrong, what to read with care and
-   in which order, and what can be skipped. It is `core::review::brief`, the same for every output.
+2. The first tab, **Summary**, answers on one screen: what may go wrong, what to read and in which
+   order, and what can be skipped. It takes the place of `Alerts`. It is `core::review::brief`, the same for every output.
 3. An alert says **what, where and why it matters**. It is *serious* or *to look at*.
 4. An alert is only told with evidence in the code. When in doubt, it is not: a missed clue costs
    less than the habit of ignoring all of them. So:

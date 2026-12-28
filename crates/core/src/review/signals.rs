@@ -147,7 +147,9 @@ fn of_code(file: &Changed<'_>) -> Vec<Signal> {
         found.extend(tell(file, now, kind, &places));
     };
     add(SignalKind::TestSkipped, |code| lines_with(code, skips));
-    add(SignalKind::CheckSilenced, |code| lines_with(code, silences));
+    if !file.is_test {
+        add(SignalKind::CheckSilenced, |code| lines_with(code, silences));
+    }
     add(SignalKind::LeftToDo, |code| lines_with(code, is_left));
     let Some(rules) = file.rules else {
         return found;

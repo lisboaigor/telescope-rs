@@ -16,7 +16,8 @@ These came from them, during the prototype. Do not reopen without asking.
 
 - It is a graph with nodes and edges, **not** a sidebar file tree.
 - The drawing goes **from top to bottom**: who uses on top, what is used below.
-- The initial screen is the **modules** view. The goal is the macro view.
+- The initial screen is the **review** when something changed, since 2026-12-28, and the **modules**
+  view otherwise ([ADR 0007](adr/0007-the-review-comes-first.md)). The map is the context of the review.
 - It is a **terminal** tool, in **Rust**, that connects to the editor in use.
 - It uses **LSP** for the structure of the code: structs, classes, methods.
 - The TUI is the primary UI, but **other UIs may appear**: the part that
@@ -128,3 +129,18 @@ Editing, renaming or moving files; remote projects; a real second UI.
 - **Project quality score**: a single number does not help to understand anything.
 - **All links at once**: becomes a tangle; it was the reason to show only those of the focused
   item.
+
+## Frozen
+
+Decided on 2026-12-28: the program is for reviewing changes, so what does not help with that gets no
+new feature. It keeps working, and what is broken in it is fixed.
+
+- Themes.
+- Authors and people (`A`).
+- Trends (`tscope trend`).
+- The git dialog, besides opening a pull request to review.
+- Merging and the other actions on a pull request.
+
+**On 2027-01-28**, what nobody used in the month before is removed. The program collects nothing, so
+"used" is what the owner and [who measures](measuring.md) say they opened. Until then, a new
+feature is only for the review, and only if the [measure](measuring.md) asks for it.

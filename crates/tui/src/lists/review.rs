@@ -615,7 +615,7 @@ fn alert_row(alert: &Signal, patch: &impl Fn(&Path) -> Option<Target>) -> Row {
             .map(|text| Span::new(text, Tone::Plain)),
     );
     let about = About {
-        short: format!("    {}", place(short(&alert.path), alert.line)),
+        short: format!("    {}", place(ending(&alert.path, 1), alert.line)),
         mark: Detail::joined([Span::new(&alert.text, Tone::Plain)]),
         why,
         line: alert.line,

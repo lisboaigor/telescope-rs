@@ -10,9 +10,9 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
 
 use super::changed::Changed;
-use crate::imports;
 use crate::model::{Language, Project, SymbolKind};
 use crate::source::{Declaration, Source};
+use crate::{imports, query};
 
 /// A declaration that others can use, with what it looks like from outside.
 struct Public {
@@ -226,7 +226,21 @@ fn name_users(project: &Project, changes: &mut [ApiChange]) {
         }
     }
     for (index, mut found) in users {
-        found.retain(|path| *path != changes[index].path);
+        let change = &changes[index];
+        found.retain(|path| *path != change.path);
+        // The name alone, such as `find`, may be of anything: who uses it imports its file. Where
+        // files see each other by package, there is no import to ask for.
+        let file = query::file_at(project, &change.path).map(|file| file.0 as usize);
+        let by_import = file.filter(|&file| {
+            !change.name.contains('.')
+                && !matches!(project.files[file].language, Language::Added(_))
+        });
+        if let Some(file) = by_import {
+            let importers = &project.imports.importers[file];
+            found.retain(|path| {
+                query::file_at(project, path).is_some_and(|user| importers.contains(&user))
+            });
+        }
         found.sort();
         changes[index].users = found;
     }

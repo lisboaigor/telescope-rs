@@ -6,8 +6,8 @@ file before changing anything.
 **The whole project is in English**: code, documentation, messages, tests and
 commits.
 
-**State on 2026-12-27: every iteration of [`docs/plan.md`](docs/plan.md) is written.** The plan
-says what still waits for the owner.
+**State on 2026-12-28: every iteration of [`docs/plan.md`](docs/plan.md) is written but 30, which
+needs people to [measure](docs/measuring.md) it.** The plan says what still waits for the owner.
 
 ## Sources of truth
 
@@ -20,6 +20,7 @@ says what still waits for the owner.
 | How to review code written by AI, with sources    | [`docs/reviewing-ai-code.md`](docs/reviewing-ai-code.md) |
 | Imports, LSP, editors, git, rules and trail       | [`docs/integrations.md`](docs/integrations.md) |
 | Languages that the user adds, and their format    | [`docs/languages.md`](docs/languages.md)       |
+| How to find out if the alerts are right           | [`docs/measuring.md`](docs/measuring.md)       |
 | Decisions and why                                 | [`docs/adr/`](docs/adr)                        |
 | **Approved prototype**: screens as text and code  | [`docs/prototype/`](docs/prototype/README.md)  |
 | Ideas **not approved**: do not build unasked      | [parking lot](docs/plan.md#parking-lot) |
@@ -74,6 +75,10 @@ the other documents. If the doubt changes what the user sees, ask.
    commit.
 10. **No attribution in commits**: no `Co-Authored-By` or any other line that
    credits an AI.
+11. **No new feature in what is [frozen](docs/product.md#frozen)**: themes, authors, trends, git and
+   merging. Only fixes.
+12. **An alert has to earn its place** ([ADR 0007](docs/adr/0007-the-review-comes-first.md)): it needs
+   evidence and says why it matters. In doubt, it is not told.
 
 The skeleton is a starting point, not a contract: if a signature gets in the way,
 change it. If you change a decision, change the ADR or the document first.
@@ -98,6 +103,10 @@ cargo run -p telescope-rs-core --example dump -- <folder>
 
 ```bash
 cargo run -- <folder>
+```
+
+```bash
+cargo run -- review .
 ```
 
 ## Skeleton marks

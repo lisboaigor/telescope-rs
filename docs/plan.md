@@ -241,11 +241,11 @@ signature, dependencies by name; nothing from generated files, texts and comment
 **Done when**, on changes that were not used to adjust them, at least three alerts in four are worth
 the look.
 
-### 27. C# with a grammar
+### 27. C# that works well, as an extension
 
-[ADR 0008](adr/0008-csharp-with-a-grammar.md).
+The table `[review]` of a description ([ADR 0008](adr/0008-languages-say-what-the-review-looks-for.md)).
 
-**Done when** every alert of 26 works in C#, with a test, and a project of 14 thousand files still
+**Done when** every alert of 26 works in C#, with a test, and a project of 17 thousand files still
 opens in the time it did.
 
 ### 28. Without a screen

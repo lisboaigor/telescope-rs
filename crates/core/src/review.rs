@@ -155,16 +155,16 @@ fn risks(project: &Project, changes: &Changes, review: &Review) -> Vec<Risk> {
             if broken {
                 add(40, "breaks the structure".to_owned());
             }
-            let users: usize = review
+            let changed = review
                 .api
                 .iter()
-                .filter(|change| change.path == *path && change.kind <= ApiKind::Signature)
-                .map(|change| change.users.len())
-                .sum();
+                .filter(|change| change.path == *path && change.kind <= ApiKind::Signature);
+            let users: BTreeSet<&PathBuf> = changed.flat_map(|change| &change.users).collect();
+            let users = users.len();
             if users > 0 {
                 add(
                     25 + users.min(25) as u32,
-                    format!("breaks {}", count(users, "user")),
+                    format!("changes what {} may use", count(users, "file")),
                 );
             }
             if review.untested.contains(&id) {
