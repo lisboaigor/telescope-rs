@@ -90,18 +90,69 @@
 
 ## 🛠️ Installation
 
-With Homebrew, on macOS or Linux:
+The program is called `tscope`. Choose one way:
+
+| System                  | The quickest way                                              |
+| ----------------------- | ------------------------------------------------------------- |
+| macOS, Linux            | [Homebrew](#homebrew)                                         |
+| Windows                 | [The ready package](#windows)                                 |
+| Any, with Rust          | [Cargo](#cargo), from [crates.io](https://crates.io/crates/telescope-rs-tui) |
+| Linux without Homebrew  | [The ready package](#package-for-linux-and-macos)             |
+
+### Homebrew
 
 ```shell
 brew install lisboaigor/tap/telescope-rs
 ```
 
-Or download the package of your system from the
-[latest release](https://github.com/lisboaigor/telescope-rs/releases/latest), for Linux or macOS,
-on x86_64 or ARM, and put the program in a folder of your `PATH`:
+### Cargo
+
+On Linux, macOS and Windows. It builds the program on your machine, so it needs
+[Rust](https://rustup.rs) and a C compiler:
+
+```shell
+cargo install telescope-rs-tui --locked
+```
+
+With [`cargo-binstall`](https://github.com/cargo-bins/cargo-binstall), the ready program is
+downloaded instead, when the release has one for your system:
+
+```shell
+cargo binstall telescope-rs-tui
+```
+
+### Windows
+
+Download the `.zip` of the [latest release](https://github.com/lisboaigor/telescope-rs/releases/latest).
+Then, in PowerShell, in the folder where it is:
+
+```powershell
+Expand-Archive telescope-rs-v*-windows-msvc.zip .
+Copy-Item telescope-rs-v*-windows-msvc\tscope.exe "$env:LOCALAPPDATA\Microsoft\WindowsApps"
+tscope C:\path\to\project
+```
+
+That folder is already in the `PATH` of Windows 10 and 11. Any other one of your `PATH` also works.
+
+- The program is not signed. If Windows blocks it, allow it with
+  `Unblock-File "$env:LOCALAPPDATA\Microsoft\WindowsApps\tscope.exe"`.
+- Use [Windows Terminal](https://aka.ms/terminal), which has true color, and install
+  [Git for Windows](https://git-scm.com/download/win).
+- To build it with Cargo, the C compiler is the one of the
+  [Build Tools of Visual Studio](https://visualstudio.microsoft.com/visual-cpp-build-tools/), with
+  "Desktop development with C++".
+- The settings are in `%APPDATA%\telescope-rs`.
+- A Neovim that is already open is not found there yet.
+
+### Package for Linux and macOS
+
+Download the one of your system, x86_64 or ARM, from the
+[latest release](https://github.com/lisboaigor/telescope-rs/releases/latest), and put the program in a
+folder of your `PATH`:
 
 ```shell
 tar -xzf telescope-rs-v*.tar.gz
+mkdir -p ~/.local/bin
 install telescope-rs-v*/tscope ~/.local/bin/
 tscope ~/path/to/project
 ```
@@ -109,14 +160,7 @@ tscope ~/path/to/project
 On macOS, a package downloaded with the browser is not signed: allow the program with
 `xattr -d com.apple.quarantine ~/.local/bin/tscope`.
 
-On Windows, take the `.zip`, and put `tscope.exe` in a folder of your `PATH`. A Neovim that is
-already open is not found there yet.
-
-Or build it from the source:
-
-```shell
-cargo install telescope-rs-tui --locked
-```
+### From a copy of the repository
 
 To try it from a copy of the repository, without installing:
 

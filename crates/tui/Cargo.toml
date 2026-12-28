@@ -10,6 +10,16 @@ readme = "README.md"
 [lints]
 workspace = true
 
+# `cargo binstall` takes the packages that `.github/workflows/release.yml` publishes.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/telescope-rs-v{ version }-{ target }.tar.gz"
+bin-dir = "telescope-rs-v{ version }-{ target }/{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-url = "{ repo }/releases/download/v{ version }/telescope-rs-v{ version }-{ target }.zip"
+pkg-fmt = "zip"
+
 [[bin]]
 name = "tscope"
 path = "src/main.rs"
