@@ -31,6 +31,8 @@
 
 ## 🌟 Preview
 
+![Exploring the module map, the imports, the code and the review of a change](docs/assets/demo.gif)
+
 ![The module map, the code and the review of a change, each in a theme](docs/assets/overview.png)
 
 ## ✨ Features
@@ -104,7 +106,7 @@ already open is not found there yet.
 Or build it from the source:
 
 ```shell
-cargo install --git https://github.com/lisboaigor/telescope-rs telescope-rs-tui --locked
+cargo install telescope-rs-tui --locked
 ```
 
 To try it from a copy of the repository, without installing:
