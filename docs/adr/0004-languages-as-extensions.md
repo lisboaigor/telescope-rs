@@ -1,6 +1,6 @@
 # ADR 0004: languages are added by the user, as descriptions
 
-Date: 2026-12-26. Status: accepted.
+Date: 2026-12-26. Status: accepted. [ADR 0008](0008-csharp-with-a-grammar.md) adds C# to the ones built in.
 
 ## Context
 
