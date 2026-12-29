@@ -258,6 +258,115 @@ fn csharp() {
 }
 
 #[test]
+fn csharp_members() {
+    let text = r#"namespace Shop;
+
+public delegate void Sold(int cents);
+
+public class Cart
+{
+    private const int Most = 10;
+    private readonly List<Item> _items = new();
+    int _count;
+    public static Dictionary<string, List<int>>? Index, Other;
+    public event Sold? OnSold;
+    [Key] public int Id { get; set; }
+    public required string Name
+    {
+        get => _name;
+        set => _name = value;
+    }
+    public bool IsFull => _items.Count == Most;
+    int ICart.Total { get; } = 0;
+
+    public int Add(Item item)
+    {
+        const int step = 1;
+        var next = _count + step;
+        Item? last = null;
+        _count = next;
+        return next;
+    }
+}
+"#;
+    let project = open("csharp-members", &shipped(), &[("Cart.cs", text)]);
+    assert_eq!(
+        declared(&project, "Cart.cs"),
+        [
+            "Module Shop 1",
+            "TypeAlias Sold 1",
+            "Class Cart 25",
+            "  Constant Most 1",
+            "  Field _items 1",
+            "  Field _count 1",
+            "  Field Index 1",
+            "  Field OnSold 1",
+            "  Field Id 1",
+            "  Field Name 5",
+            "  Field IsFull 1",
+            "  Field Total 1",
+            "  Method Add 8"
+        ]
+    );
+}
+
+/// What C# 12 to 15 added, and what is easy to miss.
+#[test]
+fn csharp_newer_syntax() {
+    let text = r#"namespace Shop;
+
+public union Pet(Cat, Dog);
+public closed class Shape { }
+public record struct Size(int W, int H);
+
+public class Money(int cents)
+{
+    public string Name { get => field; set => field = value; }
+    public static Money operator +(Money a, Money b) => a;
+    public static implicit operator int(Money m) => 0;
+    public int this[int i] => i;
+    static Money() { }
+    Money() : this(0) { }
+    public (int Min, int Max) Range() => (0, 1);
+    public ref readonly int Peek() => ref _cents;
+    public Dictionary<string, (int, int)> Map { get; init; }
+    [Obsolete] public void Old() { }
+}
+
+public static class Extensions
+{
+    extension<T>(IEnumerable<T> source)
+    {
+        public bool IsEmpty => !source.Any();
+    }
+}
+"#;
+    let project = open("csharp-newer", &shipped(), &[("Money.cs", text)]);
+    assert_eq!(
+        declared(&project, "Money.cs"),
+        [
+            "Module Shop 1",
+            "Struct Pet 1",
+            "Class Shape 1",
+            "Struct Size 1",
+            "Class Money 13",
+            "  Field Name 1",
+            "  Method operator + 1",
+            "  Method operator int 1",
+            "  Field this 1",
+            "  Method Money 1",
+            "  Method Money 1",
+            "  Method Range 1",
+            "  Method Peek 1",
+            "  Field Map 1",
+            "  Method Old 1",
+            "Class Extensions 7",
+            "  Field IsEmpty 1"
+        ]
+    );
+}
+
+#[test]
 fn c_and_cpp() {
     let project = open(
         "c",
