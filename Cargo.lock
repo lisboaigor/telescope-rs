@@ -1838,7 +1838,7 @@ dependencies = [
 
 [[package]]
 name = "tscope"
-version = "0.1.2"
+version = "0.1.0"
 dependencies = [
  "clap",
  "ratatui",
@@ -1851,7 +1851,7 @@ dependencies = [
 
 [[package]]
 name = "tscope-core"
-version = "0.1.2"
+version = "0.1.0"
 dependencies = [
  "ignore",
  "lsp-types",
@@ -1868,7 +1868,7 @@ dependencies = [
 
 [[package]]
 name = "tscope-editor"
-version = "0.1.2"
+version = "0.1.0"
 dependencies = [
  "serde_json",
  "thiserror 2.0.27",
