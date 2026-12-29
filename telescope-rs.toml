@@ -2,5 +2,5 @@
 
 [[forbid]]
 from = "telescope-rs-core"
-to = ["telescope-rs-tui", "telescope-rs-editor"]
+to = ["tscope", "telescope-rs-editor"]
 because = "the core does not know the UI"

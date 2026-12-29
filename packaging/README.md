@@ -8,7 +8,7 @@ release; it also runs, without publishing, on a pull request that changes the pa
 | `.tar.gz`, `.zip` | `release.yml` | They are what the others are made of |
 | `.deb`, `.rpm` | `crates/tui/Cargo.toml` | Installed on Ubuntu and on Fedora |
 | Windows installer | `windows/tscope.iss` | Installed and run |
-| Arch, `telescope-rs-bin` | `aur/PKGBUILD` | Built and installed on Arch, x86_64 |
+| Arch, `tscope-bin` | `aur/PKGBUILD` | Built and installed on Arch, x86_64 |
 | winget | `winget/` | Not checked |
 
 `PKGBUILD`, `.SRCINFO` and the winget manifests need the checksums of the release, so

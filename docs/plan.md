@@ -26,7 +26,7 @@ the small projects of the tests.
 `query::files_under`, `query::file_at`, `Explorer::open`.
 
 **Done when** the `dump` example, run on this repository, shows the modules
-`telescope-rs-core`, `telescope-rs-editor` and `telescope-rs-tui`.
+`telescope-rs-core`, `telescope-rs-editor` and `tscope`.
 
 ### 2. Link the files
 

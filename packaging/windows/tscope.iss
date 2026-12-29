@@ -2,18 +2,18 @@
 ;   iscc /DVersion=1.2.3 /DSource=<folder of the package> /DOut=<folder> tscope.iss
 [Setup]
 AppId={{6F0C6C1E-6B7D-4E0B-9E2A-7C9F0A4B5D31}
-AppName=telescope-rs
+AppName=tscope
 AppVersion={#Version}
 AppPublisher=Igor Lisboa
 AppPublisherURL=https://github.com/lisboaigor/telescope-rs
-DefaultDirName={autopf}\telescope-rs
+DefaultDirName={autopf}\tscope
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ChangesEnvironment=yes
 OutputDir={#Out}
-OutputBaseFilename=telescope-rs-v{#Version}-x86_64-setup
+OutputBaseFilename=tscope-v{#Version}-x86_64-setup
 Compression=lzma2
 SolidCompression=yes
 

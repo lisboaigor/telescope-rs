@@ -180,5 +180,5 @@ So the target is met with files of ordinary size, and missed when much of the pr
 generated code: most of the time is spent parsing. To measure:
 
 ```bash
-cargo run --release -p telescope-rs-tui --example measure -- <folder>
+cargo run --release -p tscope --example measure -- <folder>
 ```

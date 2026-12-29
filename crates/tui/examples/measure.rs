@@ -1,6 +1,6 @@
 //! Measures the targets in `docs/architecture.md`: how long a project takes to open and
 //! how long each key takes, from the action to the drawn screen.
-//! `cargo run --release -p telescope-rs-tui --example measure -- <folder>`
+//! `cargo run --release -p tscope --example measure -- <folder>`
 
 use std::error::Error;
 use std::path::PathBuf;

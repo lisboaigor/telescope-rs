@@ -97,14 +97,14 @@ The program is called `tscope`. Choose one way:
 | ----------------------- | ------------------------------------------------------------- |
 | macOS, Linux            | [Homebrew](#homebrew)                                         |
 | Windows                 | [The ready package](#windows)                                 |
-| Any, with Rust          | [Cargo](#cargo), from [crates.io](https://crates.io/crates/telescope-rs-tui) |
+| Any, with Rust          | [Cargo](#cargo), from [crates.io](https://crates.io/crates/tscope) |
 | Debian, Ubuntu, Fedora  | [The `.deb` or `.rpm`](#debian-ubuntu-and-fedora)             |
 | Other Linux             | [The ready package](#package-for-linux-and-macos)             |
 
 ### Homebrew
 
 ```shell
-brew install lisboaigor/tap/telescope-rs
+brew install lisboaigor/tap/tscope
 ```
 
 ### Cargo
@@ -113,14 +113,14 @@ On Linux, macOS and Windows. It builds the program on your machine, so it needs
 [Rust](https://rustup.rs) and a C compiler:
 
 ```shell
-cargo install telescope-rs-tui --locked
+cargo install tscope --locked
 ```
 
 With [`cargo-binstall`](https://github.com/cargo-bins/cargo-binstall), the ready program is
 downloaded instead, when the release has one for your system:
 
 ```shell
-cargo binstall telescope-rs-tui
+cargo binstall tscope
 ```
 
 ### Debian, Ubuntu and Fedora
@@ -129,11 +129,11 @@ Download the file of your processor from the
 [latest release](https://github.com/lisboaigor/telescope-rs/releases/latest), and install it:
 
 ```shell
-sudo apt install ./telescope-rs_*.deb      # Debian and Ubuntu
-sudo dnf install ./telescope-rs-*.rpm      # Fedora
+sudo apt install ./tscope_*.deb      # Debian and Ubuntu
+sudo dnf install ./tscope-*.rpm      # Fedora
 ```
 
-They do not update by themselves. The languages to add are in `/usr/share/telescope-rs/languages`.
+They do not update by themselves. The languages to add are in `/usr/share/tscope/languages`.
 
 ### Windows
 

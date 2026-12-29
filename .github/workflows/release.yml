@@ -43,7 +43,7 @@ jobs:
           test -z "$TAG" || test "$TAG" = "v$version"
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - run: rustup toolchain install stable --target "$TARGET"
-      - run: cargo build --release --locked --target "$TARGET" -p telescope-rs-tui
+      - run: cargo build --release --locked --target "$TARGET" -p tscope
       - name: Package
         run: |
           name="telescope-rs-v$VERSION-$TARGET"
@@ -61,7 +61,7 @@ jobs:
         if: contains(matrix.target, 'linux')
         run: |
           cargo install cargo-deb cargo-generate-rpm --locked
-          cargo deb -p telescope-rs-tui --no-build --target "$TARGET" -o dist/
+          cargo deb -p tscope --no-build --target "$TARGET" -o dist/
           cargo generate-rpm -p crates/tui --target "$TARGET" -o dist/
       - name: Install what was packaged, on Ubuntu and on Fedora
         if: contains(matrix.target, 'linux')
@@ -92,7 +92,7 @@ jobs:
           $name = "telescope-rs-v$env:VERSION-$env:TARGET"
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DVersion=$env:VERSION "/DSource=$PWD\dist\$name" "/DOut=$PWD\dist" packaging\windows\tscope.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          Start-Process -Wait "dist\telescope-rs-v$env:VERSION-x86_64-setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=$PWD\installed"
+          Start-Process -Wait "dist\tscope-v$env:VERSION-x86_64-setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=$PWD\installed"
           & .\installed\tscope.exe --help
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4

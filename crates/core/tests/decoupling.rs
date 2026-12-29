@@ -12,7 +12,7 @@ fn core_does_not_depend_on_any_ui() {
         "ratatui",
         "crossterm",
         "clap",
-        "telescope-rs-tui",
+        "tscope",
         "telescope-rs-editor",
     ] {
         let used = manifest

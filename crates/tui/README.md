@@ -5,11 +5,11 @@ See the whole project before you read a line of it. Explore and review code in y
 ![Exploring and reviewing a project with tscope](https://raw.githubusercontent.com/lisboaigor/telescope-rs/main/docs/assets/demo.gif)
 
 ```shell
-cargo install telescope-rs-tui --locked
+cargo install tscope --locked
 tscope ~/path/to/project
 ```
 
-It builds on Linux, macOS and Windows, with Rust and a C compiler. `cargo binstall telescope-rs-tui`
+It builds on Linux, macOS and Windows, with Rust and a C compiler. `cargo binstall tscope`
 downloads the ready program instead.
 
 Features, keys and packages for each system are in the

@@ -1611,19 +1611,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "telescope-rs-tui"
-version = "0.1.2"
-dependencies = [
- "clap",
- "ratatui",
- "serde_json",
- "telescope-rs-core",
- "telescope-rs-editor",
- "thiserror 2.0.27",
- "toml",
-]
-
-[[package]]
 name = "termina"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1873,6 +1860,19 @@ checksum = "6c5f76ed8d947a75cc446d5fccd8b602ebf0cde64ccf2ffa434d873d7a575eff"
 dependencies = [
  "cc",
  "tree-sitter-language",
+]
+
+[[package]]
+name = "tscope"
+version = "0.1.2"
+dependencies = [
+ "clap",
+ "ratatui",
+ "serde_json",
+ "telescope-rs-core",
+ "telescope-rs-editor",
+ "thiserror 2.0.27",
+ "toml",
 ]
 
 [[package]]

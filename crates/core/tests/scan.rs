@@ -101,11 +101,7 @@ fn typescript_neighbors_of_cart_store() {
 fn rust_workspace_modules_are_crates() {
     let project = open_itself();
     let names = module_names(&project);
-    for name in [
-        "telescope-rs-core",
-        "telescope-rs-editor",
-        "telescope-rs-tui",
-    ] {
+    for name in ["telescope-rs-core", "telescope-rs-editor", "tscope"] {
         assert!(names.contains(&name), "{names:?}");
     }
 }

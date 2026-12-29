@@ -1,4 +1,4 @@
-pkgbase = telescope-rs-bin
+pkgbase = tscope-bin
 	pkgdesc = Explore and review code in your terminal
 	pkgver = @VERSION@
 	pkgrel = 1
@@ -10,8 +10,8 @@ pkgbase = telescope-rs-bin
 	depends = glibc
 	optdepends = git: history and review
 	optdepends = github-cli: pull requests
-	provides = telescope-rs
-	conflicts = telescope-rs
+	provides = tscope
+	conflicts = tscope
 	options = !strip
 	options = !debug
 	source_x86_64 = https://github.com/lisboaigor/telescope-rs/releases/download/v@VERSION@/telescope-rs-v@VERSION@-x86_64-unknown-linux-gnu.tar.gz
@@ -19,4 +19,4 @@ pkgbase = telescope-rs-bin
 	source_aarch64 = https://github.com/lisboaigor/telescope-rs/releases/download/v@VERSION@/telescope-rs-v@VERSION@-aarch64-unknown-linux-gnu.tar.gz
 	sha256sums_aarch64 = @SHA_LINUX_ARM@
 
-pkgname = telescope-rs-bin
+pkgname = tscope-bin

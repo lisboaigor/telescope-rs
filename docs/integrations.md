@@ -264,7 +264,7 @@ browser, with `O`, and `gh`, with `--pr`.
 
 ```console
 $ tscope check .
-crates/core/src/review/order.rs imports crates/tui/src/theme.rs: telescope-rs-core may not import telescope-rs-tui, telescope-rs-editor (the core does not know the UI)
+crates/core/src/review/order.rs imports crates/tui/src/theme.rs: telescope-rs-core may not import tscope, telescope-rs-editor (the core does not know the UI)
 1 rule checked · 1 forbidden import
 ```
 
@@ -276,7 +276,7 @@ layers = ["Apps", "Rules", "Base"]
 
 [[forbid]]
 from = "telescope-rs-core"
-to = ["telescope-rs-tui", "telescope-rs-editor"]
+to = ["tscope", "telescope-rs-editor"]
 because = "the core does not know the UI"
 ```
 
@@ -311,7 +311,7 @@ also an annotation on its file. It needs the whole history (`fetch-depth: 0`):
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- run: cargo install --git <address of telescope-rs> telescope-rs-tui
+- run: cargo install --git <address of telescope-rs> tscope
 - run: tscope check --base "origin/${{ github.base_ref }}"
 ```
 
@@ -359,7 +359,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - run: cargo install telescope-rs-tui --locked
+      - run: cargo install tscope --locked
       - run: tscope review --base "origin/$BASE" --format markdown . > review.md
         env:
           BASE: ${{ github.base_ref }}
