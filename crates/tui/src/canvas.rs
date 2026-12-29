@@ -26,6 +26,21 @@ pub enum Weight {
     Strong,
 }
 
+impl Weight {
+    /// Strength of a link next to the strongest one of its list. With few imports in all of them
+    /// there is nothing to tell apart.
+    #[must_use]
+    pub const fn relative(own: u32, strongest: u32) -> Self {
+        if strongest >= 5 && own * 2 >= strongest {
+            Self::Strong
+        } else if strongest >= 10 && own * 10 <= strongest {
+            Self::Weak
+        } else {
+            Self::Normal
+        }
+    }
+}
+
 /// Directions in which a cell has a stroke, summed as bits, and how strong each one is: the next
 /// four bits say which are at least thin, and the last ones which are thick. Where lines share a
 /// stretch, the strongest one shows.

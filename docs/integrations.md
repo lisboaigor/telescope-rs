@@ -445,5 +445,7 @@ mint = "#7fffd4"
 
 The choice is `theme = "name"` in `~/.config/telescope-rs/config.toml`. `T` writes that line and
 leaves the rest of the file as it is; a file that cannot be understood is not overwritten.
+The levels open as a [graph](screens.md#the-graph-of-a-level);
+`graph = false`, in the same file, opens them as rows. `f` writes it.
 `--theme <name>` is only for one session. If the theme kept there cannot be used, the program opens
 with `neon` and says why; if it is the one of `--theme`, it does not open.

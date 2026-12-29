@@ -114,6 +114,8 @@ pub struct App {
     pub command: Option<String>,
     /// Heat map on.
     pub heat: bool,
+    /// Levels made of folders and files are drawn as a graph, instead of rows.
+    pub graph: bool,
     /// Symbols already received.
     pub outlines: HashMap<FileId, Outline>,
     /// Links already received.
@@ -307,6 +309,8 @@ pub enum Effect {
     ReadThemes,
     /// Keep the name of the chosen theme.
     SaveTheme(String),
+    /// Keep the chosen format of the levels: the graph or the rows.
+    SaveGraph(bool),
     /// Scan again.
     Rescan,
     /// Open in the editor.

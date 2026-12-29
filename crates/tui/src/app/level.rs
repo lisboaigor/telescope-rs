@@ -8,8 +8,8 @@ use telescope_rs_core::query::{Hit, LevelId, Levels, Place, Side};
 use super::{back, contents, notify, open, walk};
 use crate::action::Direction;
 use crate::axis::{self, Row};
-use crate::selection;
 use crate::state::{App, ColumnFocus, Pin, Screen};
+use crate::{graph, selection};
 
 /// The level that has `focus`, with the focus on it.
 pub(crate) const fn on(focus: LevelId) -> Screen {
@@ -69,6 +69,14 @@ pub(super) fn moved(app: App, direction: Direction) -> App {
     let Some((levels, focus, now, pin)) = selection::on_level(&app) else {
         return app;
     };
+    if let Some(graph) = graph::graph(&app) {
+        let screen = Screen::Level {
+            focus: graph.beside(direction),
+            at: ColumnFocus::Middle,
+            pin,
+        };
+        return App { screen, ..app };
+    }
     let towards = match direction {
         Direction::Left => Side::Users,
         Direction::Right => Side::Used,
@@ -240,6 +248,11 @@ pub(super) fn click(app: &App, pointer: Position) -> Option<Click> {
             Click::Choose(focus_there, at_there)
         }
     };
+    if let Some(graph) = graph::graph(app) {
+        let top = graph.extent().top(app.scroll);
+        let card = graph.at(pointer, top)?;
+        return Some(chosen(card, ColumnFocus::Middle));
+    }
     if let Some((side, row)) = side_at(&axis, pointer) {
         return Some(chosen(focus, at(side, row)));
     }
@@ -260,6 +273,10 @@ pub(super) fn click(app: &App, pointer: Position) -> Option<Click> {
 
 /// The wheel over one of the sides walks through it. `None` out of them.
 pub(super) fn wheel(app: &App, pointer: Position, is_down: bool) -> Option<App> {
+    // The graph has no sides: the wheel looks around it.
+    if selection::is_graph(app) {
+        return None;
+    }
     let axis = axis::axis(app)?;
     let (levels, focus, now, pin) = selection::on_level(app)?;
     let (side, _) = side_at(&axis, pointer)?;

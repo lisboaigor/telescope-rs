@@ -18,7 +18,9 @@ These came from them, during the prototype. Do not reopen without asking.
 - There is **one screen for every level** of the project, from the areas down to the files, and it goes
   **from left to right**: who uses, what is beside the focus, what is used. Decided on 2026-12-28, over a
   prototype with a large project ([ADR 0009](adr/0009-one-screen-for-every-level.md)). It replaced four
-  graphs drawn from top to bottom, which were confusing to move among.
+  graphs drawn from top to bottom, which were confusing to move among. Since 2026-12-29 the
+  screen starts as a graph of cards, and `f` changes to those three columns
+  ([ADR 0010](adr/0010-the-graph-as-a-format.md)).
 - The initial screen is the **review** when something changed, since 2026-12-28, and the **modules**
   view otherwise ([ADR 0007](adr/0007-the-review-comes-first.md)). The map is the context of the review.
 - It is a **terminal** tool, in **Rust**, that connects to the editor in use.

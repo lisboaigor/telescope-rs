@@ -65,7 +65,7 @@ const FOLLOW: Duration = Duration::from_secs(10);
 /// Opens the project and the screen, and restores the terminal at the end.
 pub(crate) fn run(cli: &Cli) -> Result<(), RunError> {
     let settings = settings::folder();
-    let app = with_theme(cli, settings.as_deref())?;
+    let app = with_format(with_theme(cli, settings.as_deref())?, settings.as_deref());
     // It also installs the hook that restores the terminal on `panic`.
     let mut terminal = ratatui::try_init()?;
     let restore = panic::take_hook();
@@ -178,6 +178,22 @@ fn with_theme(cli: &Cli, settings: Option<&Path>) -> Result<App, RunError> {
         notice: Some(notice),
         ..app
     }))
+}
+
+/// The screen with the format the user keeps. What is wrong with it becomes a notice.
+fn with_format(app: App, settings: Option<&Path>) -> App {
+    let kept = settings.map_or(Ok(true), |settings| {
+        settings::graph(&settings.join(settings::FILE))
+    });
+    match kept {
+        Ok(graph) => App { graph, ..app },
+        // The theme may have said it already: the file is the same.
+        Err(error) => App {
+            graph: true,
+            notice: app.notice.or_else(|| Some(error.to_string())),
+            ..app
+        },
+    }
 }
 
 fn main_loop(terminal: &mut DefaultTerminal, cli: &Cli, app: App) -> Result<(), RunError> {
@@ -417,6 +433,14 @@ fn main_loop(terminal: &mut DefaultTerminal, cli: &Cli, app: App) -> Result<(), 
                         });
                         if let Err(error) = saved {
                             app.notice = Some(format!("the theme was not saved: {error}"));
+                        }
+                    }
+                    Effect::SaveGraph(graph) => {
+                        let saved = settings::folder().map_or(Ok(()), |folder| {
+                            settings::save_graph(&folder.join(settings::FILE), graph)
+                        });
+                        if let Err(error) = saved {
+                            app.notice = Some(format!("the format was not saved: {error}"));
                         }
                     }
                     Effect::Rescan => explorer.rescan(),

@@ -143,6 +143,7 @@ pub fn action_for(app: &App, key: KeyEvent) -> Option<Action> {
         KeyCode::Char('o') => Action::OpenInEditor,
         KeyCode::Char('e') => Action::FollowEditor,
         KeyCode::Char('c') => Action::ToggleHeat,
+        KeyCode::Char('f') => Action::ToggleGraph,
         KeyCode::Char('g') => Action::ShowImports,
         KeyCode::Char('t') => Action::ShowPlace,
         KeyCode::Char('s') => Action::ShowContents,

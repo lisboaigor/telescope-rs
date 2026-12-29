@@ -32,6 +32,12 @@ pub fn on_level(app: &App) -> Option<(&Levels, LevelId, ColumnFocus, Option<Pin>
     }
 }
 
+/// Whether the open level is shown as a graph: the user asked for it.
+#[must_use]
+pub fn is_graph(app: &App) -> bool {
+    app.graph && on_level(app).is_some()
+}
+
 /// Everything linked to `focus` on one side: first what is in the same level, and then the rest.
 /// In each part, from the strongest link to the weakest.
 #[must_use]

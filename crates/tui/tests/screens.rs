@@ -463,3 +463,49 @@ fn the_whole_project_takes_the_place_of_its_draft_without_moving_the_user() {
     assert_eq!(app.screen, screen);
     assert!(!draw(&app).join("\n").contains("reading the imports…"));
 }
+
+#[test]
+fn every_level_may_be_a_graph() {
+    let (map, effects) = app::update(shop(), Action::ToggleGraph);
+    assert_eq!(effects, [Effect::SaveGraph(true)]);
+    // The modules of the project are cards too.
+    for text in [" Graph ", "╭", "checkout", "catalog", "core"] {
+        assert_shows(&map, text);
+    }
+    // The choice stays when going in.
+    let module = press(map, &[Action::Enter]);
+    assert_shows(&module, " Graph ");
+    assert_eq!(place(&module), ["checkout", "cart/"]);
+    for text in ["╭", "cart/", "checkout"] {
+        assert_shows(&module, text);
+    }
+    let rows = press(module.clone(), &[Action::ToggleGraph]);
+    assert_shows(&rows, " Map ");
+    assert_eq!(rows.screen, module.screen);
+    // The arrows walk among the cards, and Enter goes in.
+    let folder = press(module, &[Action::Enter]);
+    assert_eq!(place(&folder)[0], "cart/");
+    let before = focus(&folder);
+    let moved = [UP, DOWN, LEFT, RIGHT]
+        .into_iter()
+        .map(|arrow| press(folder.clone(), &[arrow]))
+        .find(|app| focus(app) != before)
+        .unwrap();
+    assert!(matches!(
+        moved.screen,
+        Screen::Level {
+            at: ColumnFocus::Middle,
+            ..
+        }
+    ));
+    // A click on a card puts the focus on it.
+    let graph = telescope_rs_tui::graph::graph(&folder).unwrap();
+    let card = graph.find(selection::subject(&moved).unwrap()).unwrap();
+    let top = graph.extent().top(0);
+    let point = Position::new(
+        graph.room.x + card.center(),
+        graph.room.y + card.area.y + 1 - top,
+    );
+    let clicked = press(folder, &[Action::Click(point)]);
+    assert_eq!(focus(&clicked), focus(&moved));
+}

@@ -13,6 +13,7 @@ use crate::{canvas, layout, names, popup, windows};
 pub mod columns;
 pub mod commit;
 pub mod contents;
+pub mod graph;
 pub mod level;
 pub mod overlay;
 pub mod reader;

@@ -5,11 +5,14 @@ use ratatui::layout::{Margin, Position, Rect};
 
 use crate::layout::{Extent, centered};
 use crate::state::{App, Screen};
-use crate::{axis, cards, windows};
+use crate::{axis, cards, graph, windows};
 
 /// Extent of what is on the screen. `None` on the screens that follow the focus by themselves.
 #[must_use]
 pub fn extent(app: &App) -> Option<Extent> {
+    if let Some(graph) = graph::graph(app) {
+        return Some(graph.extent());
+    }
     if let Some(extent) = axis::extent(app) {
         return Some(extent);
     }
