@@ -127,3 +127,40 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "tscope $GITHUB_REF_NAME"
         env:
           GH_TOKEN: ${{ github.token }}
+
+  # Publishes on crates.io what is not there yet, after the release, which `cargo binstall` needs.
+  # crates.io trusts this workflow, so no token is kept: see `packaging/README.md`.
+  crates:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which crates are missing
+        id: missing
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          missing=""
+          # In the order in which they depend on each other.
+          for crate in tscope-core tscope-editor tscope; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' -A "$GITHUB_REPOSITORY" "https://crates.io/api/v1/crates/$crate/$version")
+            case "$status" in
+              200) echo "$crate $version is already there" ;;
+              404) missing="$missing -p $crate" ;;
+              *) echo "crates.io answered $status about $crate" >&2; exit 1 ;;
+            esac
+          done
+          echo "packages=$missing" >> "$GITHUB_OUTPUT"
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+        if: steps.missing.outputs.packages != ''
+      - run: rustup toolchain install stable
+        if: steps.missing.outputs.packages != ''
+      - name: Publish
+        if: steps.missing.outputs.packages != ''
+        run: cargo publish --locked $PACKAGES
+        env:
+          PACKAGES: ${{ steps.missing.outputs.packages }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

@@ -16,3 +16,10 @@ release; it also runs, without publishing, on a pull request that changes the pa
 
 Sending them to the AUR and to [winget-pkgs](https://github.com/microsoft/winget-pkgs) is done by
 hand, with the accounts of the maintainer.
+
+## crates.io
+
+The last job of the release publishes `tscope-core`, `tscope-editor` and `tscope`, and skips what
+is already there. It needs no secret: each of the three crates has to name this repository and
+`release.yml` as a [trusted publisher](https://crates.io/docs/trusted-publishing), once, in its
+settings on crates.io. The first version of a crate cannot be published this way.
