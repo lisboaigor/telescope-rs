@@ -136,7 +136,7 @@ Editing, renaming or moving files; remote projects; a real second UI.
 Decided on 2026-12-28: the program is for reviewing changes, so what does not help with that gets no
 new feature. It keeps working, and what is broken in it is fixed.
 
-- Themes.
+- Themes. An exception, asked for on 2026-12-29: they are chosen by group, then by theme.
 - Authors and people (`A`).
 - Trends (`tscope trend`).
 - The git dialog, besides opening a pull request to review.

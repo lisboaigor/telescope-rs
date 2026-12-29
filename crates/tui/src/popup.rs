@@ -135,7 +135,7 @@ pub fn themes(size: Size, picker: &ThemePicker) -> Rect {
 #[must_use]
 pub fn theme_rows(size: Size, picker: &ThemePicker) -> List {
     let area = inside(themes(size, picker));
-    let count = picker.entries.len();
+    let count = picker.rows.len();
     List {
         area,
         range: layout::around(count, picker.selected, usize::from(area.height)),

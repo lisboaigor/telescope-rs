@@ -3,6 +3,7 @@
 
 use crate::selection;
 use crate::state::dialogs::Page;
+use crate::state::dialogs::ThemeRow;
 use crate::state::{App, Screen};
 
 /// Some keys and what they do.
@@ -385,7 +386,26 @@ pub fn bar(app: &App) -> Keys {
     if app.help.is_some() {
         return &[(&["←", "→"], "other pages"), (&["esc"], "close")];
     }
-    if app.picker.is_some() {
+    if let Some(picker) = &app.picker {
+        if matches!(
+            picker.rows.get(picker.selected),
+            Some(ThemeRow::Group { .. })
+        ) {
+            return &[
+                (&["↑", "↓"], "try"),
+                (&["enter"], "open"),
+                (&["/"], "find"),
+                (&["esc"], "cancel"),
+            ];
+        }
+        if picker.group.is_some() && picker.typing.is_none() {
+            return &[
+                (&["↑", "↓"], "try"),
+                (&["enter"], "keep"),
+                (&["/"], "find"),
+                (&["esc"], "groups"),
+            ];
+        }
         return &[
             (&["↑", "↓"], "try"),
             (&["/"], "find"),

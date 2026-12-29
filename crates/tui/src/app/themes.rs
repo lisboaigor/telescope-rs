@@ -6,7 +6,7 @@ use crate::action::{Action, Direction};
 use ratatui::layout::Position;
 
 use crate::popup::{self, Spot};
-use crate::state::dialogs::ThemePicker;
+use crate::state::dialogs::{ThemePicker, ThemeRow};
 use crate::state::{App, Effect};
 use crate::theme::file::{self, Entry, ThemeError};
 
@@ -24,21 +24,15 @@ pub fn start(app: App, folder: Option<&Path>, name: &str) -> Result<App, ThemeEr
     })
 }
 
-/// Opens the list with the themes just read, on the current one.
+/// Opens the list with the themes just read, on the group of the current one.
 #[must_use]
 pub fn receive(app: App, entries: Vec<Entry>) -> App {
     let is_current = |entry: &Entry| entry.name == app.theme_name && entry.theme.is_ok();
-    let selected = entries.iter().position(is_current);
-    let picker = ThemePicker {
-        selected: selected.unwrap_or(0),
-        all: entries.clone(),
-        entries,
-        typing: None,
-        before: app.theme,
-    };
+    let has_current = entries.iter().any(is_current);
+    let picker = ThemePicker::new(entries, &app.theme_name, app.theme);
     // Its file may have changed since it was read. Without it, nothing changes until the focus
     // moves.
-    let app = if selected.is_some() {
+    let app = if has_current {
         preview(app, &picker)
     } else {
         app
@@ -66,25 +60,42 @@ pub(super) fn update(mut app: App, action: Action) -> (App, Vec<Effect>) {
                 Action::SearchErase => typed.pop().map(|_| typed),
                 _ => Some(typed),
             };
-            picker.search(typing);
+            picker.search(typing, &app.theme_name);
             app = preview(app, &picker);
             0
         }
         Action::Back if picker.typing.is_some() => {
-            picker.search(None);
+            picker.search(None, &app.theme_name);
+            0
+        }
+        Action::Back | Action::Undo | Action::Move(Direction::Left) if picker.group.is_some() => {
+            picker.close();
+            app = preview(app, &picker);
+            0
+        }
+        Action::Enter | Action::Move(Direction::Right)
+            if matches!(
+                picker.rows.get(picker.selected),
+                Some(ThemeRow::Group { .. })
+            ) =>
+        {
+            picker.open(&app.theme_name);
+            app = preview(app, &picker);
             0
         }
         Action::Enter => {
-            let entry = picker.entries.get(picker.selected);
-            let Some(entry) = entry.filter(|entry| entry.theme.is_ok()) else {
+            let entry = picker.entry(picker.selected, &app.theme_name);
+            let Some(name) = entry
+                .filter(|entry| entry.theme.is_ok())
+                .map(|entry| entry.name.clone())
+            else {
                 app.picker = Some(picker);
                 return (app, Vec::new());
             };
             app = preview(app, &picker);
-            app.theme_name.clone_from(&entry.name);
-            app.notice = Some(format!("theme: {}", entry.name));
-            let save = Effect::SaveTheme(entry.name.clone());
-            return (app, vec![save]);
+            app.theme_name.clone_from(&name);
+            app.notice = Some(format!("theme: {name}"));
+            return (app, vec![Effect::SaveTheme(name)]);
         }
         Action::Back | Action::ShowThemes => {
             app.theme = picker.before;
@@ -106,7 +117,7 @@ pub(super) fn update(mut app: App, action: Action) -> (App, Vec<Effect>) {
     (app, Vec::new())
 }
 
-/// A click on a theme tries it, on the one in focus keeps it, and out of the list cancels.
+/// A click tries the row, on the one in focus keeps or opens it, and out of the list cancels.
 pub(super) fn click(mut app: App, pointer: Position) -> (App, Vec<Effect>) {
     let Some(mut picker) = app.picker.take() else {
         return (app, Vec::new());
@@ -114,12 +125,9 @@ pub(super) fn click(mut app: App, pointer: Position) -> (App, Vec<Effect>) {
     let is_inside = popup::themes(app.size, &picker).contains(pointer);
     let spot = popup::theme_rows(app.size, &picker).at(pointer);
     let action = match spot {
-        _ if !is_inside => {
-            picker.typing = None;
-            Some(Action::Back)
-        }
+        _ if !is_inside => Some(Action::ShowThemes),
         Some(Spot::Row(row)) if row == picker.selected => Some(Action::Enter),
-        Some(Spot::Row(row)) if picker.entries[row].theme.is_ok() => {
+        Some(Spot::Row(row)) if picker.is_usable(row) => {
             picker.selected = row;
             app = preview(app, &picker);
             None
@@ -135,11 +143,8 @@ pub(super) fn click(mut app: App, pointer: Position) -> (App, Vec<Effect>) {
 
 /// The screen with the colors of the row in focus.
 fn preview(app: App, picker: &ThemePicker) -> App {
-    match picker
-        .entries
-        .get(picker.selected)
-        .map(|entry| &entry.theme)
-    {
+    let entry = picker.entry(picker.selected, &app.theme_name);
+    match entry.map(|entry| &entry.theme) {
         Some(Ok(theme)) => App {
             theme: *theme,
             ..app

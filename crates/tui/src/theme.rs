@@ -4,6 +4,7 @@
 use ratatui::buffer::Buffer;
 use ratatui::style::Color;
 
+pub mod family;
 pub mod file;
 
 /// The color of everything on the screen. The keys of a theme file are these names, with `-`
