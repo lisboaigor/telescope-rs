@@ -12,7 +12,7 @@ use crate::keys::{self, Section};
 use crate::layout;
 use crate::panel::{Button, Frame, Panel, Part};
 use crate::state::SEARCH_RESULTS;
-use crate::state::dialogs::{Page, ThemePicker};
+use crate::state::dialogs::{Page, ThemePicker, Tone};
 
 /// Area of this size in the middle of `area`, or as large as it fits.
 #[must_use]
@@ -127,15 +127,21 @@ pub fn results(size: Size, found: usize) -> List {
 pub fn themes(size: Size, picker: &ThemePicker) -> Rect {
     let desk = layout::desk(size);
     let height = u16::try_from(picker.all.len()).unwrap_or(u16::MAX);
-    let height = height.saturating_add(2);
+    // The border, and the tabs with an empty row on each side of them.
+    let height = height.saturating_add(5);
     centered(desk, 52, height.min(desk.height.saturating_sub(2)))
 }
 
 /// The themes in sight.
 #[must_use]
 pub fn theme_rows(size: Size, picker: &ThemePicker) -> List {
-    let area = inside(themes(size, picker));
-    let count = picker.entries.len();
+    let inside = inside(themes(size, picker));
+    let area = Rect {
+        y: inside.y + 3,
+        height: inside.height.saturating_sub(3),
+        ..inside
+    };
+    let count = picker.rows.len();
     List {
         area,
         range: layout::around(count, picker.selected, usize::from(area.height)),
@@ -293,6 +299,12 @@ fn tabs<T: Copy>(area: Rect, all: &[T], name: fn(T) -> &'static str) -> Vec<(T, 
         (tab, place)
     });
     tabs.collect()
+}
+
+/// The kinds of theme, in the list that is at `area`.
+#[must_use]
+pub fn theme_tabs(area: Rect) -> Vec<(Tone, Rect)> {
+    tabs(area, &Tone::ALL, Tone::name)
 }
 
 /// The views of the git dialog, which is at `area`.

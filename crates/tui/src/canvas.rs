@@ -263,6 +263,37 @@ pub fn draw_space(buffer: &mut Buffer, area: Rect, few_colors: bool, theme: &The
     }
 }
 
+/// Columns on each side of a dot of the grid that have to be empty for it to stay.
+const ROOM_OF_A_DOT: u16 = 2;
+
+/// Takes out the dots of the grid that fell beside what was drawn over them, or on a surface such
+/// as a card: they would read as part of it. The first column of `area` has nothing but space.
+pub fn clear_crowded_dots(buffer: &mut Buffer, area: Rect, theme: &Theme) {
+    let area = area.intersection(buffer.area);
+    let is_dot = |cell: &ratatui::buffer::Cell| cell.symbol() == "·" && cell.fg == theme.grid;
+    let mut crowded = Vec::new();
+    for y in area.y..area.bottom() {
+        let space = buffer[(area.x, y)].bg;
+        for x in area.x..area.right() {
+            if !is_dot(&buffer[(x, y)]) {
+                continue;
+            }
+            let from = x.saturating_sub(ROOM_OF_A_DOT).max(area.x);
+            let to = x.saturating_add(ROOM_OF_A_DOT + 1).min(area.right());
+            let is_beside = (from..to).any(|x| {
+                let cell = &buffer[(x, y)];
+                cell.symbol() != " " && !is_dot(cell)
+            });
+            if is_beside || buffer[(x, y)].bg != space {
+                crowded.push((x, y));
+            }
+        }
+    }
+    for position in crowded {
+        buffer[position].set_symbol(" ");
+    }
+}
+
 /// Darkens a whole plane, so that what floats over it stands out.
 pub fn dim(buffer: &mut Buffer, area: Rect, theme: &Theme) {
     mix(buffer, area, theme.veil, 0.55);

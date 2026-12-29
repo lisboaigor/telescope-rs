@@ -10,7 +10,7 @@ use crate::canvas::{self, fit, fit_path, width, write};
 use crate::names;
 use crate::panel::Panel;
 use crate::popup;
-use crate::state::dialogs::{Page, ThemePicker};
+use crate::state::dialogs::{Page, ThemePicker, ThemeRow};
 use crate::state::{App, Search};
 use crate::theme::{self, Theme};
 
@@ -119,10 +119,21 @@ fn draw_themes(buffer: &mut Buffer, app: &App, picker: &ThemePicker) {
     let accents = theme.accents(app.few_colors);
     let title = match &picker.typing {
         Some(typed) => format!("Themes › {typed}█"),
-        None => "Themes".into(),
+        None => picker
+            .group
+            .as_ref()
+            .map_or_else(|| "Themes".into(), |group| format!("Themes › {group}")),
     };
     let inside = canvas::draw_window(buffer, area, &title, None, true, accents, theme);
-    let count = match (picker.entries.len(), picker.all.len()) {
+    let tabs = popup::theme_tabs(area).into_iter();
+    let tabs = tabs.map(|(tone, place)| (tone.name(), tone == picker.tone, place));
+    draw_tabs(buffer, tabs, theme);
+    let listed = picker.all.iter().filter(|entry| picker.has(entry)).count();
+    let themes = picker.rows.iter().map(|row| match row {
+        ThemeRow::Group { of, .. } => of.len(),
+        ThemeRow::Theme(_) => 1,
+    });
+    let count = match (themes.sum::<usize>(), listed) {
         (0, _) => " nothing found ".into(),
         (found, all) if found == all => format!(" {all} "),
         (found, all) => format!(" {found} of {all} "),
@@ -140,18 +151,26 @@ fn draw_themes(buffer: &mut Buffer, app: &App, picker: &ThemePicker) {
     let list = popup::theme_rows(app.size, picker);
     for index in list.range.clone() {
         let y = list.row_y(index);
-        let entry = &picker.entries[index];
-        let (color, detail) = match &entry.theme {
-            Err(_) => (theme.dim, ""),
-            Ok(_) if entry.is_own => (theme.text, "yours"),
-            Ok(_) => (theme.text, ""),
+        // A group shows the colors of one of its themes.
+        let Some(entry) = picker.entry(index, &app.theme_name) else {
+            continue;
+        };
+        let (label, detail) = match &picker.rows[index] {
+            ThemeRow::Group { name, of } => (name, format!("{:>3} ›", of.len())),
+            ThemeRow::Theme(_) if entry.is_own => (&entry.name, "yours".into()),
+            ThemeRow::Theme(_) => (&entry.name, String::new()),
+        };
+        let color = if entry.theme.is_ok() {
+            theme.text
+        } else {
+            theme.dim
         };
         let is_current = entry.name == app.theme_name;
-        let name = format!("{} {}", if is_current { "●" } else { " " }, entry.name);
+        let name = format!("{} {label}", if is_current { "●" } else { " " });
         let name = fit(&name, room.saturating_sub(SAMPLE + 8));
         write(buffer, x, y, &name, Style::new().fg(color));
         let end = x + room.saturating_sub(SAMPLE);
-        write(buffer, end.saturating_sub(7), y, detail, dim);
+        write(buffer, end.saturating_sub(7), y, &detail, dim);
         if index == picker.selected {
             light(buffer, inside, y, theme);
         }

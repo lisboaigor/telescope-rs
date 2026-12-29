@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 repository = "https://github.com/lisboaigor/telescope-rs"
 license = "MIT OR Apache-2.0"
@@ -18,8 +18,8 @@ expect_used = "deny"
 
 [workspace.dependencies]
 # Internal
-telescope-rs-core = { path = "crates/core", version = "0.1.1" }
-telescope-rs-editor = { path = "crates/editor", version = "0.1.1" }
+telescope-rs-core = { path = "crates/core", version = "0.1.2" }
+telescope-rs-editor = { path = "crates/editor", version = "0.1.2" }
 
 # Core
 ignore = "0.4.35"

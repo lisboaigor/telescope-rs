@@ -14,8 +14,8 @@ planes one above the other. There are four, from the deepest to the highest:
 
 1. **Space**: almost black blue, slightly lighter towards the bottom, with a faint grid
    of dots.
-2. **Stage**: rows, lines and cards. It has no frame, only lit corners (`┏━━`) and its title. Where
-   there are rows of text, the dots are not drawn.
+2. **Stage**: rows, lines and cards. It has no frame, only lit corners (`┏━━`) and its title. The dots of
+   the space show through it, away from the text and the cards.
 3. **Windows**: details, code, activity and, on the contents of a file, the list of the
    folder.
 4. **Overlay**: the search, the lists, the code dialog and the keys. The screen behind it
@@ -545,8 +545,13 @@ grew. It reads old versions, so it takes a while. `tscope trend` prints the same
 
 `T` lists the themes, those of the program and those of the user, over whatever is on the screen,
 also the code. Nothing darkens: the screen takes the colors of the theme in focus, to see it before
-choosing. They are many: `/` leaves only those with what is typed in the name, and `Esc` brings the
-others back. `Enter` keeps it for the next sessions and `Esc` goes back to the one before. Beside each
+choosing. The list has two tabs, `Dark` and `Light`, changed with `Tab` or a click: it opens on the
+kind of the current theme, so that walking through it never flashes the screen from one to the other.
+They are many, and many are variants of one package, so first comes the group: `gruvbox`,
+`github`, `catppuccin`, with how many it has, on the right. `Enter` or `→` opens it, and `Esc`, `←` or
+`Backspace` goes back to the groups. A theme with no other of its kind is in the first list. The group
+comes from the name: `gruvbox-mine` is with `gruvbox`. `/` looks in every group of the tab and leaves only the
+themes with what is typed in their names, and `Esc` brings the others back. `Enter` on a theme keeps it for the next sessions and `Esc` goes back to the one before. Beside each
 name there is a sample of its colors, and `yours` if it is a file of the user. A file with a mistake
 is in the list with the reason, and never in focus. Opening the list reads the files again, so
 whoever writes a theme sees it with `T`. The format is in [integrations](integrations.md#themes).
@@ -663,7 +668,7 @@ It is a Neovim on the same project, wherever the explorer runs, and VS Code insi
 | Tabs, `↑ more`, `↓ more`      | The other view, a page                                             |
 | Last row, and the `?` dialog  | What the key does. In the dialog, a key that does nothing where you were says so |
 | Row of the search or of a list | Goes there. On a count of hidden rows, shows them                 |
-| Theme                         | Tries it. On the one in focus, keeps it                            |
+| Theme, or group of themes     | Tries it. On the one in focus, keeps or opens it                   |
 | Changes of a commit           | On the name of a file, goes to it                                  |
 | Name in the details, entry of the folder | Goes there                                              |
 | Structure window              | Opens the code on that line, or goes to the file                   |

@@ -4,6 +4,7 @@
 use ratatui::buffer::Buffer;
 use ratatui::style::Color;
 
+pub mod family;
 pub mod file;
 
 /// The color of everything on the screen. The keys of a theme file are these names, with `-`
@@ -103,6 +104,17 @@ impl Default for Theme {
 const TINT: f64 = 0.2;
 
 impl Theme {
+    /// The background is light: the colors are for a lit screen.
+    #[must_use]
+    pub fn is_light(&self) -> bool {
+        let Color::Rgb(red, green, blue) = self.background else {
+            return false;
+        };
+        // How light each one looks, out of 10 000.
+        let light = 2126 * u32::from(red) + 7152 * u32::from(green) + 722 * u32::from(blue);
+        light > 128 * 10_000
+    }
+
     /// Color of a card on the heat map, by the share of `changes` in the most active one.
     #[must_use]
     pub fn heat(&self, changes: u32, hottest: u32) -> Color {

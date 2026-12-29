@@ -1586,7 +1586,7 @@ dependencies = [
 
 [[package]]
 name = "telescope-rs-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "ignore",
  "lsp-types",
@@ -1603,7 +1603,7 @@ dependencies = [
 
 [[package]]
 name = "telescope-rs-editor"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde_json",
  "telescope-rs-core",
@@ -1612,7 +1612,7 @@ dependencies = [
 
 [[package]]
 name = "telescope-rs-tui"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "clap",
  "ratatui",

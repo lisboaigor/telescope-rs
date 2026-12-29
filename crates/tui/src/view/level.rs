@@ -11,7 +11,7 @@ use telescope_rs_core::query::{self, LevelId, Levels, Neighbor, Place, Relation,
 
 use super::shell;
 use crate::axis::{self, Axis, Column, Row};
-use crate::canvas::{Lines, Weight, fit, fit_path, width, write};
+use crate::canvas::{self, Lines, Weight, fit, fit_path, width, write};
 use crate::state::{App, ColumnFocus};
 use crate::theme::Theme;
 use crate::{graph, names, selection};
@@ -36,11 +36,6 @@ pub fn draw(buffer: &mut Buffer, area: Rect, app: &App) {
         None => name.into(),
     };
     let inside = shell::draw_stage(buffer, area, &title, legend, &app.theme);
-    // Rows of text read better without the dots behind them.
-    let blank = " ".repeat(usize::from(inside.width));
-    for y in inside.y..inside.bottom() {
-        write(buffer, inside.x, y, &blank, Style::new());
-    }
     draw_path(buffer, &axis, levels, &app.theme);
     if let Some((text, area)) = &axis.pin {
         let color = match pin.map(|pin| pin.side) {
@@ -61,6 +56,7 @@ pub fn draw(buffer: &mut Buffer, area: Rect, app: &App) {
             };
             draw_strip(buffer, strip, &scene, focus);
         }
+        canvas::clear_crowded_dots(buffer, inside, &app.theme);
         return;
     }
     let held = pin.map(|pin| levels.holding(axis.open, pin.from, pin.side));
@@ -82,6 +78,7 @@ pub fn draw(buffer: &mut Buffer, area: Rect, app: &App) {
             selection::subject(app).unwrap_or(focus),
         );
     }
+    canvas::clear_crowded_dots(buffer, inside, &app.theme);
 }
 
 /// What every row needs.
