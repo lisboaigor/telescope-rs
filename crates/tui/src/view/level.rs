@@ -14,7 +14,7 @@ use crate::axis::{self, Axis, Column, Row};
 use crate::canvas::{Lines, Weight, fit, fit_path, width, write};
 use crate::state::{App, ColumnFocus};
 use crate::theme::Theme;
-use crate::{names, selection};
+use crate::{graph, names, selection};
 
 const LEGEND: &str = "▲ uses the focus   ▼ is used by it   ⇄ both";
 
@@ -25,12 +25,17 @@ pub fn draw(buffer: &mut Buffer, area: Rect, app: &App) {
     else {
         return;
     };
-    let title = match &app.lit {
-        Some(lit) => format!("Map · {}", lit.reason),
-        None if app.heat => "Map · heat".into(),
-        None => "Map".into(),
+    let graph = graph::graph(app);
+    let (name, legend) = match graph {
+        Some(_) => ("Graph", super::graph::LEGEND),
+        None => ("Map", LEGEND),
     };
-    let inside = shell::draw_stage(buffer, area, &title, LEGEND, &app.theme);
+    let title = match &app.lit {
+        Some(lit) => format!("{name} · {}", lit.reason),
+        None if app.heat => format!("{name} · heat"),
+        None => name.into(),
+    };
+    let inside = shell::draw_stage(buffer, area, &title, legend, &app.theme);
     // Rows of text read better without the dots behind them.
     let blank = " ".repeat(usize::from(inside.width));
     for y in inside.y..inside.bottom() {
@@ -43,6 +48,20 @@ pub fn draw(buffer: &mut Buffer, area: Rect, app: &App) {
             _ => app.theme.incoming,
         };
         write(buffer, area.x, area.y, text, Style::new().fg(color));
+    }
+    if let Some(graph) = graph {
+        super::graph::draw(buffer, app, project, &graph);
+        if let Some(strip) = axis.strip {
+            let scene = Scene {
+                app,
+                project,
+                levels,
+                hottest: None,
+                held: BTreeMap::new(),
+            };
+            draw_strip(buffer, strip, &scene, focus);
+        }
+        return;
     }
     let held = pin.map(|pin| levels.holding(axis.open, pin.from, pin.side));
     let scene = Scene {
@@ -270,18 +289,6 @@ fn draw_facts(
     taken
 }
 
-/// Strength of a link next to the strongest one of its list. With few imports in all of them
-/// there is nothing to tell apart.
-const fn weight(own: u32, strongest: u32) -> Weight {
-    if strongest >= 5 && own * 2 >= strongest {
-        Weight::Strong
-    } else if strongest >= 10 && own * 10 <= strongest {
-        Weight::Weak
-    } else {
-        Weight::Normal
-    }
-}
-
 fn draw_side(buffer: &mut Buffer, axis: &Axis, scene: &Scene<'_>, side: Side, at: ColumnFocus) {
     let (levels, theme) = (scene.levels, &scene.app.theme);
     let (column, title, color) = match side {
@@ -321,7 +328,7 @@ fn draw_side(buffer: &mut Buffer, axis: &Axis, scene: &Scene<'_>, side: Side, at
             continue;
         };
         let imports = neighbor.imports(side);
-        lines.weight = weight(imports, strongest);
+        lines.weight = Weight::relative(imports, strongest);
         match side {
             Side::Users => lines.horizontal(y, area.right(), trunk, line),
             Side::Used => lines.horizontal(y, trunk, area.x - 1, line),

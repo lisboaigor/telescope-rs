@@ -157,20 +157,14 @@ into sight. Where there is nothing to scroll, the wheel walks through the list.
 
 ### 1. A level (initial)
 
-![The project, with a module in focus, who uses it and what it uses](assets/screens/map.png)
-
-![Inside a module](assets/screens/module.png)
-
-![A file among what is beside it, in its folder](assets/screens/folder.png)
+![A file among what is beside it: who uses it on the left, what it uses on the right](assets/screens/rows.png)
 
 ![A link being followed, with the parts that hold it](assets/screens/link.png)
 
-![The heat map: changes of each part](assets/screens/heat.png)
-
-![A folder of a Python project](assets/screens/python.png)
-
 There is a single screen to walk through the project, at every level: the project, its areas, its modules,
-their folders and the files ([ADR 0009](adr/0009-one-screen-for-every-level.md)).
+their folders and the files ([ADR 0009](adr/0009-one-screen-for-every-level.md)). It starts as a
+[graph](#the-graph-of-a-level); `f` changes to rows. The path, the strip at the bottom and what counts are
+the same in both; the columns and how to move among them, below, are of the rows.
 
 - **On top, the path**, with what each step is below it. The last one is what is open.
 - **In the middle, what is inside** of it, one row each: the name and, on the right, how many files. What
@@ -223,6 +217,32 @@ What counts:
 - The details of a module start with what it says about itself: the description in its manifest, or else
   the first paragraph of its `README.md`, or of the `//!` of its main file. Then come the public names of
   the main file, after `offers`.
+
+### The graph of a level
+
+![The modules of the project as a graph](assets/screens/map.png)
+
+![A file of a folder, with the lines to who uses it and to what it uses](assets/screens/module.png)
+
+![A folder inside of another module](assets/screens/folder.png)
+
+![The heat map: changes of each part](assets/screens/heat.png)
+
+![A folder of a Python project, with long names](assets/screens/python.png)
+
+What is inside the open level is drawn as a graph. `f` changes to the rows, and `f` again brings the
+graph back
+([ADR 0010](adr/0010-the-graph-as-a-format.md)). The choice is kept for the next time, in `config.toml`.
+
+- One card for each part, in the same layers as the rows, from top to bottom, with the name
+  of each layer on the left. A card says how many files it has or, for a file, `▲` how many import it and
+  `▼` how many it imports; if it is linked to the focus, `▲ used N`, `▼ uses N` or `⇄ cycle N`; one step
+  further, `▲▲` or `▼▼ indirect`. Heat and lit files take the place of that.
+- Lines only from the focus, a trunk up and a trunk down. Thick from half of the strongest link on, and
+  dotted up to a tenth of it, as on the rows.
+- `← →` walks through the row of cards and `↑ ↓` to the closest one above or below. `Enter`, `Esc`,
+  `Backspace`, the path and the pin work as on the rows. There are no sides: to follow a link, `f`.
+- A drawing taller than the stage scrolls, with `↑ more` and `↓ more`; the wheel and `J K` look around.
 
 ### 2. The file by itself: imports and contents
 
@@ -583,7 +603,7 @@ their sections. Everything also works with the [mouse](#mouse).
 
 | Key                   | Action                                   | Where              |
 | --------------------- | ---------------------------------------- | ------------------ |
-| `← ↑ ↓ →`, `h j k l`  | Move the focus. On a level, `←` is who uses it and `→` what it uses | All |
+| `← ↑ ↓ →`, `h j k l`  | Move the focus. On the rows of a level, `←` is who uses it and `→` what it uses | All |
 | `Enter`               | Go in, follow the link or open           | All                |
 | `Esc`                 | Go out: of the side, of the level or of what is open | All    |
 | `Backspace`           | Undo the last step                       | All                |
@@ -597,6 +617,7 @@ their sections. Everything also works with the [mouse](#mouse).
 | `n` `p`               | Next, previous file                      | File               |
 | `Tab` `Shift+Tab`     | Next, previous folder                    | File               |
 | `]` `[`               | Next, previous module                    | File               |
+| `f`                   | A level as a graph or as rows            | Levels             |
 | `c`                   | Heat map                                 | Levels             |
 | `i` `u` `L` `z` `d`   | The [lists](#lists) about the project    | All                |
 | `x` `m`               | Blast radius and path                    | All                |

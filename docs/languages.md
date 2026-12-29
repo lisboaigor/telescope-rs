@@ -52,7 +52,7 @@ to = "module"
 | Table           | Fields                                                                           |
 | --------------- | -------------------------------------------------------------------------------- |
 | `text`          | How comments, strings and blocks look. A string mark of three letters, or `` ` ``, goes through several lines |
-| `[[declares]]`  | `kind` (`Module`, `Struct`, `Class`, `Enum`, `Interface`, `Impl`, `TypeAlias`, `Function`, `Method`, `Constant`), `pattern` with the group `name`, and `public`, searched in what `pattern` found. The first rule that finds a name wins. A function inside of a type becomes a method, and what is inside of a function is left out |
+| `[[declares]]`  | `kind` (`Module`, `Struct`, `Class`, `Enum`, `Interface`, `Impl`, `TypeAlias`, `Function`, `Method`, `Field`, `Constant`), `pattern` with the group `name`, and `public`, searched in what `pattern` found. The first rule that finds a name wins. A function inside of a type becomes a method, and what is inside of a function is left out |
 | `[[imports]]`   | `pattern` with the group `path` and, if they come apart, `names`; `to`; `separator`, `.` if not said; `inside`, to search only in its group `body` |
 | `library`       | The group `name` is the external library of an import that leads nowhere. What does not match, as the standard library, is not one |
 | `package`       | How files see each other without naming a file: below                             |

@@ -92,6 +92,8 @@ pub enum Action {
     FollowEditor,
     /// Turn the heat map on or off.
     ToggleHeat,
+    /// Switch the folders and files between rows and a graph.
+    ToggleGraph,
     /// Scan the project again.
     Rescan,
     /// Start searching.

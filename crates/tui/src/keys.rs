@@ -1,6 +1,7 @@
 //! What each key does, for whoever is looking for one: the few that matter now, on the last
 //! row, and all of them, in the keys dialog. The keys themselves are in [`crate::keymap`].
 
+use crate::selection;
 use crate::state::dialogs::Page;
 use crate::state::{App, Screen};
 
@@ -132,6 +133,7 @@ const EXPLORE: ([Section; 2], [Section; 2]) = (
             Place::Screen,
             &[
                 (&["t"], "map: where it is"),
+                (&["f"], "map: rows or graph"),
                 (&["g"], "imports, file by file"),
                 (&["s"], "contents"),
                 (&["v"], "code"),
@@ -491,6 +493,16 @@ pub fn bar(app: &App) -> Keys {
     match app.screen {
         Screen::Loading if app.failure.is_some() => &[(&["R"], "try again"), (&[":q"], "quit")],
         Screen::Loading => &[(&[":q"], "quit")],
+        Screen::Level { .. } if selection::is_graph(app) => &[
+            (&["enter"], "go in"),
+            (&["esc"], "go out"),
+            (&["backspace"], "undo"),
+            (&["f"], "rows"),
+            (&["/"], "search"),
+            (&["i"], "start"),
+            (&["G"], "git"),
+            (&[":q"], "quit"),
+        ],
         Screen::Level { .. } => &[
             (&["←"], "who uses"),
             (&["→"], "uses"),

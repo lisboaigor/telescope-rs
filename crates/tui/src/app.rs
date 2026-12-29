@@ -380,6 +380,17 @@ fn wheel(mut app: App, pointer: Position, is_down: bool) -> (App, Vec<Effect>) {
     apply(app, Action::Move(direction))
 }
 
+/// From rows to the graph and back. The graph has no sides, so the keys go to the middle.
+fn toggle_graph(mut app: App) -> App {
+    app.graph = !app.graph;
+    app.scroll = 0;
+    app.pending.push(Effect::SaveGraph(app.graph));
+    if let Screen::Level { at, .. } = &mut app.screen {
+        *at = ColumnFocus::Middle;
+    }
+    app
+}
+
 /// Looks around the graph without moving the focus.
 fn look(app: App, rows: i32) -> App {
     let Some(extent) = scroll::extent(&app) else {
@@ -416,6 +427,7 @@ fn update_screen(app: App, project: &Project, action: Action) -> App {
             look(app, if is_down { page } else { -page })
         }
         Action::Edge(is_end) => look(app, if is_end { i32::MAX / 2 } else { i32::MIN / 2 }),
+        Action::ToggleGraph => toggle_graph(app),
         Action::ToggleHeat => App {
             heat: !app.heat,
             ..app

@@ -31,6 +31,7 @@ pub mod columns;
 pub mod command;
 pub mod commit_graph;
 pub mod files;
+pub mod graph;
 mod host;
 pub mod keymap;
 pub mod keys;

@@ -51,14 +51,15 @@
 
 **Understand a project**
 
-- One screen from the whole project down to a file: who uses it on the left, what it uses on the right
+- One screen from the whole project down to a file, as a graph of cards with the links of the focus
+- `f` changes to rows, with who uses it on the left and what it uses on the right, and the choice is kept
 - Large projects open as a few areas, and a link you follow stays in sight on the way down
 - Layers in order, with the cycles marked, and the contents and code of each file one key apart
 - Where to start reading, what a change reaches and why there is a cycle
 - Heat map of what changes most, and what changes together without an import
 - Keys of Neovim in the code, symbols from a language server when there is one
 
-![Inside a module: the focus, who uses it and what it uses](docs/assets/screens/module.png)
+![The files of a folder as a graph, with the lines of the one in focus](docs/assets/screens/module.png)
 
 **Work with git**
 
@@ -175,10 +176,10 @@ request at GitHub.
 
 | Key     | What it does                              |
 | ------- | ----------------------------------------- |
-| `↑` `↓` | Goes through what is in the open level    |
-| `←` `→` | Goes to who uses it, or to what it uses   |
-| `enter` | Goes in, or follows the link              |
+| Arrows  | Walk among the cards of the open level    |
+| `enter` | Goes in                                   |
 | `esc`   | Goes out, and `backspace` undoes          |
+| `f`     | Graph or rows, where links are followed   |
 | `/`     | Searches modules, folders and files       |
 | `i`     | Says where to start reading               |
 | `v`     | Reads the code                            |

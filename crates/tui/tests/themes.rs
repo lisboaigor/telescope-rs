@@ -388,6 +388,21 @@ fn only_the_theme_changes_in_the_settings() {
     assert_eq!(left, 1);
 }
 
+#[test]
+fn the_format_is_kept_beside_the_theme() {
+    let file = create("themes-format", &[]).join("config.toml");
+    // The graph is how the program starts.
+    assert!(settings::graph(&file).unwrap());
+    settings::save_theme(&file, "nord").unwrap();
+    settings::save_graph(&file, true).unwrap();
+    settings::save_graph(&file, false).unwrap();
+    assert!(!settings::graph(&file).unwrap());
+    assert_eq!(settings::theme(&file).unwrap().as_deref(), Some("nord"));
+    assert_eq!(fs::read_to_string(&file).unwrap().lines().count(), 2);
+    fs::write(&file, "graph = 1\n").unwrap();
+    assert!(settings::graph(&file).is_err());
+}
+
 #[cfg(unix)]
 // A symbolic link needs a permission on Windows that a user does not have.
 #[cfg(unix)]

@@ -56,6 +56,9 @@ pub enum SettingsError {
     /// The theme is not a text.
     #[error("in {FILE}, `theme` must be a name between quotes")]
     NotAName,
+    /// The format is not a yes or a no.
+    #[error("in {FILE}, `graph` must be true or false")]
+    NotABool,
 }
 
 /// Name of the theme the user chose. `None` without the file, or if it does not say.
@@ -73,6 +76,18 @@ pub fn theme(file: &Path) -> Result<Option<String>, SettingsError> {
     }
 }
 
+/// Whether the levels are drawn as a graph: `true`, unless the user chose the rows.
+///
+/// # Errors
+///
+/// If the file exists and cannot be understood.
+pub fn graph(file: &Path) -> Result<bool, SettingsError> {
+    match parse(&read(file)?)?.get("graph") {
+        None => Ok(true),
+        Some(value) => value.as_bool().ok_or(SettingsError::NotABool),
+    }
+}
+
 /// Keeps the name of the theme. Everything else in the file stays as the user wrote it.
 ///
 /// # Errors
@@ -80,11 +95,30 @@ pub fn theme(file: &Path) -> Result<Option<String>, SettingsError> {
 /// If the file cannot be read, understood or written. One that cannot be understood is not
 /// overwritten.
 pub fn save_theme(file: &Path, name: &str) -> Result<(), SettingsError> {
+    save(file, "theme", name.into(), SettingsError::NotAName)
+}
+
+/// Keeps the format of the levels, as [`save_theme`] does with the theme.
+///
+/// # Errors
+///
+/// As those of [`save_theme`].
+pub fn save_graph(file: &Path, graph: bool) -> Result<(), SettingsError> {
+    save(file, "graph", graph.into(), SettingsError::NotABool)
+}
+
+/// Writes the line of `key`, in its place or before everything.
+fn save(
+    file: &Path,
+    key: &str,
+    value: toml::Value,
+    unwritten: SettingsError,
+) -> Result<(), SettingsError> {
     let old = read(file)?;
     parse(&old)?;
-    let line = format!("theme = {}", toml::Value::from(name));
-    let is_theme = |text: &str| {
-        let after = text.trim_start().strip_prefix("theme");
+    let line = format!("{key} = {value}");
+    let is_own = |text: &str| {
+        let after = text.trim_start().strip_prefix(key);
         after.is_some_and(|after| after.trim_start().starts_with('='))
     };
     let mut lines: Vec<&str> = old.lines().collect();
@@ -92,14 +126,14 @@ pub fn save_theme(file: &Path, name: &str) -> Result<(), SettingsError> {
     let mut own = lines
         .iter()
         .take_while(|text| !text.trim_start().starts_with('['));
-    match own.position(|text| is_theme(text)) {
+    match own.position(|text| is_own(text)) {
         Some(place) => lines[place] = &line,
         None => lines.insert(0, &line),
     }
     let new = lines.join("\n") + "\n";
     // The file may be written in a way that the lines above do not expect.
-    if parse(&new)?.get("theme").and_then(toml::Value::as_str) != Some(name) {
-        return Err(SettingsError::NotAName);
+    if parse(&new)?.get(key) != Some(&value) {
+        return Err(unwritten);
     }
     Ok(replace(file, new.as_bytes())?)
 }
