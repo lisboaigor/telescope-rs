@@ -98,7 +98,8 @@ The program is called `tscope`. Choose one way:
 | macOS, Linux            | [Homebrew](#homebrew)                                         |
 | Windows                 | [The ready package](#windows)                                 |
 | Any, with Rust          | [Cargo](#cargo), from [crates.io](https://crates.io/crates/telescope-rs-tui) |
-| Linux without Homebrew  | [The ready package](#package-for-linux-and-macos)             |
+| Debian, Ubuntu, Fedora  | [The `.deb` or `.rpm`](#debian-ubuntu-and-fedora)             |
+| Other Linux             | [The ready package](#package-for-linux-and-macos)             |
 
 ### Homebrew
 
@@ -122,9 +123,25 @@ downloaded instead, when the release has one for your system:
 cargo binstall telescope-rs-tui
 ```
 
+### Debian, Ubuntu and Fedora
+
+Download the file of your processor from the
+[latest release](https://github.com/lisboaigor/telescope-rs/releases/latest), and install it:
+
+```shell
+sudo apt install ./telescope-rs_*.deb      # Debian and Ubuntu
+sudo dnf install ./telescope-rs-*.rpm      # Fedora
+```
+
+They do not update by themselves. The languages to add are in `/usr/share/telescope-rs/languages`.
+
 ### Windows
 
-Download the `.zip` of the [latest release](https://github.com/lisboaigor/telescope-rs/releases/latest).
+Run the `setup.exe` of the [latest release](https://github.com/lisboaigor/telescope-rs/releases/latest):
+it installs for your user, without an administrator, and puts `tscope` in the `PATH`. It is not
+signed, so Windows asks before running it.
+
+Without an installer, download the `.zip` of the [latest release](https://github.com/lisboaigor/telescope-rs/releases/latest).
 Then, in PowerShell, in the folder where it is:
 
 ```powershell

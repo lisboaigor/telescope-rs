@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: LisboaIgor.TelescopeRs
+PackageVersion: @VERSION@
+PackageLocale: en-US
+Publisher: Igor Lisboa
+PackageName: telescope-rs
+PackageUrl: https://github.com/lisboaigor/telescope-rs
+License: MIT OR Apache-2.0
+ShortDescription: Explore and review code in your terminal
+Moniker: tscope
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

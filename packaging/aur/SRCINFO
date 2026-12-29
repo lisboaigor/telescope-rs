@@ -1,0 +1,22 @@
+pkgbase = telescope-rs-bin
+	pkgdesc = Explore and review code in your terminal
+	pkgver = @VERSION@
+	pkgrel = 1
+	url = https://github.com/lisboaigor/telescope-rs
+	arch = x86_64
+	arch = aarch64
+	license = MIT OR Apache-2.0
+	depends = gcc-libs
+	depends = glibc
+	optdepends = git: history and review
+	optdepends = github-cli: pull requests
+	provides = telescope-rs
+	conflicts = telescope-rs
+	options = !strip
+	options = !debug
+	source_x86_64 = https://github.com/lisboaigor/telescope-rs/releases/download/v@VERSION@/telescope-rs-v@VERSION@-x86_64-unknown-linux-gnu.tar.gz
+	sha256sums_x86_64 = @SHA_LINUX_X64@
+	source_aarch64 = https://github.com/lisboaigor/telescope-rs/releases/download/v@VERSION@/telescope-rs-v@VERSION@-aarch64-unknown-linux-gnu.tar.gz
+	sha256sums_aarch64 = @SHA_LINUX_ARM@
+
+pkgname = telescope-rs-bin
