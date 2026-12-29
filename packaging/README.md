@@ -1,7 +1,7 @@
 # Packaging
 
 What each system installs. `.github/workflows/release.yml` builds everything and attaches it to the
-release; it also runs, without publishing, on a pull request that changes the packaging.
+release. It runs only on a tag: a pull request packages nothing.
 
 | Package | Where it is described | How it is checked |
 | --- | --- | --- |

@@ -10,6 +10,11 @@ on:
 permissions:
   contents: read
 
+# On a pull request, a new push stops the run of the one before.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   check:
     strategy:
@@ -27,14 +32,16 @@ jobs:
           # To compare with the base of the pull request.
           fetch-depth: 0
       - run: rustup toolchain install stable --component clippy,rustfmt
+      # What gives the same answer on every system runs on a single one.
       - run: cargo fmt --all --check
+        if: runner.os == 'Linux'
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace --no-fail-fast
       - name: Rules of the project
+        if: runner.os == 'Linux'
         run: cargo run -q -- check .
       - name: Nothing new against the rules
-        if: github.event_name == 'pull_request'
-        shell: bash
+        if: runner.os == 'Linux' && github.event_name == 'pull_request'
         run: cargo run -q -- check --base "origin/$BASE" .
         env:
           BASE: ${{ github.base_ref }}

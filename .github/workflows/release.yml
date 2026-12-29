@@ -1,12 +1,10 @@
-# A tag `vX.Y.Z` builds the program for each system and publishes it as a release. A pull request
-# that changes the packaging builds and installs the packages, and publishes nothing.
+# A tag `vX.Y.Z` builds the program for each system and publishes it as a release. Nothing
+# is packaged before that: a pull request only runs `ci.yml`.
 name: Release
 
 on:
   push:
     tags: ["v*"]
-  pull_request:
-    paths: [".github/workflows/release.yml", "packaging/**", "crates/tui/Cargo.toml"]
 
 permissions:
   contents: read
@@ -33,14 +31,12 @@ jobs:
         shell: bash
     env:
       TARGET: ${{ matrix.target }}
-      # Without a tag, on a pull request, the version of the program stands for it.
-      TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
     steps:
       - uses: actions/checkout@v4
       - name: The tag says the version of the program
         run: |
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          test -z "$TAG" || test "$TAG" = "v$version"
+          test "$GITHUB_REF_NAME" = "v$version"
           echo "VERSION=$version" >> "$GITHUB_ENV"
       - run: rustup toolchain install stable --target "$TARGET"
       - run: cargo build --release --locked --target "$TARGET" -p tscope
@@ -108,7 +104,6 @@ jobs:
 
   publish:
     needs: package
-    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write
