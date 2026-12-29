@@ -1,0 +1,15 @@
+[package]
+name = "tscope-editor"
+description = "Opens files in the editor in use and asks where the cursor is."
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+tscope-core.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true

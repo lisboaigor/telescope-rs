@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/sonokai.toml
+# Author: sainnhe
+# License: MIT. See licenses/sonokai.txt
+
+text = "#e2e2e3"
+soft = "#b0b3ba"
+dim = "#7f8490"
+faint = "#58595e"
+focus = "#85d3f2"
+outgoing = "#e7c664"
+incoming = "#b39df3"
+cycle = "#fc5d7c"
+ok = "#9ed072"
+hottest = "#f39660"
+
+background = "#2c2e34"
+horizon = "#28292f"
+grid = "#424449"
+veil = "#18191d"
+window = "#26282d"
+card = "#363944"
+card-focus = "#414550"
+
+keyword = "#fc5d7c"
+comment = "#7f8490"
+string = "#e7c664"
+literal = "#b39df3"
+type = "#76cce0"
+function = "#9ed072"

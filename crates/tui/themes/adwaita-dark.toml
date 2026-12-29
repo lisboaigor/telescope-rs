@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/adwaita-dark.toml
+# Author: Mofiqul Islam
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#deddda"
+soft = "#aeadae"
+dim = "#7e7d83"
+faint = "#4b4a4c"
+focus = "#62a0ea"
+outgoing = "#f8e45c"
+incoming = "#c061cb"
+cycle = "#f66151"
+ok = "#8ff0a4"
+hottest = "#ff7800"
+
+background = "#1c1c1f"
+horizon = "#19191c"
+grid = "#333335"
+veil = "#0f0f11"
+window = "#18181b"
+card = "#36363a"
+card-focus = "#344964"
+
+keyword = "#ffa348"
+comment = "#7e7d83"
+string = "#5bc8af"
+literal = "#33b2a4"
+type = "#5bc8af"
+function = "#62a0ea"

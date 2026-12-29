@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/omicron_light.toml
+# Author: Ricardo Fernández Serrata
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#333333"
+soft = "#551a55"
+dim = "#770077"
+faint = "#c1c1c1"
+focus = "#0066aa"
+outgoing = "#777700"
+incoming = "#770077"
+cycle = "#f90000"
+ok = "#007700"
+hottest = "#441100"
+
+background = "#eeeeee"
+horizon = "#e8e8e8"
+grid = "#d8d8d8"
+veil = "#c3c3c3"
+window = "#e6e6e6"
+card = "#dddddd"
+card-focus = "#9dc0d7"
+
+keyword = "#333333"
+comment = "#770077"
+string = "#009532"
+literal = "#009532"
+type = "#333333"
+function = "#333333"

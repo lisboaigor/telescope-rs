@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/catppuccin_frappe.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c6d0f5"
+soft = "#adb6d8"
+dim = "#949cbb"
+faint = "#545970"
+focus = "#85c1dc"
+outgoing = "#e5c890"
+incoming = "#ca9ee6"
+cycle = "#e78284"
+ok = "#a6d189"
+hottest = "#ef9f76"
+
+background = "#303446"
+horizon = "#2b2f3f"
+grid = "#42475b"
+veil = "#1a1d27"
+window = "#292d3c"
+card = "#414559"
+card-focus = "#51576d"
+
+keyword = "#ca9ee6"
+comment = "#949cbb"
+string = "#a6d189"
+literal = "#ef9f76"
+type = "#e5c890"
+function = "#8caaee"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ashokai_evermoor.toml
+# Author: = "TeriyakiBomb"
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#f8fff8"
+soft = "#b2c8bf"
+dim = "#6c9286"
+faint = "#525d58"
+focus = "#7ac3ff"
+outgoing = "#fbc664"
+incoming = "#9983d7"
+cycle = "#ff5d5d"
+ok = "#7aea92"
+hottest = "#ff9647"
+
+background = "#1d2a26"
+horizon = "#1a2622"
+grid = "#37443f"
+veil = "#101715"
+window = "#192421"
+card = "#1e302a"
+card-focus = "#214037"
+
+keyword = "#7ac3ff"
+comment = "#6c9286"
+string = "#ff9647"
+literal = "#9983d7"
+type = "#9983d7"
+function = "#7aea92"

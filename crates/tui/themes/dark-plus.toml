@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/dark_plus.toml
+# Author: David Else
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d4d4d4"
+soft = "#9fb694"
+dim = "#6a9955"
+faint = "#4a4a4a"
+focus = "#1b81a8"
+outgoing = "#cca700"
+incoming = "#c586c0"
+cycle = "#f14c4c"
+ok = "#487e02"
+hottest = "#ce9178"
+
+background = "#1e1e1e"
+horizon = "#1b1b1b"
+grid = "#343434"
+veil = "#101010"
+window = "#1a1a1a"
+card = "#252526"
+card-focus = "#1d3d49"
+
+keyword = "#569cd6"
+comment = "#6a9955"
+string = "#ce9178"
+literal = "#b5cea8"
+type = "#4ec9b0"
+function = "#dcdcaa"

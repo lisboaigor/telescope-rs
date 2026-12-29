@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/everblush.toml
+# Author: Isotoxal
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#dadada"
+soft = "#a7aaab"
+dim = "#757a7b"
+faint = "#44494b"
+focus = "#67b0e8"
+outgoing = "#e5c76b"
+incoming = "#c47fd5"
+cycle = "#e57474"
+ok = "#8ccf7e"
+hottest = "#e59e70"
+
+background = "#141b1e"
+horizon = "#12181b"
+grid = "#2c3235"
+veil = "#0b0f10"
+window = "#11171a"
+card = "#2c3333"
+card-focus = "#304e63"
+
+keyword = "#67b0e8"
+comment = "#757a7b"
+string = "#8ccf7e"
+literal = "#e5c76b"
+type = "#e5c76b"
+function = "#e57474"

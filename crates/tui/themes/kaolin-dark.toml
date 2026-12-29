@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/kaolin-dark.toml
+# Author: thlsrms
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#adadb9"
+soft = "#898d94"
+dim = "#656c6e"
+faint = "#3c3c41"
+focus = "#4d9391"
+outgoing = "#dbac66"
+incoming = "#ab98b5"
+cycle = "#cd5c60"
+ok = "#6fb593"
+hottest = "#cd9575"
+
+background = "#18181b"
+horizon = "#161618"
+grid = "#2a2a2e"
+veil = "#0d0d0f"
+window = "#151517"
+card = "#222225"
+card-focus = "#2e403b"
+
+keyword = "#4d9391"
+comment = "#656c6e"
+string = "#4d9391"
+literal = "#80bcb6"
+type = "#cd9575"
+function = "#80bcb6"

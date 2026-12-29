@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/mellow.toml
+# Author: Rohit K Viswanath
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c9c7cd"
+soft = "#9f9ea7"
+dim = "#757581"
+faint = "#414043"
+focus = "#71c7e8"
+outgoing = "#d6b671"
+incoming = "#aca1cf"
+cycle = "#ffae9f"
+ok = "#9dc6ac"
+hottest = "#f0c5a9"
+
+background = "#161617"
+horizon = "#141415"
+grid = "#2b2b2d"
+veil = "#0c0c0d"
+window = "#131314"
+card = "#262627"
+card-focus = "#3e3e43"
+
+keyword = "#aca1cf"
+comment = "#757581"
+string = "#90b99f"
+literal = "#e29eca"
+type = "#b9aeda"
+function = "#c1c0d4"

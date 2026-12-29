@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/everforest_dark.toml
+# Author: CptPotato, basbebe
+# License: MIT. See licenses/everforest.txt
+
+text = "#d3c6aa"
+soft = "#acac9a"
+dim = "#859289"
+faint = "#555856"
+focus = "#6bbbda"
+outgoing = "#dbbc7f"
+incoming = "#d699b6"
+cycle = "#e67e80"
+ok = "#83c092"
+hottest = "#e69875"
+
+background = "#2d353b"
+horizon = "#293035"
+grid = "#414648"
+veil = "#191d20"
+window = "#272e33"
+card = "#343f44"
+card-focus = "#475258"
+
+keyword = "#e67e80"
+comment = "#859289"
+string = "#83c092"
+literal = "#d699b6"
+type = "#dbbc7f"
+function = "#a7c080"

@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/catppuccin_macchiato.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#cad3f5"
+soft = "#aeb6d6"
+dim = "#939ab7"
+faint = "#4c5067"
+focus = "#7dc4e4"
+outgoing = "#eed49f"
+incoming = "#c6a0f6"
+cycle = "#ed8796"
+ok = "#a6da95"
+hottest = "#f5a97f"
+
+background = "#24273a"
+horizon = "#202334"
+grid = "#383c50"
+veil = "#141520"
+window = "#1f2232"
+card = "#363a4f"
+card-focus = "#494d64"
+
+keyword = "#c6a0f6"
+comment = "#939ab7"
+string = "#a6da95"
+literal = "#f5a97f"
+type = "#eed49f"
+function = "#8aadf4"

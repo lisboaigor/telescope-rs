@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/nightfox.toml
+# Author: github.com/jhscheer
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#cdcecf"
+soft = "#a0a7b0"
+dim = "#738091"
+faint = "#444c56"
+focus = "#86abdc"
+outgoing = "#dbc074"
+incoming = "#9d79d6"
+cycle = "#ce617c"
+ok = "#81b29a"
+hottest = "#f4a261"
+
+background = "#192330"
+horizon = "#17202b"
+grid = "#2f3843"
+veil = "#0e131a"
+window = "#151e29"
+card = "#2b3b51"
+card-focus = "#3c5372"
+
+keyword = "#9d79d6"
+comment = "#738091"
+string = "#81b29a"
+literal = "#f4a261"
+type = "#dbc074"
+function = "#86abdc"

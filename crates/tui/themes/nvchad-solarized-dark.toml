@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/nvchad_solarized_dark.toml
+# Author: Uladzislau Hinko
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#93a1a1"
+soft = "#80969a"
+dim = "#587a82"
+faint = "#234750"
+focus = "#268bd2"
+outgoing = "#b58900"
+incoming = "#6c71c4"
+cycle = "#de3c39"
+ok = "#859900"
+hottest = "#cb4b16"
+
+background = "#002b36"
+horizon = "#002731"
+grid = "#123943"
+veil = "#00181e"
+window = "#00252e"
+card = "#0a3540"
+card-focus = "#1b4651"
+
+keyword = "#268bd2"
+comment = "#587a82"
+string = "#859900"
+literal = "#cb4b16"
+type = "#b58900"
+function = "#268bd2"

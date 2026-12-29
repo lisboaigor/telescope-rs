@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/monokai_aqua.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#f8f8f2"
+soft = "#c0beb0"
+dim = "#88846f"
+faint = "#595a54"
+focus = "#75beff"
+outgoing = "#cca700"
+incoming = "#ae81ff"
+cycle = "#f48771"
+ok = "#a6e22e"
+hottest = "#fd971f"
+
+background = "#272822"
+horizon = "#23241f"
+grid = "#40413b"
+veil = "#151613"
+window = "#22221d"
+card = "#1e1f1c"
+card-focus = "#575b61"
+
+keyword = "#f92672"
+comment = "#88846f"
+string = "#e6db74"
+literal = "#ae81ff"
+type = "#66d9ef"
+function = "#a6e22e"

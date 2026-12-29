@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ayu_evolve.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#bfbdb6"
+soft = "#8e9294"
+dim = "#5c6773"
+faint = "#2f2f2d"
+focus = "#59c2ff"
+outgoing = "#e6b450"
+incoming = "#d2a6ff"
+cycle = "#dd3e25"
+ok = "#aad94c"
+hottest = "#ff8732"
+
+background = "#020202"
+horizon = "#080808"
+grid = "#191818"
+veil = "#010101"
+window = "#0b0a0a"
+card = "#131312"
+card-focus = "#2d3640"
+
+keyword = "#ff8f40"
+comment = "#5c6773"
+string = "#aad94c"
+literal = "#d2a6ff"
+type = "#59c2ff"
+function = "#e6b450"

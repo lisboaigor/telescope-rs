@@ -1,0 +1,74 @@
+[package]
+name = "tscope"
+description = "Terminal UI of tscope."
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+repository.workspace = true
+readme = "README.md"
+
+[lints]
+workspace = true
+
+# `cargo binstall` takes the packages that `.github/workflows/release.yml` publishes.
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/tscope-v{ version }-{ target }.tar.gz"
+bin-dir = "tscope-v{ version }-{ target }/{ bin }{ binary-ext }"
+pkg-fmt = "tgz"
+
+[package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
+pkg-url = "{ repo }/releases/download/v{ version }/tscope-v{ version }-{ target }.zip"
+pkg-fmt = "zip"
+
+[[bin]]
+name = "tscope"
+path = "src/main.rs"
+
+[lib]
+name = "tscope_tui"
+path = "src/lib.rs"
+
+[dependencies]
+clap.workspace = true
+tscope-core.workspace = true
+tscope-editor.workspace = true
+# crossterm comes through `ratatui::crossterm`, so the versions cannot diverge.
+ratatui.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+toml.workspace = true
+
+# The `.deb` and the `.rpm` of the release. `.github/workflows/release.yml` builds them.
+[package.metadata.deb]
+name = "tscope"
+maintainer = "Igor Lisboa <lisboaigor@users.noreply.github.com>"
+copyright = "Igor Lisboa. MIT OR Apache-2.0"
+section = "devel"
+depends = "$auto"
+recommends = "git"
+extended-description = "Explore a software project at the macro level and review its changes, in the terminal."
+assets = [
+    ["target/release/tscope", "usr/bin/", "755"],
+    ["../../README.md", "usr/share/doc/tscope/", "644"],
+    ["../../LICENSE-MIT", "usr/share/doc/tscope/", "644"],
+    ["../../LICENSE-APACHE", "usr/share/doc/tscope/", "644"],
+    ["themes/licenses/*", "usr/share/doc/tscope/theme-licenses/", "644"],
+    ["../../languages/*", "usr/share/tscope/languages/", "644"],
+    ["../../themes-gpl/*.toml", "usr/share/tscope/themes-gpl/", "644"],
+    ["../../themes-gpl/README.md", "usr/share/tscope/themes-gpl/", "644"],
+    ["../../themes-gpl/licenses/*", "usr/share/tscope/themes-gpl/licenses/", "644"],
+]
+
+[package.metadata.generate-rpm]
+name = "tscope"
+assets = [
+    { source = "target/release/tscope", dest = "/usr/bin/tscope", mode = "755" },
+    { source = "README.md", dest = "/usr/share/doc/tscope/", mode = "644", doc = true },
+    { source = "LICENSE-MIT", dest = "/usr/share/licenses/tscope/", mode = "644" },
+    { source = "LICENSE-APACHE", dest = "/usr/share/licenses/tscope/", mode = "644" },
+    { source = "crates/tui/themes/licenses/*", dest = "/usr/share/licenses/tscope/themes/", mode = "644" },
+    { source = "languages/*", dest = "/usr/share/tscope/languages/", mode = "644" },
+    { source = "themes-gpl/*.toml", dest = "/usr/share/tscope/themes-gpl/", mode = "644" },
+    { source = "themes-gpl/README.md", dest = "/usr/share/tscope/themes-gpl/", mode = "644" },
+    { source = "themes-gpl/licenses/*", dest = "/usr/share/tscope/themes-gpl/licenses/", mode = "644" },
+]

@@ -1,0 +1,143 @@
+name = "C#"
+files = ["cs"]
+main = ["Program.cs", "Startup.cs"]
+library = '^(?:System(?:\.|$)|(?<name>\w+(?:\.\w+)?))'
+
+[text]
+line_comments = ["//"]
+block_comments = [["/*", "*/"]]
+strings = ['"""', '"', "'"]
+keywords = [
+  "abstract", "as", "async", "await", "base", "bool", "break", "byte", "case", "catch", "char",
+  "class", "closed", "const", "continue", "decimal", "default", "delegate", "do", "double", "else", "enum",
+  "event", "explicit", "extension", "extern", "finally", "fixed", "float", "for", "foreach", "get", "goto", "if",
+  "implicit", "in", "init", "int", "interface", "internal", "is", "lock", "long", "namespace", "new",
+  "object", "operator", "out", "override", "params", "partial", "private", "protected", "public",
+  "readonly", "record", "ref", "required", "return", "sealed", "set", "short", "sizeof", "static",
+  "string", "struct", "switch", "this", "throw", "try", "typeof", "uint", "ulong", "union", "unsafe",
+  "ushort", "using", "var", "virtual", "void", "volatile", "when", "where", "while", "with", "yield",
+]
+
+[[declares]]
+kind = "Module"
+pattern = '''^[ \t]*namespace[ \t]+(?<name>[\w.]+)'''
+
+[[declares]]
+kind = "Struct"
+pattern = '''^[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*(?:record[ \t]+)?struct[ \t]+(?<name>\w+)'''
+public = '\bpublic\b'
+
+# A union of C# 15.
+[[declares]]
+kind = "Struct"
+pattern = '''^[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*union[ \t]+(?<name>\w+)[ \t]*(?:<[^(){}=;\n]*>)?[ \t]*\('''
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Class"
+pattern = '''^[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*(?:record[ \t]+)?class[ \t]+(?<name>\w+)'''
+public = '\bpublic\b'
+
+# A capital letter, so that `record struct` is not a class named `struct`.
+[[declares]]
+kind = "Class"
+pattern = '''^[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*record[ \t]+(?<name>[A-Z_]\w*)'''
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Interface"
+pattern = '''^[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*interface[ \t]+(?<name>\w+)'''
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Enum"
+pattern = '''^[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*enum[ \t]+(?<name>\w+)'''
+public = '\bpublic\b'
+
+[[declares]]
+kind = "TypeAlias"
+pattern = '''^[ \t]*(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*delegate[ \t]+(?:\([^()\n]*\)|[\w.:]+(?:<[^{}=;\n]*>)?)(?:\?|\*|\[,*\])*[ \t]+(?<name>\w+)[ \t]*(?:<[^(){}=;\n]*>)?\('''
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Method"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*(?:(?:\([^()\n]*\)|[\w.:]+(?:<[^{}=;\n]*>)?)(?:\?|\*|\[,*\])*[ \t]+)?(?:(?:implicit|explicit)[ \t]+)?(?:[\w.]+(?:<[^(){}=;\n]*>)?\.)?(?<name>operator[ \t]+(?:checked[ \t]+)?[^\s(]+)[ \t]*\('''
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Method"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*(?:\([^()\n]*\)|[\w.:]+(?:<[^{}=;\n]*>)?)(?:\?|\*|\[,*\])*[ \t]+(?:[\w.]+(?:<[^(){}=;\n]*>)?\.)?(?<name>\w+)[ \t]*(?:<[^(){}=;\n]*>)?\('''
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Method"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:public|private|protected|internal)[ \t]+(?<name>[A-Z]\w*)[ \t]*\('''
+public = '\bpublic\b'
+
+# A constructor or a finalizer without an access modifier.
+[[declares]]
+kind = "Method"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:static[ \t]+)?~?(?<name>[A-Z]\w*)[ \t]*\([^()\n]*\)\s*(?:\{|:\s*(?:this|base)\b)'''
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Constant"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*const[ \t]+(?:\([^()\n]*\)|[\w.:]+(?:<[^{}=;\n]*>)?)(?:\?|\*|\[,*\])*[ \t]+(?<name>\w+)[ \t]*='''
+public = '\bpublic\b'
+
+# Fields, properties and events are one kind. What is inside of a method is left out.
+[[declares]]
+kind = "Field"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*event[ \t]+(?:\([^()\n]*\)|[\w.:]+(?:<[^{}=;\n]*>)?)(?:\?|\*|\[,*\])*[ \t]+(?:[\w.]+(?:<[^(){}=;\n]*>)?\.)?(?<name>\w+)'''
+public = '\bpublic\b'
+
+# An indexer.
+[[declares]]
+kind = "Field"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*(?:\([^()\n]*\)|[\w.:]+(?:<[^{}=;\n]*>)?)(?:\?|\*|\[,*\])*[ \t]+(?:[\w.]+(?:<[^(){}=;\n]*>)?\.)?(?<name>this)[ \t]*\['''
+public = '\bpublic\b'
+
+# A property, with accessors or with `=>`.
+[[declares]]
+kind = "Field"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)*(?:\([^()\n]*\)|[\w.:]+(?:<[^{}=;\n]*>)?)(?:\?|\*|\[,*\])*[ \t]+(?:[\w.]+(?:<[^(){}=;\n]*>)?\.)?(?<name>\w+)\s*\{\s*(?:\[[^\]\n]*\]\s*)?(?:(?:private|protected|internal)\s+)*(?:get|set|init)\b'''
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Field"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)+(?:\([^()\n]*\)|[\w.:]+(?:<[^{}=;\n]*>)?)(?:\?|\*|\[,*\])*[ \t]+(?<name>\w+)\s*=>'''
+public = '\bpublic\b'
+
+# A field has a modifier or a name such as `_total`: without that, it looks like a variable.
+[[declares]]
+kind = "Field"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:(?:public|private|protected|internal|file|static|readonly|volatile|required|new|unsafe|abstract|virtual|override|sealed|async|extern|partial|ref|fixed|closed)[ \t]+)+(?:\([^()\n]*\)|[\w.:]+(?:<[^{}=;\n]*>)?)(?:\?|\*|\[,*\])*[ \t]+(?<name>\w+)[ \t]*(?:;|,|\[|=(?:[^=>]|$))'''
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Field"
+pattern = '''^[ \t]+(?:\[[^\]\n]*\][ \t]*)*(?:\([^()\n]*\)|[\w.:]+(?:<[^{}=;\n]*>)?)(?:\?|\*|\[,*\])*[ \t]+(?<name>_\w+)[ \t]*(?:;|=(?:[^=>]|$))'''
+public = '\bpublic\b'
+
+[[imports]]
+pattern = '^[ \t]*(?:global[ \t]+)?using[ \t]+(?:static[ \t]+)?(?:\w+[ \t]*=[ \t]*)?(?<path>\w+(?:\.\w+)*)[ \t]*;'
+to = "package"
+
+# What is in the namespaces around it needs no `using`.
+[package]
+pattern = '^[ \t]*namespace[ \t]+(?<name>[\w.]+)'
+sees_parents = true
+
+# What the review of a change looks for.
+[review]
+test = '''\[(?:[\w.]+(?:\([^\n]*?\))?,[ \t]*)*(?:Fact|Theory|SkippableFact|SkippableTheory|Test|TestCase|TestCaseSource|TestMethod|DataTestMethod)\b(?:[^\n]*\n\s*\[)*[^\n]*?\n?\s*(?:(?:public|private|protected|internal|static|virtual|override|sealed|async|new)\s+)+[\w.<>\[\]?, ]*?[ \t](?<name>\w+)[ \t]*(?:<[^(\n]*>)?\('''
+check = '''\bAssert\w*(?:\.\w+)*(?:<[^(\n]*>)?\(|\.Should\w*\(|\bVerify\w*(?:<[^(\n]*>)?\(|\.(?:Did)?(?:Not)?Received?\w*\(|\bExpect\w*\('''
+weak_check = '''\bAssert\.(?:NotNull|IsNotNull|NotEmpty)\(|\.Should\(\)\.NotBeNull\w*\(|\.ShouldNotBeNull\w*\('''
+dropped_error = '''\bcatch\s*(?:\([^)]*\)\s*)?(?:when\s*\([^{]*\)\s*)?\{\s*\}'''
+harmless_error = '''\b(?:OperationCanceled|TaskCanceled|ObjectDisposed)Exception\b'''
+unwritten = '''\bnew\s+NotImplementedException\('''
+
+[[manifests]]
+file = "*.csproj"
+name = '<AssemblyName>(?<name>[^<$]+)'
+summary = '<Description>\s*(?<text>[^<\n]+)'

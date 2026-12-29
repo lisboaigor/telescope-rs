@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/seoul256-dark.toml
+# Author: EricHenry
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d0d0d0"
+soft = "#9aad9a"
+dim = "#638a63"
+faint = "#5e5e5e"
+focus = "#a6dbff"
+outgoing = "#d8af5f"
+incoming = "#8787af"
+cycle = "#e45353"
+ok = "#87af87"
+hottest = "#ff5f00"
+
+background = "#3a3a3a"
+horizon = "#343434"
+grid = "#4c4c4c"
+veil = "#202020"
+window = "#323232"
+card = "#303030"
+card-focus = "#005f5f"
+
+keyword = "#d75f87"
+comment = "#638a63"
+string = "#87afaf"
+literal = "#ffd787"
+type = "#d8af5f"
+function = "#d7d7af"

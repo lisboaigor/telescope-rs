@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/pop-dark.toml
+# Author: workingj
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#dedede"
+soft = "#bfc9c2"
+dim = "#a0b4a7"
+faint = "#646261"
+focus = "#6dd2fa"
+outgoing = "#fdc33b"
+incoming = "#dd4ddd"
+cycle = "#f96964"
+ok = "#4dd44d"
+hottest = "#ff9500"
+
+background = "#3e3b39"
+horizon = "#383533"
+grid = "#514f4d"
+veil = "#22201f"
+window = "#353331"
+card = "#2b2928"
+card-focus = "#4e6e7b"
+
+keyword = "#8deef9"
+comment = "#a0b4a7"
+string = "#73c48f"
+literal = "#f78c6c"
+type = "#f78c6c"
+function = "#8deef9"

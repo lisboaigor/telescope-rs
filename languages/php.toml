@@ -1,0 +1,51 @@
+name = "PHP"
+files = ["php"]
+main = ["index.php", "bootstrap.php"]
+library = '^\\?(?<name>\w+)\\'
+
+[text]
+line_comments = ["//", "# "]
+block_comments = [["/*", "*/"]]
+strings = ['"', "'"]
+keywords = [
+  "abstract", "and", "array", "as", "break", "callable", "case", "catch", "class", "clone", "const",
+  "continue", "declare", "default", "do", "echo", "else", "elseif", "enum", "extends", "final",
+  "finally", "fn", "for", "foreach", "function", "global", "if", "implements", "include",
+  "include_once", "instanceof", "interface", "isset", "match", "namespace", "new", "or", "private",
+  "protected", "public", "readonly", "require", "require_once", "return", "static", "switch",
+  "throw", "trait", "try", "unset", "use", "var", "while", "yield",
+]
+
+[[declares]]
+kind = "Interface"
+pattern = '^[ \t]*interface[ \t]+(?<name>\w+)'
+
+[[declares]]
+kind = "Enum"
+pattern = '^[ \t]*enum[ \t]+(?<name>\w+)'
+
+[[declares]]
+kind = "Class"
+pattern = '^[ \t]*(?:(?:abstract|final|readonly)[ \t]+)*(?:class|trait)[ \t]+(?<name>\w+)'
+
+[[declares]]
+kind = "Function"
+pattern = '^[ \t]*(?:(?:public|private|protected|static|abstract|final)[ \t]+)*function[ \t]+&?(?<name>\w+)'
+public = '^[ \t]*(?:public|static|abstract|final|function)\b'
+
+[[imports]]
+pattern = '^use[ \t]+(?:(?:function|const)[ \t]+)?(?<path>\\?\w+(?:\\\w+)*)(?:\\\{(?<names>[^}]*)\}|[ \t]+as[ \t]+\w+)?[ \t]*;'
+to = "package"
+separator = '\'
+
+[[imports]]
+pattern = '''(?-u:\b)(?:require|include)(?:_once)?(?-u:\b)[^;\n"']*["'](?<path>[^"'\n]+)["']'''
+to = "file"
+
+[package]
+pattern = '^[ \t]*namespace[ \t]+(?<name>[\w\\]+)'
+
+[[manifests]]
+file = "composer.json"
+name = '"name"[ \t]*:[ \t]*"(?<name>[^"]+)"'
+summary = '"description"[ \t]*:[ \t]*"(?<text>[^"]+)"'

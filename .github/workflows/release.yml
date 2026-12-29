@@ -1,0 +1,161 @@
+# A tag `vX.Y.Z` builds the program for each system and publishes it as a release. Nothing
+# is packaged before that: a pull request only runs `ci.yml`.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: check
+    strategy:
+      matrix:
+        include:
+          # The oldest Ubuntu of the runners, to ask for as old a glibc as possible.
+          - { os: ubuntu-22.04, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, target: aarch64-unknown-linux-gnu }
+          - { os: macos-latest, target: aarch64-apple-darwin }
+          - { os: macos-latest, target: x86_64-apple-darwin }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc }
+    runs-on: ${{ matrix.os }}
+    # PowerShell, the one of Windows, does not read `$TARGET`.
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag says the version of the program
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          test "$GITHUB_REF_NAME" = "v$version"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - run: rustup toolchain install stable --target "$TARGET"
+      - run: cargo build --release --locked --target "$TARGET" -p tscope
+      - name: Package
+        run: |
+          name="tscope-v$VERSION-$TARGET"
+          mkdir -p "dist/$name"
+          exe=""; case "$TARGET" in *windows*) exe=".exe";; esac
+          cp "target/$TARGET/release/tscope$exe" README.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
+          cp -R languages themes-gpl "dist/$name/"
+          cp -R crates/tui/themes/licenses "dist/$name/theme-licenses"
+          if [ -n "$exe" ]; then
+            (cd dist && 7z a "$name.zip" "$name")
+          else
+            tar -C dist -czf "dist/$name.tar.gz" "$name"
+          fi
+      - name: Package for Debian and Fedora
+        if: contains(matrix.target, 'linux')
+        run: |
+          cargo install cargo-deb cargo-generate-rpm --locked
+          cargo deb -p tscope --no-build --target "$TARGET" -o dist/
+          cargo generate-rpm -p crates/tui --target "$TARGET" -o dist/
+      - name: Install what was packaged, on Ubuntu and on Fedora
+        if: contains(matrix.target, 'linux')
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          tscope --help
+          docker run --rm -v "$PWD/dist:/dist:ro" fedora:latest sh -c 'dnf install -y /dist/*.rpm && tscope --help'
+      - name: Build and install the package of Arch
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: |
+          (cd dist && sha256sum "tscope-v$VERSION-$TARGET.tar.gz") > sums
+          # The one of the other processor is not built here.
+          echo "0000 tscope-v$VERSION-aarch64-unknown-linux-gnu.tar.gz" >> sums
+          echo "0000 tscope-v$VERSION-x86_64-pc-windows-msvc.zip" >> sums
+          packaging/generate.sh "$VERSION" sums arch
+          cp "dist/tscope-v$VERSION-$TARGET.tar.gz" arch/aur/
+          docker run --rm -v "$PWD/arch/aur:/aur" archlinux:base-devel sh -c '
+            useradd -m build && cp -r /aur /home/build/aur && chown -R build /home/build/aur &&
+            pacman -Sy --noconfirm &&
+            su build -c "cd ~/aur && makepkg --nodeps && makepkg --printsrcinfo > printed" &&
+            pacman -U --noconfirm /home/build/aur/*.pkg.tar.zst && tscope --help &&
+            diff /home/build/aur/printed /home/build/aur/.SRCINFO'
+      - name: Installer of Windows
+        if: contains(matrix.target, 'windows')
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $name = "tscope-v$env:VERSION-$env:TARGET"
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DVersion=$env:VERSION "/DSource=$PWD\dist\$name" "/DOut=$PWD\dist" packaging\windows\tscope.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Start-Process -Wait "dist\tscope-v$env:VERSION-x86_64-setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=$PWD\installed"
+          & .\installed\tscope.exe --help
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.deb
+            dist/*.rpm
+            dist/*.exe
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: sha256sum *.tar.gz *.zip *.deb *.rpm *.exe > SHA256SUMS
+        working-directory: dist
+      - name: What to send to the AUR and to winget
+        run: |
+          packaging/generate.sh "${GITHUB_REF_NAME#v}" dist/SHA256SUMS manifests
+          tar -C manifests -czf "dist/tscope-$GITHUB_REF_NAME-manifests.tar.gz" .
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "tscope $GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  # Publishes on crates.io what is not there yet, after the release, which `cargo binstall` needs.
+  # crates.io trusts this workflow, so no token is kept: see `packaging/README.md`.
+  crates:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which crates are missing
+        id: missing
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          missing=""
+          # In the order in which they depend on each other.
+          for crate in tscope-core tscope-editor tscope; do
+            status=$(curl -s -o /dev/null -w '%{http_code}' -A "$GITHUB_REPOSITORY" "https://crates.io/api/v1/crates/$crate/$version")
+            case "$status" in
+              200) echo "$crate $version is already there" ;;
+              404) missing="$missing -p $crate" ;;
+              *) echo "crates.io answered $status about $crate" >&2; exit 1 ;;
+            esac
+          done
+          echo "packages=$missing" >> "$GITHUB_OUTPUT"
+      - uses: rust-lang/crates-io-auth-action@v1
+        id: auth
+        if: steps.missing.outputs.packages != ''
+      - run: rustup toolchain install stable
+        if: steps.missing.outputs.packages != ''
+      - name: Publish
+        if: steps.missing.outputs.packages != ''
+        run: cargo publish --locked $PACKAGES
+        env:
+          PACKAGES: ${{ steps.missing.outputs.packages }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}

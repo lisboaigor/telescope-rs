@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/kinda_nvim.toml
+# License: MIT. See licenses/kinda-nvim.txt
+
+text = "#b6bfbc"
+soft = "#84959f"
+dim = "#526b82"
+faint = "#2c3c36"
+focus = "#6797c2"
+outgoing = "#b8a26c"
+incoming = "#9c59b2"
+cycle = "#c27280"
+ok = "#12b27d"
+hottest = "#cc5f29"
+
+background = "#00120c"
+horizon = "#00100b"
+grid = "#162721"
+veil = "#000a07"
+window = "#000f0a"
+card = "#001c13"
+card-focus = "#003624"
+
+keyword = "#9c59b2"
+comment = "#526b82"
+string = "#969e9b"
+literal = "#c27280"
+type = "#12b27d"
+function = "#6797c2"

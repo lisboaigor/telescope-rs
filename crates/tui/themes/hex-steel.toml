@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/hex_steel.toml
+# Author: portalsurfer
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#e4e4e4"
+soft = "#aea19f"
+dim = "#785d5a"
+faint = "#4d4e4b"
+focus = "#42baff"
+outgoing = "#ffbf00"
+incoming = "#d290ef"
+cycle = "#ff4000"
+ok = "#c9d400"
+hottest = "#f69c3c"
+
+background = "#1d1e1b"
+horizon = "#1a1b18"
+grid = "#353633"
+veil = "#10100f"
+window = "#191a17"
+card = "#0e0e0d"
+card-focus = "#2a5369"
+
+keyword = "#6e8789"
+comment = "#785d5a"
+string = "#6e8789"
+literal = "#f78c5e"
+type = "#9bc1bb"
+function = "#c3c3bd"

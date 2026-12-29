@@ -1,0 +1,108 @@
+# What most languages have in common, for the ones that nobody described.
+name = "basic"
+files = []
+main = ["main", "index", "app", "init"]
+
+[text]
+line_comments = ["//", "# ", "#!", "-- "]
+block_comments = [["/*", "*/"], ["<!--", "-->"], ["{-", "-}"]]
+strings = ['"""', '"', "'"]
+blocks = "indent"
+keywords = [
+  "abstract", "and", "as", "async", "await", "begin", "break", "case", "catch", "class", "const",
+  "continue", "data", "def", "default", "defer", "defmodule", "defp", "do", "elif", "else", "elsif",
+  "end", "enum", "except", "export", "extends", "extern", "final", "finally", "fn", "for", "foreach",
+  "from", "fun", "func", "function", "if", "implements", "import", "in", "include", "inline",
+  "instance", "interface", "is", "let", "local", "loop", "macro", "match", "mod", "module",
+  "mut", "namespace", "new", "not", "object", "of", "open", "or", "override", "package", "private",
+  "proc", "protected", "protocol", "pub", "public", "raise", "record", "repeat", "require", "return",
+  "sealed", "self", "static", "struct", "sub", "super", "switch", "template", "test", "then", "this",
+  "throw", "trait", "try", "type", "typedef", "union", "unless", "until", "use", "using", "val",
+  "var", "virtual", "void", "when", "where", "while", "with", "yield",
+]
+
+[[declares]]
+kind = "Module"
+pattern = '^[ \t]*(?:pub\s+|export\s+)?(?:defmodule|module|namespace)\s+(?<name>[A-Za-z_][\w.:]*)[ \t]*(?:do\b|\{|where\b|\(|$)'
+
+[[declares]]
+kind = "Class"
+pattern = '^[ \t]*(?:(?:pub|public|private|protected|internal|export|default|static|abstract|final|sealed|open|case|data|base|partial|implicit)\s+)*(?:class|object|mixin)\s+(?<name>[A-Za-z_]\w*)'
+
+[[declares]]
+kind = "Struct"
+pattern = '^[ \t]*(?:(?:pub|public|private|export|mutable|packed|extern)\s+)*(?:struct|record|message|table)\s+(?<name>[A-Za-z_]\w*)'
+
+[[declares]]
+kind = "Struct"
+pattern = '^[ \t]*(?:pub\s+)?const\s+(?<name>[A-Z]\w*)\s*=\s*(?:packed\s+|extern\s+)?(?:struct|union|enum)\b'
+
+[[declares]]
+kind = "Enum"
+pattern = '^[ \t]*(?:(?:pub|public|private|export)\s+)*enum\s+(?:class\s+)?(?<name>[A-Za-z_]\w*)'
+
+[[declares]]
+kind = "Interface"
+pattern = '^[ \t]*(?:(?:pub|public|private|export|sealed)\s+)*(?:interface|trait|protocol|defprotocol|service)\s+(?<name>[A-Za-z_][\w.]*)'
+
+[[declares]]
+kind = "TypeAlias"
+pattern = '^(?:pub\s+|export\s+|opaque\s+)?(?:type|typedef|newtype)\s+(?<name>[A-Za-z_]\w*)'
+
+[[declares]]
+kind = "Function"
+pattern = '^[ \t]*(?:(?:pub|public|private|protected|export|static|async|inline|override|final|local|extern|implicit|default|rec)\s+)*(?:fn|func|fun|function|def|defp|defmacro|proc|sub|method|rpc|macro)\s+(?<name>[A-Za-z_][\w.:]*[!?]?)'
+
+[[declares]]
+kind = "Function"
+pattern = '^(?<name>[A-Za-z_][\w-]*)[ \t]*\(\)[ \t]*\{'
+
+[[imports]]
+pattern = '''(?:(?-u:\b)import(?-u:\b)|(?-u:\b)from(?-u:\b)|(?-u:\b)require(?-u:\b)|(?-u:\b)include(?-u:\b)|(?-u:\b)export(?-u:\b)|(?-u:\b)part(?-u:\b)|(?-u:\b)load(?-u:\b)|(?-u:\b)source(?-u:\b)|^[ \t]*\.|@import|@use|@forward)[^\n"'=;]{0,40}?["'](?<path>[^"'\n]+)["']'''
+to = "guess"
+separator = "/"
+
+[[imports]]
+pattern = '^[ \t]*(?:source|\.)[ \t]+(?<path>[\w./-]+)'
+to = "guess"
+separator = "/"
+
+[[imports]]
+pattern = '^[ \t]*(?:pub\s+|open\s+)?(?:import|use|using|open|alias|require|include|from)[ \t]+(?:qualified\s+|static\s+|public\s+)?(?<path>[A-Za-z_][\w.:/]*\w)(?:\.?\{(?<names>[^}\n]*)\})?'
+to = "guess"
+separator = "."
+
+[[manifests]]
+file = "pyproject.toml"
+[[manifests]]
+file = "setup.py"
+[[manifests]]
+file = "go.mod"
+[[manifests]]
+file = "pom.xml"
+[[manifests]]
+file = "build.gradle"
+[[manifests]]
+file = "build.gradle.kts"
+[[manifests]]
+file = "*.csproj"
+[[manifests]]
+file = "*.fsproj"
+[[manifests]]
+file = "composer.json"
+[[manifests]]
+file = "*.gemspec"
+[[manifests]]
+file = "Package.swift"
+[[manifests]]
+file = "pubspec.yaml"
+[[manifests]]
+file = "mix.exs"
+[[manifests]]
+file = "build.zig"
+[[manifests]]
+file = "build.sbt"
+[[manifests]]
+file = "*.cabal"
+[[manifests]]
+file = "Project.toml"

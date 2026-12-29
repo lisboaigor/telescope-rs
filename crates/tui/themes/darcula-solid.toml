@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/darcula-solid.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d0d0d0"
+soft = "#a8a8a8"
+dim = "#808080"
+faint = "#494949"
+focus = "#6897bb"
+outgoing = "#ffd700"
+incoming = "#9876aa"
+cycle = "#cd3131"
+ok = "#32cd32"
+hottest = "#ff8c00"
+
+background = "#1f1f1f"
+horizon = "#1c1c1c"
+grid = "#343434"
+veil = "#111111"
+window = "#1b1b1b"
+card = "#101010"
+card-focus = "#104158"
+
+keyword = "#cc7832"
+comment = "#808080"
+string = "#629755"
+literal = "#6897bb"
+type = "#d0d0d0"
+function = "#eedd82"

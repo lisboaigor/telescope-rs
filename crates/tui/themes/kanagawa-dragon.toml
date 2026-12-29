@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/kanagawa-dragon.toml
+# Author: EricHenry
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c5c9c5"
+soft = "#9ca29c"
+dim = "#737c73"
+faint = "#424140"
+focus = "#658594"
+outgoing = "#dca561"
+incoming = "#957fb8"
+cycle = "#e92f2f"
+ok = "#76946a"
+hottest = "#ff9e3b"
+
+background = "#181616"
+horizon = "#161414"
+grid = "#2d2b2b"
+veil = "#0d0c0c"
+window = "#151313"
+card = "#223249"
+card-focus = "#323c41"
+
+keyword = "#8992a7"
+comment = "#737c73"
+string = "#8a9a7b"
+literal = "#a292a3"
+type = "#8ea4a2"
+function = "#8ba4b0"

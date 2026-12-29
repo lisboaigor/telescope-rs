@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/papercolor-dark.toml
+# Author: Soc Virnyl Estela
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d0d0d0"
+soft = "#a8a8a8"
+dim = "#808080"
+faint = "#474747"
+focus = "#5fafd7"
+outgoing = "#ffaf00"
+incoming = "#af87d7"
+cycle = "#c74c8f"
+ok = "#87d700"
+hottest = "#ff8700"
+
+background = "#1c1c1c"
+horizon = "#191919"
+grid = "#323232"
+veil = "#0f0f0f"
+window = "#181818"
+card = "#303030"
+card-focus = "#334e5c"
+
+keyword = "#afd700"
+comment = "#808080"
+string = "#d7af5f"
+literal = "#ff5faf"
+type = "#afd700"
+function = "#d0d0d0"

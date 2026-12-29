@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/tokyonight_day.toml
+# Author: Paul Graydon
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#3256ac"
+soft = "#4c6199"
+dim = "#747b9e"
+faint = "#b7c0d9"
+focus = "#078499"
+outgoing = "#8c6c3e"
+incoming = "#7847bd"
+cycle = "#c64343"
+ok = "#587539"
+hottest = "#b15c00"
+
+background = "#e1e2e7"
+horizon = "#dbdce1"
+grid = "#cdd2e2"
+veil = "#b8b9bd"
+window = "#d9dadf"
+card = "#d2d6e3"
+card-focus = "#afccd5"
+
+keyword = "#7847bd"
+comment = "#747b9e"
+string = "#587539"
+literal = "#b15c00"
+type = "#188092"
+function = "#2d7ae3"

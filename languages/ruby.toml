@@ -1,0 +1,51 @@
+name = "Ruby"
+files = ["rb", "rake", "Rakefile", "Gemfile"]
+main = ["main.rb", "application.rb"]
+library = '^(?:(?:English|base64|benchmark|bigdecimal|cgi|csv|date|delegate|digest|erb|etc|fileutils|find|forwardable|io|json|logger|monitor|net|open3|openssl|optparse|ostruct|pathname|pp|rbconfig|securerandom|set|socket|stringio|tempfile|time|timeout|uri|yaml)(?:/|$)|(?<name>[\w-]+))'
+
+[words]
+Function = "method"
+
+[text]
+line_comments = ["#"]
+block_comments = [["=begin", "=end"]]
+strings = ['"', "'"]
+blocks = "indent"
+keywords = [
+  "alias", "and", "begin", "break", "case", "class", "def", "do", "else", "elsif", "end", "ensure",
+  "extend", "for", "if", "in", "include", "module", "next", "not", "or", "private", "protected",
+  "public", "raise", "redo", "require", "require_relative", "rescue", "retry", "return", "self",
+  "super", "then", "undef", "unless", "until", "when", "while", "yield",
+]
+
+[[declares]]
+kind = "Module"
+pattern = '^[ \t]*module[ \t]+(?:\w+::)*(?<name>[A-Z]\w*)'
+
+[[declares]]
+kind = "Class"
+pattern = '^[ \t]*class[ \t]+(?:\w+::)*(?<name>[A-Z]\w*)'
+
+[[declares]]
+kind = "Function"
+pattern = '^[ \t]*(?:(?:private|protected|private_class_method)[ \t]+)?def[ \t]+(?:self\.)?(?<name>\w+[?!=]?)'
+public = '^[ \t]*def'
+
+[[declares]]
+kind = "Constant"
+pattern = '^[ \t]*(?<name>[A-Z][A-Z0-9_]+)[ \t]*='
+
+[[imports]]
+pattern = '''^[ \t]*require_relative[ \t(]+["'](?<path>[^"'\n]+)["']'''
+to = "file"
+
+[[imports]]
+pattern = '''^[ \t]*require[ \t(]+["'](?<path>[^"'\n]+)["']'''
+to = "file"
+
+# Rails and Zeitwerk load a constant by its name, without a `require`.
+[package]
+
+[[manifests]]
+file = "*.gemspec"
+summary = '''\.summary[ \t]*=[ \t]*["'](?<text>[^"'\n]+)'''

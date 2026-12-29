@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: LisboaIgor.Tscope
+PackageVersion: @VERSION@
+PackageLocale: en-US
+Publisher: Igor Lisboa
+PackageName: tscope
+PackageUrl: https://github.com/lisboaigor/tscope
+License: MIT OR Apache-2.0
+ShortDescription: Explore and review code in your terminal
+Moniker: tscope
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0

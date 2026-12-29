@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/vintage.toml
+# Author: rojebd
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c8c8c8"
+soft = "#a6a6a7"
+dim = "#848485"
+faint = "#484849"
+focus = "#a5c4d4"
+outgoing = "#ffcb69"
+incoming = "#b577b0"
+cycle = "#de6468"
+ok = "#537356"
+hottest = "#e8ac65"
+
+background = "#1f1f21"
+horizon = "#1c1c1e"
+grid = "#333335"
+veil = "#111112"
+window = "#1b1b1c"
+card = "#000000"
+card-focus = "#666666"
+
+keyword = "#a4a2b4"
+comment = "#c8c8c8"
+string = "#d6a560"
+literal = "#b577b0"
+type = "#efbe4c"
+function = "#d08c60"

@@ -1,0 +1,24 @@
+# What the review of a change looks for in the languages that are built in. The fields are those
+# of `[review]` in docs/languages.md.
+
+[rust]
+test = '''#\[(?:\w+::)*(?:test|rstest)\b[^\n]*\](?:\s*#\[[^\n]*\])*\s*(?:pub\s+)?(?:async\s+)?fn\s+(?<name>\w+)\s*\('''
+check = '''\b(?:debug_)?assert\w*!|\bpanic!|\bassert_\w+\('''
+weak_check = '''\bassert!\([^\n;]*\.is_(?:some|ok)\(\)\s*\)'''
+dropped_error = '''^[ \t]*let\s+_\s*=[^;]*;|^[ \t]*[\w.:]+\([^=;]*\)\s*\.ok\(\);'''
+# Writing to a text cannot fail, and nobody may be listening any more.
+harmless_error = '''\bwrite(?:ln)?!|\.send\(|\.try_send\(|\.join\(|\.set\(|=\s*&?\w+;'''
+unwritten = '''\b(?:todo|unimplemented)!\('''
+
+[typescript]
+test = '''\b(?:it|test|fit|xit|xtest)(?:\.\w+)*\((?<name>"\s*"),'''
+check = '''\bexpect\w*(?:\.\w+)*\(|\bassert\w*(?:\.\w+)*\(|\.should\b'''
+weak_check = '''\.(?:toBeDefined|toBeTruthy|not\.toBeNull|not\.toBeUndefined|not\.toThrow)\('''
+dropped_error = '''\bcatch\s*(?:\([^)]*\)\s*)?\{\s*\}|\.catch\(\s*(?:\(\w*\)|\w+)\s*=>\s*\{\s*\}\s*\)'''
+
+[javascript]
+test = '''\b(?:it|test|fit|xit|xtest)(?:\.\w+)*\((?<name>"\s*"),'''
+check = '''\bexpect\w*(?:\.\w+)*\(|\bassert\w*(?:\.\w+)*\(|\.should\b'''
+weak_check = '''\.(?:toBeDefined|toBeTruthy|not\.toBeNull|not\.toBeUndefined|not\.toThrow)\('''
+dropped_error = '''\bcatch\s*(?:\([^)]*\)\s*)?\{\s*\}|\.catch\(\s*(?:\(\w*\)|\w+)\s*=>\s*\{\s*\}\s*\)'''
+loose_calls = true

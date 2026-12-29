@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/monokai_soda.toml
+# Author: Jimmy Zelinskie
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#cfcfc2"
+soft = "#a2a090"
+dim = "#75715e"
+faint = "#454542"
+focus = "#66d9ef"
+outgoing = "#fd971f"
+incoming = "#ae81ff"
+cycle = "#f92a72"
+ok = "#a6e22e"
+hottest = "#fb6048"
+
+background = "#191919"
+horizon = "#171717"
+grid = "#2f2f2d"
+veil = "#0e0e0e"
+window = "#151515"
+card = "#292928"
+card-focus = "#444444"
+
+keyword = "#f92a72"
+comment = "#75715e"
+string = "#e6db74"
+literal = "#ae81ff"
+type = "#66d9ef"
+function = "#a6e22e"

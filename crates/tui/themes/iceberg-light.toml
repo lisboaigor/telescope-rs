@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/iceberg-light.toml
+# Author: Chromo-residuum-opec
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#33374d"
+soft = "#53576e"
+dim = "#747890"
+faint = "#bdbec7"
+focus = "#3a7a9a"
+outgoing = "#a86330"
+incoming = "#785ab5"
+cycle = "#be4b71"
+ok = "#597d35"
+hottest = "#ad6632"
+
+background = "#e9e9ed"
+horizon = "#e3e3e7"
+grid = "#d3d4da"
+veil = "#bfbfc2"
+window = "#e1e1e5"
+card = "#cccfe0"
+card-focus = "#aec3d1"
+
+keyword = "#2e539e"
+comment = "#747890"
+string = "#3c7d9e"
+literal = "#785ab5"
+type = "#2e539e"
+function = "#505695"

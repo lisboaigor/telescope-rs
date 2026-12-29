@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ingrid.toml
+# Author: Ingrid Rebecca Abraham
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#1f1e1e"
+soft = "#50565f"
+dim = "#818da0"
+faint = "#c9c7c8"
+focus = "#2472c8"
+outgoing = "#a48019"
+incoming = "#bc3fbc"
+cycle = "#d74e50"
+ok = "#798e4d"
+hottest = "#250e07"
+
+background = "#fffcfd"
+horizon = "#f9f6f7"
+grid = "#e4e1e2"
+veil = "#d1cfcf"
+window = "#f6f3f4"
+card = "#f3eae9"
+card-focus = "#b5cdeb"
+
+keyword = "#d74e50"
+comment = "#818da0"
+string = "#d74e50"
+literal = "#d74e50"
+type = "#818da0"
+function = "#6a938e"

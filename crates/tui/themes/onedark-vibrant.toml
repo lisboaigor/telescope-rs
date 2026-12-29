@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/onedark_vibrant.toml
+# Author: Based on M47E theme by Mhammed Talhaouy
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#e6efff"
+soft = "#d6e0f2"
+dim = "#c5d1e4"
+faint = "#565b65"
+focus = "#3fb8ff"
+outgoing = "#ffd93d"
+incoming = "#e455ff"
+cycle = "#ff6ba7"
+ok = "#6ee76e"
+hottest = "#ff9f40"
+
+background = "#282c34"
+horizon = "#24282f"
+grid = "#3f434c"
+veil = "#16181d"
+window = "#22262d"
+card = "#21252b"
+card-focus = "#305c79"
+
+keyword = "#ff6ba7"
+comment = "#c5d1e4"
+string = "#6ee76e"
+literal = "#ffd93d"
+type = "#ffd93d"
+function = "#3fb8ff"

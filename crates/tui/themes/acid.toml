@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/acid.toml
+# Author: zyrafal
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#e0e0e0"
+soft = "#a2a6aa"
+dim = "#646c74"
+faint = "#464d53"
+focus = "#80d0ff"
+outgoing = "#ffd080"
+incoming = "#f0b0ff"
+cycle = "#ff7070"
+ok = "#b0ff80"
+hottest = "#ffa060"
+
+background = "#161e26"
+horizon = "#141b22"
+grid = "#2e353c"
+veil = "#0c1015"
+window = "#131a21"
+card = "#1e262e"
+card-focus = "#303840"
+
+keyword = "#ff7070"
+comment = "#646c74"
+string = "#b0ff80"
+literal = "#80d0ff"
+type = "#80d0ff"
+function = "#ffd080"

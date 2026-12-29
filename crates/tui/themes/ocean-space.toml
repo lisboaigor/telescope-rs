@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ocean-space.toml
+# Author: mikastiv
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d5ced9"
+soft = "#a2a0a8"
+dim = "#6e7178"
+faint = "#3f3e48"
+focus = "#87d3f8"
+outgoing = "#f39c12"
+incoming = "#c74ded"
+cycle = "#e25822"
+ok = "#14b37d"
+hottest = "#ea7a1a"
+
+background = "#0f111a"
+horizon = "#0e0f17"
+grid = "#272831"
+veil = "#08090e"
+window = "#0d0f16"
+card = "#25293a"
+card-focus = "#414a5b"
+
+keyword = "#c74ded"
+comment = "#6e7178"
+string = "#14b37d"
+literal = "#f39c12"
+type = "#f39c12"
+function = "#f2f27a"

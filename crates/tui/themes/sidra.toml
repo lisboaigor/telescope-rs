@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/sidra.toml
+# Author: Md Atiquz Zaman
+# License: MIT, says its author. Helix: licenses/helix.txt
+
+text = "#d3d3d3"
+soft = "#9ba19e"
+dim = "#646f69"
+faint = "#4d4d4d"
+focus = "#a5c4d4"
+outgoing = "#efbe4c"
+incoming = "#c678dd"
+cycle = "#c95c56"
+ok = "#a9dc76"
+hottest = "#fc9867"
+
+background = "#232323"
+horizon = "#202020"
+grid = "#383838"
+veil = "#131313"
+window = "#1e1e1e"
+card = "#000000"
+card-focus = "#4f5a5f"
+
+keyword = "#d37a78"
+comment = "#646f69"
+string = "#a9dc76"
+literal = "#86c1b9"
+type = "#efbe4c"
+function = "#fad566"

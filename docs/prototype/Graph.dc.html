@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<title>Files of the module in the terminal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+body{margin:0;background:#050813}
+a{color:#56b6c2}a:hover{color:#8fd3dc}
+button{cursor:pointer}
+main:focus{outline:none}
+</style>
+</helmet>
+<main ref="{{ setRoot }}" tabindex="0" aria-label="Terminal interface. Arrows move, Enter opens, Esc goes back." onKeyDown="{{ onKey }}" onMouseDown="{{ keepFocus }}" style="width: 100%; height: 100vh; min-height: 560px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #050813; color: #dce7ff; font-family: 'JetBrains Mono', Menlo, Consolas, monospace; user-select: none">
+  <div data-screen="1" style="{{ screenStyle }}">
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="42">
+      <div style="height: 1.25em; white-space: pre"><sc-for list="{{ r.segs }}" as="s" hint-placeholder-count="1"><sc-if value="{{ s.go }}" hint-placeholder-val="{{ false }}"><button type="button" tabindex="-1" onClick="{{ s.go }}" style="{{ s.style }}">{{ s.text }}</button></sc-if><sc-if value="{{ s.plain }}" hint-placeholder-val="{{ true }}"><span style="{{ s.style }}">{{ s.text }}</span></sc-if></sc-for></div>
+    </sc-for>
+  </div>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+const LAYERS = ['Entries', 'Domain', 'Support', 'Base'];
+// folder: [files, commits in 90 days, external dependencies, internal dependencies]
+const M = {
+  web: { layer: 0, subs: { pages: [180, 140, { checkout: 34, catalog: 52, users: 18, ui: 90, search: 12 }, ['layout', 'state']], layout: [60, 22, { ui: 41 }, []], state: [45, 58, { 'api-client': 33, core: 14 }, []] } },
+  admin: { layer: 0, subs: { dashboards: [95, 31, { orders: 29, inventory: 17, ui: 44 }, ['forms']], forms: [70, 19, { catalog: 23, users: 16, ui: 38 }, []] } },
+  'mobile-api': { layer: 0, subs: { routes: [88, 77, { checkout: 19, catalog: 27, orders: 15, users: 12 }, ['middleware']], middleware: [24, 9, { core: 21, infra: 8 }, []] } },
+  workers: { layer: 0, subs: { jobs: [64, 26, { orders: 22, notifications: 18, inventory: 11, infra: 25 }, []], schedulers: [18, 4, { infra: 9, core: 6 }, ['jobs']] } },
+  checkout: { layer: 1, subs: { cart: [72, 96, { catalog: 21, inventory: 9, core: 25 }, ['pricing']], pricing: [58, 132, { catalog: 14, core: 19 }, []], flow: [40, 88, { payments: 24, orders: 17, 'api-client': 8 }, ['cart']] } },
+  catalog: { layer: 1, subs: { products: [130, 45, { search: 16, core: 40, infra: 18 }, []], categories: [44, 8, { core: 12 }, ['products']], media: [36, 11, { infra: 22 }, []] } },
+  orders: { layer: 1, subs: { lifecycle: [90, 67, { payments: 13, inventory: 15, notifications: 11, core: 28 }, []], invoices: [34, 14, { infra: 10, core: 9 }, ['lifecycle']] } },
+  payments: { layer: 1, subs: { gateways: [52, 39, { 'api-client': 26, core: 14 }, []], webhooks: [21, 51, { orders: 7, infra: 12 }, ['gateways']] } },
+  users: { layer: 1, subs: { auth: [48, 23, { core: 22, infra: 14 }, []], profile: [39, 12, { notifications: 6, core: 11 }, ['auth']] } },
+  search: { layer: 2, subs: { indexer: [33, 17, { infra: 19, core: 8 }, []], query: [27, 12, { infra: 11 }, ['indexer']] } },
+  inventory: { layer: 2, subs: { reservations: [41, 36, { infra: 16, core: 13 }, []], sync: [19, 8, { 'api-client': 12 }, ['reservations']] } },
+  notifications: { layer: 2, subs: { channels: [30, 10, { 'api-client': 9, infra: 13 }, []], templates: [55, 29, { core: 7 }, []] } },
+  'api-client': { layer: 3, subs: { http: [26, 6, { core: 15 }, []], generated: [210, 18, { core: 4 }, ['http']] } },
+  ui: { layer: 3, subs: { components: [240, 72, { core: 17 }, ['tokens']], tokens: [28, 15, {}, []] } },
+  core: { layer: 3, subs: { domain: [120, 33, {}, []], utils: [85, 21, {}, []] } },
+  infra: { layer: 3, subs: { database: [66, 14, { core: 18 }, []], queue: [29, 7, { core: 6 }, []], logging: [15, 3, {}, []] } }
+};
+const sum = (a) => a.reduce((x, y) => x + y, 0);
+const IDS = Object.keys(M);
+IDS.forEach((id) => {
+  const m = M[id];
+  m.files = sum(Object.values(m.subs).map((s) => s[0]));
+  m.churn = sum(Object.values(m.subs).map((s) => s[1]));
+  m.deps = {};
+  Object.values(m.subs).forEach((s) => Object.entries(s[2]).forEach(([d, n]) => { m.deps[d] = (m.deps[d] || 0) + n; }));
+});
+const usersOf = (id) => IDS.filter((k) => M[k].deps[id]);
+const CYCLES = [];
+IDS.forEach((a) => Object.keys(M[a].deps).forEach((b) => { if (a < b && M[b].deps[a]) CYCLES.push([a, b]); }));
+const inCycle = (a, b) => CYCLES.some((c) => c.includes(a) && c.includes(b));
+
+const COLS = 150, ROWS = 42, BW = 16, MAIN = 108;
+const C = { fg: '#dce7ff', dim: '#8595bd', faint: '#3a4c7a', cyan: '#4de3ff', yellow: '#ffcb6b', magenta: '#d79bff', red: '#ff6b81', green: '#7bf1b5', bg: '#050813' };
+// bits: cima 1, baixo 2, esquerda 4, direita 8
+const LINE = [' ', '│', '│', '│', '─', '┘', '┐', '┤', '─', '└', '┌', '├', '─', '┴', '┬', '┼'];
+const EDITOR_FILES = [['checkout', 'cart'], ['payments', 'gateways'], ['catalog', 'products'], ['core', 'domain'], ['web', 'pages']];
+
+// made-up files, in line with the counts of the modules
+const NAMES = {
+  'checkout/cart': ['index', 'cartStore', 'addItem', 'removeItem', 'cartTotals', 'CartPage', 'CartDrawer', 'useCart', 'cartApi', 'coupons'],
+  'checkout/pricing': ['index', 'calculatePrice', 'discounts', 'taxes', 'shipping', 'priceTable'],
+  'checkout/flow': ['index', 'CheckoutPage', 'steps', 'submitOrder', 'paymentStep', 'addressStep']
+};
+const WORDS = ['service', 'handler', 'types', 'repository', 'mapper', 'validator', 'client', 'config', 'events', 'helpers'];
+const LIST = {}, IMP = {}, BY = {};
+IDS.forEach((m) => Object.entries(M[m].subs).forEach(([s, info]) => {
+  const key = m + '/' + s;
+  const base = NAMES[key] || ['index', ...WORDS.map((w) => s.replace(/s$/, '') + w[0].toUpperCase() + w.slice(1))];
+  LIST[key] = Array.from({ length: info[0] }, (_, i) => key + '/' + (i < base.length ? base[i] : base[1 + (i % (base.length - 1))] + Math.floor(i / base.length + 1)) + '.ts');
+}));
+const link = (a, b) => {
+  if (a === b) return;
+  const to = IMP[a] || (IMP[a] = []);
+  if (to.includes(b)) return;
+  to.push(b);
+  (BY[b] || (BY[b] = [])).push(a);
+};
+IDS.forEach((m) => Object.entries(M[m].subs).forEach(([s, info]) => {
+  const files = LIST[m + '/' + s];
+  files.forEach((f, i) => { if (i) link(f, files[Math.floor((i - 1) / 3)]); });
+  Object.entries(info[2]).forEach(([d, n]) => {
+    const subs = Object.keys(M[d].subs);
+    for (let i = 0; i < n; i++) link(files[(i * 7 + 1) % files.length], LIST[d + '/' + subs[i % subs.length]][(i * 3) % 6]);
+  });
+  info[3].forEach((t) => { for (let i = 0; i < 6; i++) link(files[(i * 5 + 2) % files.length], LIST[m + '/' + t][i % 3]); });
+}));
+const folderOf = (f) => f.split('/').slice(0, 2).join('/');
+const nameOf = (f) => f.split('/')[2];
+
+// made-up symbols, in the shape documentSymbol would give
+const Pascal = (t) => t[0].toUpperCase() + t.slice(1);
+const symbolCache = {};
+function symbolsOf(f) {
+  if (symbolCache[f]) return symbolCache[f];
+  const base = nameOf(f).replace('.ts', '');
+  const out = [];
+  const add = (kind, name, depth, owner) => out.push({ kind, name, depth, owner });
+  if (base === 'index') {
+    const P = Pascal(f.split('/')[1]);
+    add('function', 'create' + P, 0);
+    add('function', 'register' + P, 0);
+    add('type', P + 'Config', 0);
+  } else if (f === 'checkout/cart/cartStore.ts') {
+    add('interface', 'CartState', 0);
+    add('field', 'items', 1, 'CartState');
+    add('field', 'coupon', 1, 'CartState');
+    add('class', 'CartStore', 0);
+    ['items', 'coupon'].forEach((n) => add('field', n, 1, 'CartStore'));
+    ['addItem', 'removeItem', 'applyCoupon', 'total'].forEach((n) => add('method', n, 1, 'CartStore'));
+    add('function', 'useCart', 0);
+  } else {
+    const P = Pascal(base);
+    add('interface', P + 'Port', 0);
+    add('field', 'id', 1, P + 'Port');
+    add('class', P, 0);
+    add('field', 'config', 1, P);
+    ['load', 'save', 'validate'].forEach((n) => add('method', n, 1, P));
+    add('function', 'create' + P, 0);
+  }
+  return (symbolCache[f] = out);
+}
+const callable = (s) => s.kind === 'method' || s.kind === 'function';
+const labelOf = (f, i) => { const s = symbolsOf(f)[i]; return (s.owner ? s.owner : nameOf(f).replace('.ts', '')) + '.' + s.name; };
+let graph = null;
+function calls() {
+  if (graph) return graph;
+  const out = {}, inn = {};
+  const call = (a, b) => {
+    if (a === b) return;
+    if ((out[a] || []).includes(b)) return;
+    (out[a] || (out[a] = [])).push(b);
+    (inn[b] || (inn[b] = [])).push(a);
+  };
+  const ids = (f) => symbolsOf(f).map((s, i) => (callable(s) ? f + '#' + i : null)).filter(Boolean);
+  Object.values(LIST).forEach((files) => files.forEach((f) => {
+    const own = ids(f);
+    (IMP[f] || []).forEach((to, j) => { const t = ids(to); call(own[j % own.length], t[j % t.length]); });
+    if (own.length > 2) call(own[0], own[2]);
+  }));
+  return (graph = { out, inn });
+}
+function relations(f, i) {
+  const list = symbolsOf(f), s = list[i];
+  const ref = (id) => { const [file, k] = id.split('#'); return { file, i: +k, label: labelOf(file, +k) }; };
+  const users = () => (BY[f] || []).map((file) => { const k = symbolsOf(file).findIndex(callable); return { file, i: k, label: labelOf(file, k) }; });
+  if (callable(s)) {
+    const g = calls();
+    return { up: '▲ Who calls', left: (g.inn[f + '#' + i] || []).map(ref), down: '▼ What it calls', right: (g.out[f + '#' + i] || []).map(ref), request: 'callHierarchy/incomingCalls' };
+  }
+  const find = (kind) => list.map((x, k) => ({ x, k })).filter(({ x }) => x.kind === kind).map(({ k }) => ({ file: f, i: k, label: list[k].name }));
+  if (s.kind === 'class') return { up: '▲ Used by', left: users(), down: '▼ Implements', right: find('interface'), request: 'textDocument/references' };
+  if (s.kind === 'field') {
+    const methods = list.map((x, k) => ({ x, k })).filter(({ x }) => x.owner === s.owner && x.kind === 'method').map(({ k }) => ({ file: f, i: k, label: labelOf(f, k) }));
+    return { up: '▲ Used at', left: methods, down: '▼ Depends on', right: [], request: 'textDocument/references' };
+  }
+  return { up: s.kind === 'interface' ? '▲ Implemented by' : '▲ Used by', left: s.kind === 'interface' ? find('class') : users(), down: '▼ Depends on', right: [], request: s.kind === 'interface' ? 'textDocument/implementation' : 'textDocument/references' };
+}
+
+const LW = 24, NW = 18, GAP = 3, SLOTS = 4;
+
+
+// ── stage: background, shadows, cards and floating windows ──
+const SURF = '#0e1830', SURF_ON = '#10304a', ROW_ON = '#173a56', KEY = '#182a4e';
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const mixCache = {};
+const mix = (a, b, t) => {
+  const key = a + b + t.toFixed(2);
+  if (mixCache[key]) return mixCache[key];
+  const A = rgb(a), B = rgb(b);
+  return (mixCache[key] = '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''));
+};
+const VOID = '#02030a';
+const skyAt = (y) => mix('#050813', '#0d1330', Math.round((y / ROWS) * 10) / 10);
+
+function stage(wins, state) {
+  const buf = Array.from({ length: ROWS }, (_, y) => Array.from({ length: COLS }, (_, x) => {
+    const dot = x % 6 === 3 && y % 3 === 1;
+    return { ch: dot ? '·' : ' ', fg: '#26345c', bg: skyAt(y), go: null };
+  }));
+  const queue = wins.map(() => ({ panel: null, ops: [], bottom: 0 }));
+  const raw = (x, y, text, fg, bg, go) => {
+    [...text].forEach((ch, i) => { const c = buf[y] && buf[y][x + i]; if (c) buf[y][x + i] = { ch, fg, bg: bg || c.bg, go }; });
+  };
+  const put = (x, y, text, fg = C.fg, bg = '', go = null) => {
+    const w = wins.findIndex((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h);
+    if (w < 0) return raw(x, y, text, fg, bg, go);
+    queue[w].ops.push([x - wins[w].x, y - wins[w].y, text, fg, bg, go]);
+    if (text.trim()) queue[w].bottom = Math.max(queue[w].bottom, y - wins[w].y);
+  };
+  const each = (x, y, w, h, fn) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (buf[j] && buf[j][i]) fn(buf[j][i], i, j); };
+  const shade = (x, y, w, h, t = 0.6) => each(x, y, w, h, (c) => { c.bg = mix(c.bg, VOID, t); c.fg = mix(c.fg, VOID, t); });
+  const shadow = (x, y, w, h, d = 1) => { shade(x + w, y + 1, d, h - 1); shade(x + d, y + h, w, 1); };
+  const fill = (x, y, w, h, bg) => each(x, y, w, h, (c) => { c.ch = ' '; c.bg = bg; c.go = null; });
+  const halo = (x, y, w, h, color) => {
+    each(x - 3, y - 1, w + 6, h + 2, (c, i, j) => {
+      const near = i >= x - 1 && i <= x + w && j >= y - 1 && j <= y + h;
+      c.bg = mix(c.bg, color, near ? 0.2 : 0.1);
+    });
+  };
+  const outline = (x, y, w, h, from, to, heavy, go = null) => {
+    const [tl, tr, bl, br, hz, vt] = heavy ? ['┏', '┓', '┗', '┛', '━', '┃'] : ['╭', '╮', '╰', '╯', '─', '│'];
+    for (let i = 0; i < w; i++) {
+      const color = from === to ? from : mix(from, to, Math.round((i / (w - 1)) * 6) / 6);
+      raw(x + i, y, i === 0 ? tl : i === w - 1 ? tr : hz, color, '', go);
+      raw(x + i, y + h - 1, i === 0 ? bl : i === w - 1 ? br : hz, color, '', go);
+    }
+    for (let j = 1; j < h - 1; j++) { raw(x, y + j, vt, from, '', go); raw(x + w - 1, y + j, vt, to, '', go); }
+  };
+  // card: raised surface, shadow and, in focus, a halo
+  const card = (x, y, w, h, color, on, go = null, lit = on) => {
+    if (on) halo(x, y, w, h, color);
+    else shadow(x, y, w, h);
+    fill(x, y, w, h, lit ? SURF_ON : SURF);
+    outline(x, y, w, h, color, color, on, go);
+  };
+  const sheet = (x, y, w, h) => { shadow(x, y, w, h); fill(x, y, w, h, SURF); };
+  // main area: only the corners, as a sight
+  const hud = (x, y, w, h, title) => {
+    [[x, y, '┏━━', 0], [x + w - 3, y, '━━┓', 0], [x, y + h - 1, '┗━━', 0], [x + w - 3, y + h - 1, '━━┛', 0]].forEach(([a, b, t]) => raw(a, b, t, '#3b6ea8', '', null));
+    raw(x + 4, y, title, C.cyan, '', null);
+  };
+  const windowAt = (x, y, w, h, title, tag, active) => {
+    shadow(x, y, w, h, 2);
+    if (active) halo(x, y, w, h, C.cyan);
+    fill(x, y, w, h, SURF);
+    outline(x, y, w, h, C.cyan, '#a56bff', active);
+    raw(x + 2, y, ' ' + title + ' ', active ? C.bg : C.fg, active ? C.cyan : '#23407a', null);
+    if (tag) raw(x + w - 5, y, ' ' + tag + ' ', C.cyan, KEY, null);
+  };
+  const frame = (x, y, w, h, title) => {
+    const i = wins.findIndex((r) => r.x === x && r.y === y);
+    if (i < 0) hud(x, y, w, h, title);
+    else queue[i].panel = title;
+  };
+  // draws the windows over everything, the active one last
+  const flush = () => {
+    const order = wins.map((_, i) => i).filter((i) => !state.hide[i] && queue[i].panel).sort((a, b) => (a === state.top) - (b === state.top));
+    state.rects = [];
+    order.forEach((i) => {
+      const r = wins[i], q = queue[i];
+      const h = r.tall ? r.h : Math.min(r.h, q.bottom + 3);
+      const x = Math.max(0, Math.min(COLS - r.w, r.x + state.pos[i][0])), y = Math.max(1, Math.min(ROWS - 3 - h, r.y + state.pos[i][1]));
+      windowAt(x, y, r.w, h, q.panel, String(i + 1), state.active === i);
+      q.ops.forEach(([dx, dy, ...rest]) => { if (dy < h - 1) raw(x + dx, y + dy, ...rest); });
+      state.rects.push({ i, x, y, w: r.w, h });
+    });
+  };
+  return { buf, put, raw, shade, shadow, fill, card, sheet, frame, windowAt, flush };
+}
+const freshWins = (n) => ({ pos: Array.from({ length: n }, () => [0, 0]), hide: Array(n).fill(false), active: null, top: 0, rects: [] });
+
+// window keys: a number shows or hides, w chooses, arrows move
+function windowKey(self, k) {
+  const w = self.state.wins, n = w.pos.length;
+  const set = (p) => { self.setState({ wins: { ...w, ...p } }); return true; };
+  if (/^[1-9]$/.test(k) && +k <= n) return set({ hide: w.hide.map((h, i) => (i === k - 1 ? !h : h)), active: w.active === k - 1 ? null : w.active });
+  if (k === '0') return set(freshWins(n));
+  if (k === 'w') {
+    let i = w.active === null ? 0 : w.active + 1;
+    while (i < n && w.hide[i]) i++;
+    return set(i < n ? { active: i, top: i } : { active: null });
+  }
+  if (w.active === null) return false;
+  if (k === 'Escape' || k === 'Enter') return set({ active: null });
+  const d = { ArrowLeft: [-3, 0], h: [-3, 0], ArrowRight: [3, 0], l: [3, 0], ArrowUp: [0, -1], k: [0, -1], ArrowDown: [0, 1], j: [0, 1] }[k];
+  if (!d) return false;
+  return moveWindow(self, w.active, d[0], d[1]);
+}
+// starts where the window is on screen, not to pile up past the edge
+function moveWindow(self, i, dx, dy) {
+  const w = self.state.wins, r = w.rects.find((q) => q.i === i), home = self.wins[i];
+  if (!r) return false;
+  const x = Math.max(0, Math.min(COLS - r.w, r.x + dx)), y = Math.max(1, Math.min(ROWS - 3 - r.h, r.y + dy));
+  self.setState({ wins: { ...w, top: i, pos: w.pos.map((p, j) => (j === i ? [x - home.x, y - home.y] : p)) } });
+  return true;
+}
+// drag by the title bar
+function dragWindow(self, e) {
+  const screen = self.root && self.root.querySelector('[data-screen]');
+  if (!screen) return;
+  const cell = (ev) => { const b = screen.getBoundingClientRect(); return [Math.floor(((ev.clientX - b.left) / b.width) * COLS), Math.floor(((ev.clientY - b.top) / b.height) * ROWS)]; };
+  let [px, py] = cell(e);
+  const hit = [...self.state.wins.rects].reverse().find((r) => px >= r.x && px < r.x + r.w && py >= r.y && py < r.y + r.h);
+  if (!hit || py !== hit.y) return;
+  const doc = self.root.ownerDocument;
+  const move = (ev) => { const [x, y] = cell(ev); if (x !== px || y !== py) { moveWindow(self, hit.i, x - px, y - py); px = x; py = y; } };
+  const up = () => { doc.removeEventListener('mousemove', move); doc.removeEventListener('mouseup', up); };
+  doc.addEventListener('mousemove', move);
+  doc.addEventListener('mouseup', up);
+}
+
+class Component extends DCLogic {
+  wins = [{ x: 109, y: 1, w: 40, h: 28 }, { x: 109, y: 29, w: 40, h: 10 }, { x: 0, y: 1, w: 24, h: 38, tall: true }];
+  state = { wins: freshWins(3), view: 'imports', sym: 0, mod: 'checkout', file: 'checkout/cart/cartStore.ts', row: 1, at: 0, page: [0, 0, 0], past: [], size: { w: 1440, h: 900 }, log: ['✓ connected to the Neovim socket', '· waiting for events'] };
+
+  setRoot = (el) => {
+    if (!el || el === this.root) return;
+    if (this.ro) this.ro.disconnect();
+    this.root = el;
+    this.ro = new ResizeObserver(() => this.setState({ size: { w: el.clientWidth, h: el.clientHeight } }));
+    this.ro.observe(el);
+    el.focus({ preventScroll: true });
+  };
+  componentWillUnmount() { if (this.ro) this.ro.disconnect(); }
+  keepFocus = (e) => { e.preventDefault(); this.root.focus({ preventScroll: true }); dragWindow(this, e); };
+  say(line) { this.setState((s) => ({ log: [...s.log, line].slice(-6) })); }
+
+  center(f, remember = true) {
+    this.setState((s) => ({ file: f, mod: f.split('/')[0], row: 1, at: 0, page: [0, 0, 0], sym: 0, past: remember && f !== s.file ? [...s.past, s.file] : s.past }));
+  }
+  back() {
+    const { past } = this.state;
+    if (!past.length) return;
+    this.center(past[past.length - 1], false);
+    this.setState({ past: past.slice(0, -1) });
+  }
+  // one-row boxes: up to 4; with more, 3 and a "+N" box that turns the page
+  slots(row) {
+    const { file, page } = this.state;
+    const all = (row === 0 ? BY[file] : IMP[file]) || [];
+    if (all.length <= SLOTS) return all.map((f) => ({ f }));
+    const per = SLOTS - 1;
+    const start = (page[row] * per) % (Math.ceil(all.length / per) * per);
+    const shown = all.slice(start, start + per).map((f) => ({ f }));
+    return [...shown, { more: all.length - shown.length }];
+  }
+  activate(row, at) {
+    if (row === 1) return this.say('→ open src/' + this.state.file);
+    const item = this.slots(row)[at];
+    if (!item) return;
+    if (item.f) return this.center(item.f);
+    this.setState((s) => ({ row, at: 0, page: s.page.map((p, i) => (i === row ? p + 1 : p)) }));
+  }
+  step(dx, dy) {
+    const { row, at } = this.state;
+    if (dx) {
+      if (row === 1) return;
+      const n = this.slots(row).length;
+      return this.setState({ at: (at + dx + n) % n });
+    }
+    const next = row + dy;
+    if (next < 0 || next > 2 || (next !== 1 && !this.slots(next).length)) return;
+    this.setState({ row: next, at: next === 1 ? 0 : Math.min(at || 0, this.slots(next).length - 1) });
+  }
+  sibling(d) {
+    const { file } = this.state;
+    const list = LIST[folderOf(file)];
+    this.center(list[(list.indexOf(file) + d + list.length) % list.length], false);
+  }
+  folder(d) {
+    const { mod, file } = this.state;
+    const subs = Object.keys(M[mod].subs);
+    const i = (subs.indexOf(file.split('/')[1]) + d + subs.length) % subs.length;
+    this.center(LIST[mod + '/' + subs[i]][0]);
+  }
+  module(d) {
+    const id = IDS[(IDS.indexOf(this.state.mod) + d + IDS.length) % IDS.length];
+    this.center(LIST[id + '/' + Object.keys(M[id].subs)[0]][0]);
+  }
+  // grouped symbols: each top type or function with its members
+  groupsOf(f) {
+    const groups = [];
+    symbolsOf(f).forEach((s, i) => { if (s.depth) groups[groups.length - 1].push(i); else groups.push([i]); });
+    return groups;
+  }
+  show(view) { this.setState({ view, row: 1, at: 0, sym: 0 }); if (view === 'content') this.say('→ textDocument/documentSymbol'); }
+  treeStep(dx, dy) {
+    if (dy) return this.sibling(dy);
+    const { mod, file } = this.state;
+    const subs = Object.keys(M[mod].subs);
+    const [, s] = file.split('/');
+    const next = subs[(subs.indexOf(s) + dx + subs.length) % subs.length];
+    const list = LIST[mod + '/' + next];
+    this.center(list[Math.min(LIST[folderOf(file)].indexOf(file), list.length - 1)], false);
+  }
+  contentStep(dx, dy) {
+    const { file, sym } = this.state;
+    const groups = this.groupsOf(file);
+    const g = groups.findIndex((x) => x.includes(sym));
+    const j = groups[g].indexOf(sym);
+    const to = dx ? groups[(g + dx + groups.length) % groups.length][0] : groups[g][Math.max(0, Math.min(groups[g].length - 1, j + dy))];
+    this.setState({ sym: to });
+  }
+  openSymbol() { this.say('→ open src/' + this.state.file + ':' + (this.state.sym * 4 + 3)); }
+  onKey = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Tab') return;
+    if (windowKey(this, e.key)) { e.preventDefault(); return; }
+    const view = this.state.view;
+    const go = (dx, dy) => (view === 'tree' ? this.treeStep(dx, dy) : view === 'content' ? this.contentStep(dx, dy) : this.step(dx, dy));
+    const map = {
+      ArrowLeft: () => go(-1, 0), h: () => go(-1, 0),
+      ArrowRight: () => go(1, 0), l: () => go(1, 0),
+      ArrowUp: () => go(0, -1), k: () => go(0, -1),
+      ArrowDown: () => go(0, 1), j: () => go(0, 1),
+      Enter: () => (view === 'tree' ? this.show('content') : view === 'content' ? this.openSymbol() : this.activate(this.state.row, this.state.at)),
+      g: () => this.show('imports'), t: () => this.show('tree'), s: () => this.show('content'),
+      o: () => this.say('→ open src/' + this.state.file),
+      Escape: () => (view === 'imports' ? this.back() : this.show('imports')), Backspace: () => (view === 'imports' ? this.back() : this.show('imports')),
+      n: () => this.sibling(1), p: () => this.sibling(-1),
+      f: () => this.folder(1), ']': () => this.module(1), '[': () => this.module(-1)
+    };
+    if (map[e.key]) { e.preventDefault(); map[e.key](); }
+  };
+
+  renderVals() {
+    const { mod, file, row, at, size, view, sym } = this.state;
+    const { buf, put, raw, shade, fill, card, sheet, frame, windowAt, flush } = stage(this.wins, this.state.wins);
+    const fit = (t, n) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+    const tail = (t, n) => (t.length > n ? '…' + t.slice(t.length - n + 1) : t);
+    const center = (t, n) => { const s = fit(t, n); const l = Math.floor((n - s.length) / 2); return ' '.repeat(l) + s + ' '.repeat(n - l - s.length); };
+    const folder = folderOf(file);
+    const by = BY[file] || [], imp = IMP[file] || [];
+    const stem = (f) => nameOf(f).replace('.ts', '');
+
+    fill(0, 0, COLS, 1, '#0a1226');
+    put(0, 0, ' ◆ project-explorer ', C.bg, C.cyan);
+    put(22, 0, ['shop-platform', ...file.split('/')].join(' › '), C.fg);
+    put(80, 0, M[mod].files + ' files in the module · made up', C.dim);
+    put(COLS - 27, 0, ' ● nvim connected (simul.) ', C.green);
+
+    // narrow column: only to choose the file in the center
+    frame(0, 1, LW, ROWS - 4, folder.split('/')[1] + '/');
+    const files = LIST[folder];
+    const here = files.indexOf(file);
+    const H = ROWS - 8;
+    const start = Math.max(0, Math.min(here - Math.floor(H / 2), files.length - H));
+    if (start > 0) put(2, 2, '↑ ' + start + ' above', C.dim);
+    files.slice(start, start + H).forEach((f, i) => {
+      put(1, 3 + i, (' ' + fit(stem(f), LW - 4)).padEnd(LW - 2), f === file ? C.cyan : C.dim, f === file ? ROW_ON : '', () => this.center(f));
+    });
+    if (files.length > start + H) put(2, 3 + H, '↓ ' + (files.length - start - H) + ' below', C.dim);
+
+    // grafo
+    const GX = LW, GW = MAIN - LW, mid = GX + Math.floor(GW / 2);
+    frame(GX, 1, GW, ROWS - 4, view === 'tree' ? 'Folders and files' : view === 'content' ? 'Inside ' + nameOf(file) : 'Import graph');
+    let tx = GX + 3;
+    [['g', 'imports', 'imports'], ['t', 'folders', 'tree'], ['s', 'contents', 'content']].forEach(([k, label, id]) => {
+      const text = ' ' + k + ' ' + label + ' ';
+      put(tx, 2, text, view === id ? C.bg : C.dim, view === id ? C.cyan : KEY, () => this.show(id));
+      tx += text.length + 2;
+    });
+    const box = (x, y, w, title, sub, border, on, subColor, go, strong) => {
+      card(x, y, w, 4, border, strong, go);
+      [[title, on ? C.bg : C.fg, on ? C.cyan : ''], [sub, subColor, '']].forEach(([t, fg, bg], i) => put(x + 1, y + 1 + i, center(t, w - 2), fg, bg, go));
+    };
+    const xs = (n) => { const total = n * NW + (n - 1) * GAP; return Array.from({ length: n }, (_, i) => mid - Math.floor(total / 2) + i * (NW + GAP)); };
+    const where = (f) => (folderOf(f) === folder ? 'same folder' : f.split('/')[0] === mod ? f.split('/')[1] + '/' : folderOf(f));
+    const TY = 6, CY = 17, BY_ = 28;
+    const wire = (centers, busY, color) => {
+      const a = Math.min(mid, ...centers), b = Math.max(mid, ...centers);
+      for (let x = a; x <= b; x++) {
+        const up = busY < CY ? centers.includes(x) : x === mid;
+        const down = busY < CY ? x === mid : centers.includes(x);
+        const bit = (up ? 1 : 0) | (down ? 2 : 0) | (x > a ? 4 : 0) | (x < b ? 8 : 0);
+        put(x, busY, LINE[bit], color);
+      }
+    };
+    if (view === 'imports') {
+    [[0, TY, '▲ Imported by ' + stem(file) + ' (' + by.length + ')', C.magenta], [2, BY_, '▼ ' + stem(file) + ' imports (' + imp.length + ')', C.yellow]].forEach(([r, y, title, color]) => {
+      const items = this.slots(r);
+      const px = xs(items.length || 1);
+      const titleY = r === 0 ? y - 2 : y + 5;
+      put(mid - Math.floor(title.length / 2), titleY, title, color);
+      if (!items.length) { put(mid - 6, y + 1, 'no file', C.dim); return; }
+      items.forEach((it, i) => {
+        const on = row === r && at === i;
+        const go = () => this.activate(r, i);
+        if (it.f) box(px[i], y, NW, stem(it.f), where(it.f), on ? C.cyan : color, on, C.dim, go, on);
+        else box(px[i], y, NW, '+' + it.more, 'see the next ones', on ? C.cyan : C.dim, on, C.dim, go, on);
+      });
+      const centers = px.map((x) => x + Math.floor(NW / 2));
+      if (r === 0) {
+        centers.forEach((x) => { put(x, y + 4, '│', color); put(x, y + 5, '│', color); });
+        wire(centers, y + 6, color);
+        for (let yy = y + 7; yy < CY - 1; yy++) put(mid, yy, '│', color);
+        put(mid, CY - 1, '▼', color);
+      } else {
+        for (let yy = CY + 4; yy < y - 4; yy++) put(mid, yy, '│', color);
+        wire(centers, y - 4, color);
+        centers.forEach((x) => { put(x, y - 3, '│', color); put(x, y - 2, '│', color); put(x, y - 1, '▼', color); });
+      }
+    });
+    box(mid - 15, CY, 30, stem(file), 'src/' + folder + '/', C.cyan, row === 1, C.dim, () => this.activate(1, 0), true);
+    }
+
+    // line down from a parent, splitting among the children
+    const branch = (xsList, y) => {
+      const a = Math.min(mid, ...xsList), b = Math.max(mid, ...xsList);
+      for (let x = a; x <= b; x++) put(x, y, LINE[(x === mid ? 1 : 0) | (xsList.includes(x) ? 2 : 0) | (x > a ? 4 : 0) | (x < b ? 8 : 0)], C.faint);
+    };
+    const spread = (n, w, gap) => Array.from({ length: n }, (_, i) => mid - Math.floor((n * w + (n - 1) * gap) / 2) + i * (w + gap));
+
+    if (view === 'tree') {
+      const subs = Object.keys(M[mod].subs);
+      const W = 24, px = spread(subs.length, W, 3);
+      box(mid - 12, 4, 24, mod + '/', M[mod].files + ' files', C.cyan, false, C.dim, null, false);
+      branch(px.map((x) => x + 2), 8);
+      subs.forEach((s, i) => {
+        const list = LIST[mod + '/' + s];
+        const active = s === folder.split('/')[1];
+        box(px[i], 9, W, s + '/', list.length + ' files', active ? C.cyan : C.faint, false, C.dim, () => this.center(list[0], false), active);
+        sheet(px[i], 13, W, 25);
+        put(px[i] + 2, 9, active ? '┻' : '┴', active ? C.cyan : C.faint);
+        const H = 22;
+        const cur = active ? list.indexOf(file) : 0;
+        const from = Math.max(0, Math.min(cur - 11, list.length - H));
+        const shown = list.slice(from, from + H);
+        put(px[i] + 2, 13, '│', C.faint);
+        if (from > 0) put(px[i] + 5, 13, '↑ ' + from + ' above', C.dim);
+        shown.forEach((f, k) => {
+          const last = from + k === list.length - 1;
+          put(px[i] + 2, 14 + k, last ? '└─ ' : '├─ ', C.faint);
+          put(px[i] + 5, 14 + k, fit(stem(f), W - 6), f === file ? C.bg : active ? C.fg : C.dim, f === file ? C.cyan : '', () => (f === file ? this.show('content') : this.center(f, false)));
+        });
+        const rest = list.length - from - shown.length;
+        if (rest > 0) put(px[i] + 2, 14 + H, '└─ … more ' + rest, C.dim);
+      });
+    }
+
+    if (view === 'content') {
+      const list = symbolsOf(file);
+      const groups = this.groupsOf(file);
+      const W = 26, px = spread(groups.length, W, 2);
+      const COL = { class: C.yellow, interface: C.green, type: C.green, function: C.magenta };
+      box(mid - 15, 4, 30, stem(file), 'src/' + folder + '/', C.cyan, false, C.dim, () => this.show('imports'), true);
+      branch(px.map((x) => x + Math.floor(W / 2)), 9);
+      put(mid, 8, '│', C.faint);
+      groups.forEach(([head, ...members], i) => {
+        const s = list[head];
+        const pick = (k) => () => (sym === k ? this.openSymbol() : this.setState({ sym: k }));
+        put(px[i] + Math.floor(W / 2), 10, '│', C.faint);
+        const edge = sym === head ? C.cyan : COL[s.kind];
+        box(px[i], 11, W, '', '', edge, false, C.dim, pick(head), sym === head);
+        put(px[i] + 1, 12, center(s.kind, W - 2), COL[s.kind], '', pick(head));
+        put(px[i] + 1, 13, center(s.kind === 'function' ? s.name + '()' : s.name, W - 2), sym === head ? C.bg : C.fg, sym === head ? C.cyan : '', pick(head));
+        if (members.length) sheet(px[i], 15, W, members.length * 2 + 1);
+        members.forEach((k, j) => {
+          const it = list[k];
+          put(px[i] + 2, 15 + j * 2, '│', C.faint);
+          put(px[i] + 2, 16 + j * 2, j === members.length - 1 ? '└─ ' : '├─ ', C.faint);
+          const label = it.kind === 'method' ? 'method ' + it.name + '()' : 'field ' + it.name;
+          put(px[i] + 5, 16 + j * 2, fit(label, W - 6), sym === k ? C.bg : it.kind === 'method' ? C.fg : C.dim, sym === k ? C.cyan : '', pick(k));
+        });
+      });
+    }
+
+    const PX = MAIN + 1, PW = 40;
+    frame(PX, 1, PW, 28, view === 'content' ? 'Symbol' : 'All the links');
+    frame(PX, 29, PW, 10, 'Editor: Neovim');
+    let y = 3;
+    const line = (t, fg, go) => { if (y < 28) put(PX + 2, y, tail(t, PW - 4), fg, '', go); y++; };
+    const short = (f) => (folderOf(f) === folder ? './' + nameOf(f) : f);
+    const section = (title, list, color) => {
+      line(title + ' (' + list.length + ')', color);
+      list.slice(0, 10).forEach((f) => line('  ' + short(f), C.fg, () => this.center(f)));
+      if (list.length > 10) line('  … more ' + (list.length - 10), C.dim);
+      y++;
+    };
+    if (view === 'content') {
+      const s = symbolsOf(file)[sym];
+      const rel = relations(file, sym);
+      line(s.owner ? s.owner + '.' + s.name : s.name, C.cyan);
+      line(s.kind + ' · line ' + (sym * 4 + 3), C.dim);
+      y++;
+      [[rel.up, rel.left, C.magenta], [rel.down, rel.right, C.yellow]].forEach(([title, list, color]) => {
+        line(title + ' (' + list.length + ')', color);
+        list.slice(0, 8).forEach((it) => line('  ' + it.label, C.fg, () => { this.center(it.file); this.setState({ view: 'content', sym: it.i }); }));
+        if (list.length > 8) line('  … more ' + (list.length - 8), C.dim);
+        y++;
+      });
+    } else {
+      section('▲ Who imports', by, C.magenta);
+      section('▼ What it imports', imp, C.yellow);
+    }
+    this.state.log.forEach((t, i) => put(PX + 2, 31 + i, fit(t, PW - 4), t.startsWith('→') ? C.cyan : C.dim));
+
+    flush();
+    const wa = this.state.wins.active;
+    fill(0, ROWS - 2, COLS, 2, '#0a1226');
+    put(1, ROWS - 2, wa === null ? ' NORMAL ' : ' WINDOW ', C.bg, wa === null ? C.cyan : '#a56bff');
+    put(11, ROWS - 2, wa !== null ? 'arrows move window ' + (wa + 1) + ' · w next · enter ends · 0 puts back' : view === 'tree' ? '↑ ↓ chooses the file · ← → changes folder · enter shows contents' : view === 'content' ? '← → changes type · ↑ ↓ walks members · enter opens in editor' : row === 1 ? 'enter opens in the editor · ↑ ↓ goes to the neighbors' : 'enter takes the file to the center', C.dim);
+    let x = 1;
+    [['←↑↓→', 'move', null], ['enter', 'open', () => (view === 'tree' ? this.show('content') : view === 'content' ? this.openSymbol() : this.activate(row, at))], ['esc', 'back', () => (view === 'imports' ? this.back() : this.show('imports'))],
+      ['n', 'next', () => this.sibling(1)], ['p', 'previous', () => this.sibling(-1)], ['f', 'folder', () => this.folder(1)],
+      ['[', 'prev. module', () => this.module(-1)], [']', 'next module', () => this.module(1)], ['o', 'editor', () => this.activate(1, 0)], ['1-3', 'windows', null], ['w', 'move', () => windowKey(this, 'w')]].forEach(([k, label, go]) => {
+      put(x, ROWS - 1, ' ' + k + ' ', C.cyan, KEY, go);
+      put(x + k.length + 2, ROWS - 1, ' ' + label, C.fg, '', go);
+      x += k.length + label.length + 4;
+    });
+
+    const rows = buf.map((cells) => {
+      const segs = [];
+      cells.forEach((c) => {
+        const last = segs[segs.length - 1];
+        // different boxes do different things, so they do not mix
+        if (last && last.fg === c.fg && last.bg === c.bg && last.go === c.go) last.text += c.ch;
+        else segs.push({ fg: c.fg, bg: c.bg, go: c.go, text: c.ch });
+      });
+      return { segs: segs.map((g) => ({ text: g.text, go: g.go, plain: !g.go, style: `display: inline-block; width: ${g.text.length}ch; height: 1.25em; overflow: hidden; vertical-align: top; margin: 0; padding: 0; border: 0; font: inherit; line-height: inherit; white-space: pre; text-align: left; color: ${g.fg}; background: ${g.bg || 'transparent'}` })) };
+    });
+    const fs = Math.max(8, Math.min((size.w - 16) / (COLS * 0.605), (size.h - 12) / (ROWS * 1.25)));
+    return { rows, screenStyle: `font-size: ${fs.toFixed(2)}px; line-height: 1.25; width: ${COLS}ch; flex: none; font-variant-ligatures: none`, setRoot: this.setRoot, onKey: this.onKey, keepFocus: this.keepFocus };
+  }
+}
+</script>
+</body>
+</html>

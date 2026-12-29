@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/modus_vivendi_tritanopia.toml
+# Author: Matous Dzivjak
+# License: GNU GPL. See licenses/modus-vivendi-tritanopia.txt
+
+text = "#ffffff"
+soft = "#ffc8b8"
+dim = "#ff9070"
+faint = "#3d3d3d"
+focus = "#4ae2ff"
+outgoing = "#d2b580"
+incoming = "#cf9fe2"
+cycle = "#ff6740"
+ok = "#44bc44"
+hottest = "#ffa00f"
+
+background = "#000000"
+horizon = "#080808"
+grid = "#1f1f1f"
+veil = "#000000"
+window = "#0b0b0b"
+card = "#1e1e1e"
+card-focus = "#535353"
+
+keyword = "#ff7f86"
+comment = "#ff9070"
+string = "#00d3d0"
+literal = "#88ca9f"
+type = "#79a8ff"
+function = "#4ae2ff"

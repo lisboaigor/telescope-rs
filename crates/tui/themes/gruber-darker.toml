@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/gruber-darker.toml
+# Author: Mehedi Hasan
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#e4e4ef"
+soft = "#d8b895"
+dim = "#cc8c3c"
+faint = "#49494c"
+focus = "#5292c8"
+outgoing = "#ffdd33"
+incoming = "#9e95c7"
+cycle = "#f43841"
+ok = "#73c936"
+hottest = "#fe8019"
+
+background = "#181818"
+horizon = "#161616"
+grid = "#303032"
+veil = "#0d0d0d"
+window = "#151515"
+card = "#232323"
+card-focus = "#404040"
+
+keyword = "#ffdd33"
+comment = "#cc8c3c"
+string = "#73c936"
+literal = "#9e95c7"
+type = "#95a99f"
+function = "#96a6c8"

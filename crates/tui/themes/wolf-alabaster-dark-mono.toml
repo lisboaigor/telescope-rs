@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/wolf-alabaster-dark-mono.toml
+# Author: Wolf
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#cecece"
+soft = "#a2a2a2"
+dim = "#777777"
+faint = "#3c4141"
+focus = "#71ade7"
+outgoing = "#ff9800"
+incoming = "#cc8bc9"
+cycle = "#ff6b35"
+ok = "#95cb82"
+hottest = "#ff821a"
+
+background = "#0e1415"
+horizon = "#0d1213"
+grid = "#252a2b"
+veil = "#080b0c"
+window = "#0c1112"
+card = "#252526"
+card-focus = "#30485c"
+
+keyword = "#cecece"
+comment = "#777777"
+string = "#cecece"
+literal = "#cecece"
+type = "#cecece"
+function = "#cecece"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/tokyonight_moon.toml
+# Author: Paul Graydon
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c8d3f5"
+soft = "#9ba5d1"
+dim = "#6f78ad"
+faint = "#4a4e64"
+focus = "#0db9d7"
+outgoing = "#ffc777"
+incoming = "#fca7ea"
+cycle = "#ce586d"
+ok = "#b8db87"
+hottest = "#ff966c"
+
+background = "#222436"
+horizon = "#1f2031"
+grid = "#36394d"
+veil = "#13141e"
+window = "#1d1f2e"
+card = "#313447"
+card-focus = "#1b576d"
+
+keyword = "#fca7ea"
+comment = "#6f78ad"
+string = "#c3e88d"
+literal = "#ff966c"
+type = "#65bcff"
+function = "#82aaff"

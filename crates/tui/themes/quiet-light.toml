@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/quiet_light.toml
+# Author: Tyler Laprade
+# License: MIT. See licenses/quiet-light.txt
+
+text = "#333333"
+soft = "#606060"
+dim = "#8c8c8c"
+faint = "#c6c6c6"
+focus = "#4b69c6"
+outgoing = "#a77f00"
+incoming = "#7a3e9d"
+cycle = "#cd3131"
+ok = "#448c27"
+hottest = "#9c5d27"
+
+background = "#f5f5f5"
+horizon = "#efefef"
+grid = "#dedede"
+veil = "#c9c9c9"
+window = "#ececec"
+card = "#ffffff"
+card-focus = "#c9d0d9"
+
+keyword = "#4b69c6"
+comment = "#8c8c8c"
+string = "#448c27"
+literal = "#9c5d27"
+type = "#7a3e9d"
+function = "#aa3731"

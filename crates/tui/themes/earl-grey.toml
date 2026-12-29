@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/earl_grey.toml
+# Author: Steven Vancoillie
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#a6a6a6"
+soft = "#939393"
+dim = "#808080"
+faint = "#343434"
+focus = "#99bbe0"
+outgoing = "#e5c890"
+incoming = "#b59efc"
+cycle = "#e78284"
+ok = "#90b99f"
+hottest = "#e6a58a"
+
+background = "#101010"
+horizon = "#0e0e0e"
+grid = "#222222"
+veil = "#090909"
+window = "#0e0e0e"
+card = "#1b1b1b"
+card-focus = "#3e3e3e"
+
+keyword = "#b59efc"
+comment = "#808080"
+string = "#a6a6a6"
+literal = "#a6a6a6"
+type = "#e5c890"
+function = "#a6a6a6"

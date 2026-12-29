@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/nyxvamp-radiance.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#1e1e2e"
+soft = "#3c394f"
+dim = "#5a5570"
+faint = "#c3c3cd"
+focus = "#005f87"
+outgoing = "#aa7c0a"
+incoming = "#9655ff"
+cycle = "#9f1239"
+ok = "#127924"
+hottest = "#c2410c"
+
+background = "#f7f7ff"
+horizon = "#f1f1f9"
+grid = "#dddde6"
+veil = "#cbcbd1"
+window = "#eeeef6"
+card = "#e8e8f0"
+card-focus = "#a3c3d6"
+
+keyword = "#9655ff"
+comment = "#5a5570"
+string = "#af7f0a"
+literal = "#9f1239"
+type = "#6b46c1"
+function = "#005f87"

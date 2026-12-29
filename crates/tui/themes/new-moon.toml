@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/new_moon.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d4d4d4"
+soft = "#a6a8ac"
+dim = "#777c85"
+faint = "#555555"
+focus = "#6ab0f3"
+outgoing = "#ffd479"
+incoming = "#e1a6f2"
+cycle = "#f2777a"
+ok = "#92d192"
+hottest = "#fca369"
+
+background = "#2d2d2d"
+horizon = "#292929"
+grid = "#414141"
+veil = "#191919"
+window = "#272727"
+card = "#252526"
+card-focus = "#264f78"
+
+keyword = "#ffeea6"
+comment = "#777c85"
+string = "#92d192"
+literal = "#fca369"
+type = "#6ab0f3"
+function = "#ffffff"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/omicron_dark.toml
+# Author: Ricardo Fernández Serrata
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#cccccc"
+soft = "#cca2cc"
+dim = "#cc77cc"
+faint = "#313131"
+focus = "#11aaff"
+outgoing = "#eedd33"
+incoming = "#cc77cc"
+cycle = "#bb3333"
+ok = "#33aa33"
+hottest = "#ff7700"
+
+background = "#000000"
+horizon = "#060606"
+grid = "#181818"
+veil = "#000000"
+window = "#090909"
+card = "#111111"
+card-focus = "#063a57"
+
+keyword = "#cccccc"
+comment = "#cc77cc"
+string = "#00dd77"
+literal = "#00dd77"
+type = "#cccccc"
+function = "#cccccc"

@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/amberwood.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c9c7cd"
+soft = "#a4a3a6"
+dim = "#808080"
+faint = "#3c3c40"
+focus = "#8eb6f5"
+outgoing = "#e5c890"
+incoming = "#c58fff"
+cycle = "#fca5a5"
+ok = "#9dc6ac"
+hottest = "#f0b69b"
+
+background = "#0f1014"
+horizon = "#0e0e12"
+grid = "#25262a"
+veil = "#08090b"
+window = "#0d0e11"
+card = "#1b1b1d"
+card-focus = "#3e3e43"
+
+keyword = "#8eb6f5"
+comment = "#808080"
+string = "#9898a6"
+literal = "#e9c46a"
+type = "#b9aeda"
+function = "#e5c890"

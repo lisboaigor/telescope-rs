@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/varua.toml
+# Author: Kamek
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#dfbf8e"
+soft = "#b8a181"
+dim = "#928374"
+faint = "#544c40"
+focus = "#7fbbb3"
+outgoing = "#dbbc7f"
+incoming = "#d699b6"
+cycle = "#e67e80"
+ok = "#a7c080"
+hottest = "#e69875"
+
+background = "#282828"
+horizon = "#242424"
+grid = "#3e3a34"
+veil = "#161616"
+window = "#222222"
+card = "#32302f"
+card-focus = "#465a57"
+
+keyword = "#d699b6"
+comment = "#928374"
+string = "#a7c080"
+literal = "#d699b6"
+type = "#7fbbb3"
+function = "#a7c080"

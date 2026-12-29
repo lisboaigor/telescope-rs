@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/nyxvamp-veil.toml
+# Author: zoedsoupe
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d9e0ee"
+soft = "#a7a9bd"
+dim = "#75718c"
+faint = "#4b4d5c"
+focus = "#96cdfb"
+outgoing = "#e5c890"
+incoming = "#f5c2e7"
+cycle = "#e78284"
+ok = "#abe9b3"
+hottest = "#e6a58a"
+
+background = "#1e1e2e"
+horizon = "#1b1b29"
+grid = "#343545"
+veil = "#101019"
+window = "#1a1a28"
+card = "#2e2e3e"
+card-focus = "#494d64"
+
+keyword = "#f5c2e7"
+comment = "#75718c"
+string = "#abe9b3"
+literal = "#f28fad"
+type = "#c9cbff"
+function = "#96cdfb"

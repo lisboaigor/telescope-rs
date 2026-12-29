@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/jellybeans.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#ebebd8"
+soft = "#acaca2"
+dim = "#6d6d6d"
+faint = "#484844"
+focus = "#8fbfdc"
+outgoing = "#dea407"
+incoming = "#cdbef0"
+cycle = "#f44747"
+ok = "#84a775"
+hottest = "#ee7f25"
+
+background = "#151515"
+horizon = "#131313"
+grid = "#2f2f2c"
+veil = "#0c0c0c"
+window = "#121212"
+card = "#1e1e1e"
+card-focus = "#3e4f59"
+
+keyword = "#8197bf"
+comment = "#6d6d6d"
+string = "#84a775"
+literal = "#cf6a4c"
+type = "#8fbfdc"
+function = "#fad07a"

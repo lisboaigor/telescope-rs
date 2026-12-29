@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/everforest_light.toml
+# Author: CptPotato, WindSoilder, basbebe
+# License: MIT. See licenses/everforest.txt
+
+text = "#556269"
+soft = "#616c6a"
+dim = "#7d877b"
+faint = "#d5d2c6"
+focus = "#3485b1"
+outgoing = "#a77800"
+incoming = "#be599e"
+cycle = "#df4c4a"
+ok = "#2d8e69"
+hottest = "#c36225"
+
+background = "#fdf6e3"
+horizon = "#f7f0dd"
+grid = "#eae5d5"
+veil = "#cfcaba"
+window = "#f4eddb"
+card = "#e6e2cc"
+card-focus = "#bfd3d4"
+
+keyword = "#e54f4c"
+comment = "#7d877b"
+string = "#309670"
+literal = "#c95ea7"
+type = "#ad7c00"
+function = "#7b8d01"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/snazzy.toml
+# Author: Timothy DeHerrera
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#eff0eb"
+soft = "#c9c7c3"
+dim = "#a39e9b"
+faint = "#585a61"
+focus = "#57c7ff"
+outgoing = "#f3f99d"
+incoming = "#bd93f9"
+cycle = "#ff5c57"
+ok = "#5af78e"
+hottest = "#ffab6f"
+
+background = "#282a36"
+horizon = "#242631"
+grid = "#40424c"
+veil = "#16171e"
+window = "#22242e"
+card = "#21222c"
+card-focus = "#800049"
+
+keyword = "#ff6ac1"
+comment = "#a39e9b"
+string = "#f3f99d"
+literal = "#9aedfe"
+type = "#b1d7c7"
+function = "#5af78e"

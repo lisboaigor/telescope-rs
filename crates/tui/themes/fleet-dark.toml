@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/fleet_dark.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d1d1d1"
+soft = "#adadad"
+dim = "#898989"
+faint = "#444444"
+focus = "#add1de"
+outgoing = "#facb66"
+incoming = "#a366c4"
+cycle = "#ff5269"
+ok = "#4ca988"
+hottest = "#e09b70"
+
+background = "#181818"
+horizon = "#161616"
+grid = "#2e2e2e"
+veil = "#0d0d0d"
+window = "#151515"
+card = "#292929"
+card-focus = "#194176"
+
+keyword = "#82d2ce"
+comment = "#898989"
+string = "#e394dc"
+literal = "#ebc88d"
+type = "#87c3ff"
+function = "#ebc88d"

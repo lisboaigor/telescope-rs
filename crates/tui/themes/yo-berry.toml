@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/yo_berry.toml
+# Author: Michael McClintock
+# License: MIT, says its author. Helix: licenses/helix.txt
+
+text = "#b5b2bc"
+soft = "#78a8de"
+dim = "#3b9eff"
+faint = "#3f3e42"
+focus = "#3b9eff"
+outgoing = "#ffff57"
+incoming = "#b658c4"
+cycle = "#ee518a"
+ok = "#0eb39e"
+hottest = "#f6a870"
+
+background = "#1a191b"
+horizon = "#171718"
+grid = "#2d2b2e"
+veil = "#0e0e0f"
+window = "#161517"
+card = "#2b292d"
+card-focus = "#254669"
+
+keyword = "#9eb1ff"
+comment = "#3b9eff"
+string = "#0eb39e"
+literal = "#b658c4"
+type = "#eeeef0"
+function = "#b5b2bc"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/monokai_pro.toml
+# Author: WindSoilder
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#fcfcfa"
+soft = "#c2c1c1"
+dim = "#878587"
+faint = "#5f5c5f"
+focus = "#11a8cd"
+outgoing = "#ffd866"
+incoming = "#ab9df2"
+cycle = "#ff6188"
+ok = "#a9dc76"
+hottest = "#fc9867"
+
+background = "#2d2a2e"
+horizon = "#292629"
+grid = "#464346"
+veil = "#191719"
+window = "#272428"
+card = "#403e41"
+card-focus = "#235564"
+
+keyword = "#ff6188"
+comment = "#878587"
+string = "#ffd866"
+literal = "#ab9df2"
+type = "#a9dc76"
+function = "#a9dc76"

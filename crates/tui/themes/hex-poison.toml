@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/hex_poison.toml
+# Author: portalsurfer
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#e4e4e4"
+soft = "#91a8b5"
+dim = "#3e6c87"
+faint = "#4e4e4b"
+focus = "#16a7c7"
+outgoing = "#dcbb00"
+incoming = "#e19eff"
+cycle = "#c73500"
+ok = "#57ff89"
+hottest = "#d27800"
+
+background = "#1e1f1b"
+horizon = "#1b1c18"
+grid = "#363733"
+veil = "#10110f"
+window = "#1a1b17"
+card = "#121211"
+card-focus = "#1b4d55"
+
+keyword = "#98acaa"
+comment = "#3e6c87"
+string = "#98acaa"
+literal = "#6fd7a8"
+type = "#7e808a"
+function = "#6fa197"

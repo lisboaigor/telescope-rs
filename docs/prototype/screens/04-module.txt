@@ -1,0 +1,42 @@
+ ◆ project-explorer   shop-platform › checkout                              16 modules · 2,332 files · made up              ● nvim connected (simul.)
+┏━━·Module: checkout ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ━━┓ ╭─ Details ──────────────────────── 1 ─╮
+                                                                                                             │                                      │
+    Used by                                                                                                  │ checkout/cart/                       │
+   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·   │ 72 files · 96 commits/90d            │
+                                   ╭──────────────╮     ╭──────────────╮                                     │                                      │
+                                   │     web      │     │  mobile-api  │                                     │ ▼ Depends on (4)                     │
+   ·     ·     ·     ·     ·     · │  ▲ used 34   │·    │  ▲ used 19   │   ·     ·     ·     ·     ·     ·   │   core          ━━━━━━━━━━   25      │
+                                   ╰──────────────╯     ╰──────────────╯                                     │   catalog       ━━━━━━━━──   21      │
+                                            │                    │                                           │   inventory     ━━━━──────    9      │
+   ·     ·     ·     ·     ·     ·┌─────────┴────────────────────┘   ·     ·     ·     ·     ·     ·     ·   │   ./pricing     ━━────────    6      │
+                                  │                                                                          │                                      │
+                                  │                                                                          │ ▲ Used by (3)                        │
+   ·     ·     ·     ·     ·     ·│    ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·   │   web           ━━━━━━━━━━   34      │
+    Inside checkout               │                                                                          │   mobile-api    ━━━━━━────   19      │
+                                  │                                                                          │   ./flow        ━━────────    6      │
+   ·     ·     ·     ·   ┏━━━━━━━━━━━━━━┓    ·╭──────────────╮ ·   ╭──────────────╮    ·     ·     ·     ·   │                                      │
+                         ┃    cart/     ┃     │   pricing/   │     │    flow/     │                          ╰──────────────────────────────────────╯
+                         ┃   72 files   ┃     │   ▼ uses 6   │     │   ▲ used 6   │
+   ·     ·     ·     ·   ┗━━━━━━━━━━━━━━┛    ·╰──────────────╯ ·   ╰──────────────╯    ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+        ┌─────────────────┬─────┬─┬─────────┐        │                      │
+        │                 │     └─┼─────────┼────────┘                      │
+   ·    │·     ·     ·    │·     ·└─────────┼───────────────────────────────┘    ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+        │                 │                 │
+        │                 │                 │
+   ·    │·     ·     ·    │·     ·     ·    │·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+    checkout uses         │                 │
+        │                 │                 │
+ ╭──────────────╮  ╭──────────────╮  ╭──────────────╮  ╭──────────────╮  ╭──────────────╮  ╭──────────────╮    ·     ·     ·     ·     ·     ·     ·
+ │   catalog    │  │  inventory   │  │     core     │  │  payments ⇄  │  │   orders ⇄   │  │  api-client  │  ╭─ Editor: Neovim ───────────────── 2 ─╮
+ │  ▼ uses 21   │  │   ▼ uses 9   │  │  ▼ uses 25   │  │   73 files   │  │  124 files   │  │  236 files   │  │                                      │
+ ╰──────────────╯  ╰──────────────╯  ╰──────────────╯  ╰──────────────╯  ╰──────────────╯  ╰──────────────╯  │ ✓ connected to the Neovim socket     │
+                                                                                                             │ · waiting for events                 │
+                                                                                                             │                                      │
+   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·   ╰──────────────────────────────────────╯
+
+
+   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+┗━━ ▼ depends on    ▲ is used by     ⇄ cycle                                                             ━━┛
+
+  NORMAL   click the screen to use the keys · drag windows by title
+  ←↑↓→  move   enter  open   esc  back   /  search   f  files   s  symbols   c  heat   o  editor   e  cursor   1   2  windows   w  move

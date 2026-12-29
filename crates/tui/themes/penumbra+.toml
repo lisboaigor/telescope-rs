@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/penumbra+.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#9e9e9e"
+soft = "#878787"
+dim = "#6b6b6b"
+faint = "#414447"
+focus = "#61a3e6"
+outgoing = "#9ca748"
+incoming = "#a48fe1"
+cycle = "#df7f78"
+ok = "#50b584"
+hottest = "#ce9042"
+
+background = "#24272b"
+horizon = "#202327"
+grid = "#333539"
+veil = "#141518"
+window = "#1f2225"
+card = "#181b1f"
+card-focus = "#3e4044"
+
+keyword = "#d080b6"
+comment = "#6b6b6b"
+string = "#9ca748"
+literal = "#00b3c2"
+type = "#50b584"
+function = "#61a3e6"

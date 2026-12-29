@@ -1,0 +1,16 @@
+# tscope
+
+See the whole project before you read a line of it. Explore and review code in your terminal.
+
+![Exploring and reviewing a project with tscope](https://raw.githubusercontent.com/lisboaigor/tscope/main/docs/assets/demo.gif)
+
+```shell
+cargo install tscope --locked
+tscope ~/path/to/project
+```
+
+It builds on Linux, macOS and Windows, with Rust and a C compiler. `cargo binstall tscope`
+downloads the ready program instead.
+
+Features, keys and packages for each system are in the
+[repository](https://github.com/lisboaigor/tscope).

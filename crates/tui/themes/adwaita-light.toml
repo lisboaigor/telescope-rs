@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/adwaita-light.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#3d3846"
+soft = "#67646a"
+dim = "#91908e"
+faint = "#d0cfd3"
+focus = "#1c71d8"
+outgoing = "#b78408"
+incoming = "#813d9c"
+cycle = "#a51d2d"
+ok = "#4e9a06"
+hottest = "#ec6f00"
+
+background = "#ffffff"
+horizon = "#f9f9f9"
+grid = "#e8e7e9"
+veil = "#d1d1d1"
+window = "#f6f6f6"
+card = "#f6f5f4"
+card-focus = "#d3e4f9"
+
+keyword = "#e66100"
+comment = "#91908e"
+string = "#2ea094"
+literal = "#218787"
+type = "#26a1a2"
+function = "#1c71d8"

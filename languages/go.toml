@@ -1,0 +1,70 @@
+name = "Go"
+files = ["go"]
+main = ["main.go", "doc.go"]
+# The standard library has no dot in the first part.
+library = '^(?<name>[\w-]+\.[^/]+(?:/[^/]+){0,2})'
+
+[text]
+line_comments = ["//"]
+block_comments = [["/*", "*/"]]
+strings = ['"', "`", "'"]
+keywords = [
+  "break", "case", "chan", "const", "continue", "default", "defer", "else", "fallthrough", "for",
+  "func", "go", "goto", "if", "import", "interface", "map", "package", "range", "return", "select",
+  "struct", "switch", "type", "var",
+]
+
+[[declares]]
+kind = "Struct"
+pattern = '^type[ \t]+(?<name>\w+)(?:\[[^\]]*\])?[ \t]+struct\b'
+public = 'type[ \t]+[A-Z]'
+
+[[declares]]
+kind = "Interface"
+pattern = '^type[ \t]+(?<name>\w+)(?:\[[^\]]*\])?[ \t]+interface\b'
+public = 'type[ \t]+[A-Z]'
+
+[[declares]]
+kind = "TypeAlias"
+pattern = '^type[ \t]+(?<name>\w+)'
+public = 'type[ \t]+[A-Z]'
+
+[[declares]]
+kind = "Method"
+pattern = '^func[ \t]*\([^)]*\)[ \t]*(?<name>\w+)'
+public = '\)[ \t]*[A-Z]\w*$'
+
+[[declares]]
+kind = "Function"
+pattern = '^func[ \t]+(?<name>\w+)'
+public = 'func[ \t]+[A-Z]'
+
+[[declares]]
+kind = "Constant"
+pattern = '^(?:const|var)[ \t]+(?<name>\w+)'
+public = '[ \t][A-Z]\w*$'
+
+[[imports]]
+pattern = '^import[ \t]+(?:[\w.]+[ \t]+)?"(?<path>[^"]+)"'
+to = "package"
+separator = "/"
+
+[[imports]]
+inside = '^import[ \t]*\((?<body>[^)]*)\)'
+pattern = '"(?<path>[^"]+)"'
+to = "package"
+separator = "/"
+
+# Each folder is a package.
+[package]
+path = '^(?:(?<name>.*)/)?[^/]+$'
+prefix = "go.mod"
+shares_all = true
+
+[[manifests]]
+file = "go.mod"
+name = '^module[ \t]+(?<name>\S+)'
+
+[server]
+command = ["gopls"]
+language_id = "go"

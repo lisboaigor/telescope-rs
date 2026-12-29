@@ -1,0 +1,42 @@
+ ◆ project-explorer   shop-platform                                         16 modules · 2,332 files · made up              ● nvim connected (simul.)
+┏━━·Module map ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ━━┓ ╭─ Details ──────────────────────── 1 ─╮
+    Entries                                                                                                  │                                      │
+                                                                                                             │ orders                               │
+   ·     ·    ╭──────────────╮   · ╭──────────────╮·    ╭──────────────╮   · ╭──────────────╮·     ·     ·   │ 124 files · 81 commits/90d           │
+              │     web      │     │    admin     │     │  mobile-api  │     │   workers    │                │                                      │
+              │  285 files   │     │  ▲ used 29   │     │  ▲ used 15   │     │  ▲ used 22   │                │ ▼ Depends on (5)                     │
+   ·     ·    ╰──────────────╯   · ╰──────────────╯·    ╰──────────────╯   · ╰──────────────╯·     ·     ·   │   core          ━━━━━━━━━━   37      │
+                                     ┏━ Search ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓inventory     ━━━━──────   15      │
+                                     ┃                                                                          ┃payments      ━━━━──────   13      │
+    Domain     ·     ·     ·     ·   ┃  › cart█                                                                 ┃notifications ━━━───────   11      │
+                                     ┃──────────────────────────────────────────────────────────────────────────┃infra         ━━━───────   10      │
+    ╭──────────────╮     ╭───────────┃  folder   checkout/cart                                                  ┃                                   │
+   ·│   checkout   │ ·   │   catalog ┃  file     checkout/cart/index.ts                                         ┃Used by (5)                        │
+    │  ▲ used 17   │     │  210 files┃  file     checkout/cart/cartStore.ts                                     ┃admin         ━━━━━━━━━━   29      │
+    ╰──────────────╯     ╰───────────┃  file     checkout/cart/addItem.ts                                       ┃workers       ━━━━━━━━──   22      │
+   ·     ·   │ ·     ·     ·     ·   ┃  file     checkout/cart/removeItem.ts                                    ┃checkout      ━━━━━━────   17      │
+             │                       ┃  file     checkout/cart/cartTotals.ts                                    ┃mobile-api    ━━━━━─────   15      │
+    Support  └───────────────────────┃  file     checkout/cart/CartPage.ts                                      ┃payments      ━━────────    7      │
+   ·     ·     ·     ·     ·     ·   ┃  file     checkout/cart/CartDrawer.ts                                    ┃                                   │
+                         ╭───────────┃                                                                          ┃───────────────────────────────────╯
+                         │    search ┃  73 found · enter opens the first · esc cancels                          ┃
+   ·     ·     ·     ·   │   60 files┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛    ·     ·     ·     ·     ·     ·
+                         ╰──────────────╯     ╰──────────────╯ │ │ ╰──────────────╯
+                                                               │ │
+   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     │ └──────────────────┐  ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+    Base                                                       │                    │
+                                                               │                    │
+   ·     ·    ╭──────────────╮   · ╭──────────────╮·    ╭──────────────╮   · ╭──────────────╮·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+              │  api-client  │     │      ui      │     │     core     │     │    infra     │                ╭─ Editor: Neovim ───────────────── 2 ─╮
+              │  236 files   │     │  268 files   │     │  ▼ uses 37   │     │  ▼ uses 10   │                │                                      │
+   ·     ·    ╰──────────────╯   · ╰──────────────╯·    ╰──────────────╯   · ╰──────────────╯·     ·     ·   │ ✓ connected to the Neovim socket     │
+                                                                                                             │ · waiting for events                 │
+                                                                                                             │                                      │
+   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·   ╰──────────────────────────────────────╯
+
+
+   ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ·
+┗━━ ▼ depends on    ▲ is used by     ⇄ cycle                                                             ━━┛
+
+  NORMAL   click the screen to use the keys · drag windows by title
+  ←↑↓→  move   enter  open   esc  back   /  search   f  files   s  symbols   c  heat   o  editor   e  cursor   1   2  windows   w  move

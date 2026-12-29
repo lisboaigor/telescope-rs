@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/modus_vivendi.toml
+# Author: Matous Dzivjak
+# License: GNU GPL. See licenses/modus-vivendi.txt
+
+text = "#ffffff"
+soft = "#cccccc"
+dim = "#989898"
+faint = "#3d3d3d"
+focus = "#2f7f9f"
+outgoing = "#fec43f"
+incoming = "#b6a0ff"
+cycle = "#ff5f59"
+ok = "#a0e0a0"
+hottest = "#db7b5f"
+
+background = "#000000"
+horizon = "#080808"
+grid = "#1f1f1f"
+veil = "#000000"
+window = "#0b0b0b"
+card = "#1e1e1e"
+card-focus = "#102b36"
+
+keyword = "#b6a0ff"
+comment = "#989898"
+string = "#79a8ff"
+literal = "#00bcff"
+type = "#6ae4b9"
+function = "#feacd0"

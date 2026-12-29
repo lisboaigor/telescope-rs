@@ -1,0 +1,52 @@
+name = "Python"
+files = ["py", "pyi"]
+main = ["__init__.py", "__main__.py", "main.py", "app.py", "manage.py"]
+# The standard library is not a library of the project.
+library = '^(?:(?:_\w+|abc|argparse|ast|asyncio|base64|binascii|bisect|calendar|code|codecs|collections|concurrent|configparser|contextlib|contextvars|copy|csv|ctypes|dataclasses|datetime|decimal|difflib|email|enum|errno|fnmatch|fractions|functools|gc|getpass|glob|gzip|hashlib|heapq|hmac|html|http|importlib|inspect|io|ipaddress|itertools|json|linecache|logging|math|mimetypes|multiprocessing|operator|os|pathlib|pickle|pkgutil|platform|pprint|queue|quopri|random|re|reprlib|secrets|select|selectors|shlex|shutil|signal|socket|sqlite3|ssl|stat|statistics|string|struct|subprocess|sys|tempfile|textwrap|threading|time|timeit|tomllib|traceback|types|typing|unicodedata|unittest|urllib|uuid|warnings|weakref|xml|zipfile|zlib|zoneinfo)(?:\.|$)|(?<name>[A-Za-z_]\w*))'
+
+[text]
+line_comments = ["#"]
+strings = ['"""', "'''", '"', "'"]
+blocks = "indent"
+keywords = [
+  "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del", "elif",
+  "else", "except", "finally", "for", "from", "global", "if", "import", "in", "is", "lambda",
+  "nonlocal", "not", "or", "pass", "raise", "return", "try", "while", "with", "yield",
+]
+
+[[declares]]
+kind = "Class"
+pattern = '^[ \t]*class[ \t]+(?<name>\w+)'
+public = 'class[ \t]+[^_]'
+
+[[declares]]
+kind = "Function"
+pattern = '^[ \t]*(?:async[ \t]+)?def[ \t]+(?<name>\w+)'
+public = 'def[ \t]+[^_]'
+
+[[declares]]
+kind = "Constant"
+pattern = '^(?<name>[A-Z][A-Z0-9_]+)[ \t]*(?::[^=\n]+)?='
+
+[[imports]]
+pattern = '^[ \t]*from[ \t]+(?<path>[.\w]+)[ \t]+import[ \t]+(?<names>\([^)]*\)|[^\n]+)'
+to = "module"
+
+[[imports]]
+inside = '^[ \t]*import[ \t]+(?<body>[^\n]+)'
+pattern = '(?:^|,)[ \t]*(?<path>[\w.]+)'
+to = "module"
+
+[[manifests]]
+file = "pyproject.toml"
+name = '''^name[ \t]*=[ \t]*["'](?<name>[^"']+)'''
+summary = '''^description[ \t]*=[ \t]*["'](?<text>[^"'\n]+)'''
+
+[[manifests]]
+file = "setup.py"
+name = '''\bname[ \t]*=[ \t]*["'](?<name>[^"']+)'''
+summary = '''\bdescription[ \t]*=[ \t]*["'](?<text>[^"'\n]+)'''
+
+[server]
+command = ["pyright-langserver", "--stdio"]
+language_id = "python"

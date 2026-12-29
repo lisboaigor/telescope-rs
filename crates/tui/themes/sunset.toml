@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/sunset.toml
+# Author: Egor Afanasin
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#eeeeee"
+soft = "#b2b2b2"
+dim = "#777777"
+faint = "#464646"
+focus = "#77aaaa"
+outgoing = "#ee7711"
+incoming = "#7e5e9e"
+cycle = "#ee1111"
+ok = "#66cc33"
+hottest = "#997755"
+
+background = "#111111"
+horizon = "#0f0f0f"
+grid = "#2c2c2c"
+veil = "#090909"
+window = "#0f0f0f"
+card = "#222222"
+card-focus = "#333333"
+
+keyword = "#eeee11"
+comment = "#777777"
+string = "#66cc33"
+literal = "#997755"
+type = "#aacc77"
+function = "#eebb77"

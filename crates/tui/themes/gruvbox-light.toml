@@ -1,0 +1,25 @@
+# Gruvbox, light: https://github.com/morhetz/gruvbox
+
+inherits = "gruvbox-dark"
+
+horizon = "bg0-soft"
+grid = "bg2"
+veil = "bg3"
+window = "bg0-soft"
+
+[palette]
+fg1 = "#3c3836"
+fg4 = "#665c54"
+gray = "#7c6f64"
+bg3 = "#bdae93"
+bg2 = "#d5c4a1"
+bg1 = "#ebdbb2"
+bg0 = "#fbf1c7"
+bg0-soft = "#f2e5bc"
+selection = "#c5d3aa"
+red = "#9d0006"
+green = "#79740e"
+yellow = "#9a5f0c"
+purple = "#8f3f71"
+aqua = "#35694a"
+orange = "#af3a03"

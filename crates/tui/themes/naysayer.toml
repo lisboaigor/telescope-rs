@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/naysayer.toml
+# Author: Nick Saika
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d1b897"
+soft = "#8bb56c"
+dim = "#44b340"
+faint = "#374743"
+focus = "#66d9ef"
+outgoing = "#d1b897"
+incoming = "#fd5ff0"
+cycle = "#f92672"
+ok = "#2ec90c"
+hottest = "#fd971f"
+
+background = "#062329"
+horizon = "#052025"
+grid = "#1e3536"
+veil = "#031317"
+window = "#051e23"
+card = "#0b3335"
+card-focus = "#0000ff"
+
+keyword = "#ffffff"
+comment = "#44b340"
+string = "#2ec90c"
+literal = "#7ad0c6"
+type = "#d1b897"
+function = "#ffffff"

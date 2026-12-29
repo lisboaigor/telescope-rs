@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/term16_light.toml
+# Author: dgkf
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#000000"
+soft = "#333333"
+dim = "#666666"
+faint = "#bebebe"
+focus = "#2472c8"
+outgoing = "#a37b07"
+incoming = "#bc3fbc"
+cycle = "#cd3131"
+ok = "#0a925e"
+hottest = "#b8561c"
+
+background = "#fafafa"
+horizon = "#f4f4f4"
+grid = "#dcdcdc"
+veil = "#cdcdcd"
+window = "#f1f1f1"
+card = "#e3e3e3"
+card-focus = "#c8c8c8"
+
+keyword = "#bc3fbc"
+comment = "#666666"
+string = "#0a9661"
+literal = "#89890a"
+type = "#2472c8"
+function = "#2472c8"

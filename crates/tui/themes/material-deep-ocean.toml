@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/material_deep_ocean.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#a6accd"
+soft = "#868ba3"
+dim = "#666a79"
+faint = "#333645"
+focus = "#89ddff"
+outgoing = "#ffcb6b"
+incoming = "#c792ea"
+cycle = "#ff5370"
+ok = "#c3e88d"
+hottest = "#f78c6c"
+
+background = "#0f111a"
+horizon = "#0e0f17"
+grid = "#21242f"
+veil = "#08090e"
+window = "#0d0f16"
+card = "#1f2233"
+card-focus = "#385668"
+
+keyword = "#c792ea"
+comment = "#666a79"
+string = "#c3e88d"
+literal = "#ffcb6b"
+type = "#c792ea"
+function = "#82aaff"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ao.toml
+# Author: YardQuit
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#dadada"
+soft = "#aeb2b8"
+dim = "#838a97"
+faint = "#3a3e44"
+focus = "#45b1e8"
+outgoing = "#ffba00"
+incoming = "#d2a8ff"
+cycle = "#fa7970"
+ok = "#81be83"
+hottest = "#ff9000"
+
+background = "#080d15"
+horizon = "#0f131b"
+grid = "#21262d"
+veil = "#04070c"
+window = "#11161e"
+card = "#1f2937"
+card-focus = "#7533bd"
+
+keyword = "#fa7970"
+comment = "#838a97"
+string = "#45b1e8"
+literal = "#45b1e8"
+type = "#dadada"
+function = "#d2a8ff"

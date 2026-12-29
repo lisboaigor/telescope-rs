@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/nord_light.toml
+# Author: Two-Six
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#2e3440"
+soft = "#4b5e64"
+dim = "#688888"
+faint = "#bec2c9"
+focus = "#4c566a"
+outgoing = "#a66c5a"
+incoming = "#90728a"
+cycle = "#bf616a"
+ok = "#5f885f"
+hottest = "#b36662"
+
+background = "#eceff4"
+horizon = "#e6e9ee"
+grid = "#d5d9de"
+veil = "#c2c4c8"
+window = "#e4e7eb"
+card = "#d8dee9"
+card-focus = "#8fbcbb"
+
+keyword = "#434c5e"
+comment = "#688888"
+string = "#728562"
+literal = "#997993"
+type = "#5e81ac"
+function = "#4c566a"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/aurara.toml
+# Author: rahil/rathewolf
+# License: MIT, says its author. Helix: licenses/helix.txt
+
+text = "#9889e4"
+soft = "#8a83b0"
+dim = "#7d7d7d"
+faint = "#34304b"
+focus = "#47ace8"
+outgoing = "#e4b782"
+incoming = "#8464c6"
+cycle = "#c55858"
+ok = "#54c59f"
+hottest = "#d4886d"
+
+background = "#15141b"
+horizon = "#131218"
+grid = "#252233"
+veil = "#0c0b0f"
+window = "#121117"
+card = "#1f1a27"
+card-focus = "#2e2b38"
+
+keyword = "#8464c6"
+comment = "#7d7d7d"
+string = "#9889e4"
+literal = "#54c59f"
+type = "#47ace8"
+function = "#c7a06f"

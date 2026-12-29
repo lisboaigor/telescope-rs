@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/jetbrains_cyan_light.toml
+# Author: Abderrahmane Tahri Jouti
+# License: MIT. See licenses/jetbrains-cyan-light.txt
+
+text = "#434b6c"
+soft = "#626676"
+dim = "#808080"
+faint = "#c8cbd6"
+focus = "#185b93"
+outgoing = "#b7720c"
+incoming = "#660e7a"
+cycle = "#d90016"
+ok = "#00733b"
+hottest = "#c83911"
+
+background = "#f2f3f7"
+horizon = "#ecedf1"
+grid = "#dddfe6"
+veil = "#c6c7cb"
+window = "#eaeaee"
+card = "#e6e8f0"
+card-focus = "#a8bfd5"
+
+keyword = "#000080"
+comment = "#808080"
+string = "#00733b"
+literal = "#0073e6"
+type = "#25293c"
+function = "#25293c"

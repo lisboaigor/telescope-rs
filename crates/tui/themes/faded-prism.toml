@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/faded-prism.toml
+# Author: Ryan Brue
+# License: MIT. See licenses/faded-prism.txt
+
+text = "#d8d8d8"
+soft = "#a2a2a2"
+dim = "#6c6c6c"
+faint = "#505050"
+focus = "#4fd6ff"
+outgoing = "#ffd932"
+incoming = "#f5c8ff"
+cycle = "#ff3e3e"
+ok = "#6eff69"
+hottest = "#ff915a"
+
+background = "#252525"
+horizon = "#212121"
+grid = "#3a3a3a"
+veil = "#141414"
+window = "#202020"
+card = "#181818"
+card-focus = "#4d4d4d"
+
+keyword = "#ff8d74"
+comment = "#6c6c6c"
+string = "#fffa9f"
+literal = "#f5c8ff"
+type = "#7bbdff"
+function = "#abff8d"

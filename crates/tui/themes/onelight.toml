@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/onelight.toml
+# Author: erasin
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#282c34"
+soft = "#424852"
+dim = "#5c6370"
+faint = "#c8c9ca"
+focus = "#0086c1"
+outgoing = "#d35400"
+incoming = "#b500a9"
+cycle = "#d50000"
+ok = "#20903b"
+hottest = "#d95e00"
+
+background = "#fafafa"
+horizon = "#f4f4f4"
+grid = "#e1e1e2"
+veil = "#cdcdcd"
+window = "#f1f1f1"
+card = "#e0e0e0"
+card-focus = "#acd6e8"
+
+keyword = "#b500a9"
+comment = "#5c6370"
+string = "#21983e"
+literal = "#795548"
+type = "#d35400"
+function = "#0061ff"

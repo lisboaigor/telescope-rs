@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/kaolin-light.toml
+# Author: thlsrms
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#383e3f"
+soft = "#5a6264"
+dim = "#7c878a"
+faint = "#c2c4c2"
+focus = "#4c7a90"
+outgoing = "#c75e37"
+incoming = "#845a84"
+cycle = "#dc4854"
+ok = "#39854c"
+hottest = "#d2633a"
+
+background = "#edeeeb"
+horizon = "#e7e8e5"
+grid = "#d7d9d6"
+veil = "#c2c3c1"
+window = "#e5e6e3"
+card = "#dfe1dc"
+card-focus = "#b6c7cc"
+
+keyword = "#13665f"
+comment = "#7c878a"
+string = "#39854c"
+literal = "#4c7a90"
+type = "#d2633a"
+function = "#4c7a90"

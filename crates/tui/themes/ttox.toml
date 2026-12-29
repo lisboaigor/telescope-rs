@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/ttox.toml
+# Author: Tomas Ruud
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#ffffff"
+soft = "#afafaf"
+dim = "#606060"
+faint = "#4b4b4d"
+focus = "#15afdb"
+outgoing = "#c69715"
+incoming = "#c280de"
+cycle = "#cd3131"
+ok = "#0dbc79"
+hottest = "#ca6423"
+
+background = "#121214"
+horizon = "#101012"
+grid = "#2e2e31"
+veil = "#0a0a0b"
+window = "#0f0f12"
+card = "#000000"
+card-focus = "#134758"
+
+keyword = "#ffffff"
+comment = "#606060"
+string = "#606060"
+literal = "#606060"
+type = "#ffffff"
+function = "#ffffff"

@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/base16_default_dark.toml
+# Author: RayGervais
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#d8d8d8"
+soft = "#a2a2a2"
+dim = "#6d6d6d"
+faint = "#464646"
+focus = "#7cafc2"
+outgoing = "#f7ca88"
+incoming = "#ba8baf"
+cycle = "#b35955"
+ok = "#a1b56c"
+hottest = "#dc9656"
+
+background = "#181818"
+horizon = "#161616"
+grid = "#2f2f2f"
+veil = "#0d0d0d"
+window = "#151515"
+card = "#282828"
+card-focus = "#383838"
+
+keyword = "#ba8baf"
+comment = "#6d6d6d"
+string = "#a1b56c"
+literal = "#dc9656"
+type = "#f7ca88"
+function = "#7cafc2"

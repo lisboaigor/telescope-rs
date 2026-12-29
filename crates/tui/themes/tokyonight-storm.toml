@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/tokyonight_storm.toml
+# Author: Paul Graydon
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#c0caf5"
+soft = "#9aa2c9"
+dim = "#747b9e"
+faint = "#494f68"
+focus = "#0db9d7"
+outgoing = "#e0af68"
+incoming = "#9d7cd8"
+cycle = "#dd5454"
+ok = "#9ece6a"
+hottest = "#ff9e64"
+
+background = "#24283b"
+horizon = "#202435"
+grid = "#373b51"
+veil = "#141620"
+window = "#1f2233"
+card = "#32374c"
+card-focus = "#1c5970"
+
+keyword = "#9d7cd8"
+comment = "#747b9e"
+string = "#9ece6a"
+literal = "#ff9e64"
+type = "#2ac3de"
+function = "#7aa2f7"

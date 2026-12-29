@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/modus_vivendi_tinted.toml
+# Author: Matous Dzivjak
+# License: GNU GPL. See licenses/modus-vivendi-tinted.txt
+
+text = "#ffffff"
+soft = "#f7c1c2"
+dim = "#ef8386"
+faint = "#474852"
+focus = "#00bcff"
+outgoing = "#fec43f"
+incoming = "#b6a0ff"
+cycle = "#ff5f59"
+ok = "#a0e0a0"
+hottest = "#db8b3f"
+
+background = "#0d0e1c"
+horizon = "#0c0d19"
+grid = "#2a2b37"
+veil = "#07080f"
+window = "#0b0c18"
+card = "#1d2235"
+card-focus = "#4a4f69"
+
+keyword = "#b6a0ff"
+comment = "#ef8386"
+string = "#79a8ff"
+literal = "#00bcff"
+type = "#6ae4b9"
+function = "#feacd0"

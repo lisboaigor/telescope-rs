@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/eiffel.toml
+# Author: mesmere
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#000000"
+soft = "#004a0a"
+dim = "#009414"
+faint = "#c2c2c2"
+focus = "#0206ff"
+outgoing = "#987256"
+incoming = "#b90690"
+cycle = "#990000"
+ok = "#068e0d"
+hottest = "#98392b"
+
+background = "#ffffff"
+horizon = "#f9f9f9"
+grid = "#e0e0e0"
+veil = "#d1d1d1"
+window = "#f6f6f6"
+card = "#c3dcff"
+card-focus = "#a9aaff"
+
+keyword = "#000000"
+comment = "#009414"
+string = "#d80800"
+literal = "#cd0000"
+type = "#000000"
+function = "#0206ff"

@@ -1,0 +1,28 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/material_palenight.toml
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#b1b6d3"
+soft = "#a5aac5"
+dim = "#858baa"
+faint = "#4a4e62"
+focus = "#89ddff"
+outgoing = "#ffcb6b"
+incoming = "#c792ea"
+cycle = "#ff5370"
+ok = "#c3e88d"
+hottest = "#f78c6c"
+
+background = "#292d3e"
+horizon = "#252938"
+grid = "#383c4f"
+veil = "#171922"
+window = "#232735"
+card = "#444267"
+card-focus = "#48657c"
+
+keyword = "#c792ea"
+comment = "#858baa"
+string = "#c3e88d"
+literal = "#ffcb6b"
+type = "#c792ea"
+function = "#82aaff"

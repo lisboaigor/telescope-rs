@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/eldritch.toml
+# Author: tangowithfoxtrot
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#ebfafa"
+soft = "#b1c1e6"
+dim = "#7787d2"
+faint = "#5e6473"
+focus = "#04d1f9"
+outgoing = "#f7c67f"
+incoming = "#a48cf2"
+cycle = "#f16c75"
+ok = "#37f499"
+hottest = "#f4997a"
+
+background = "#323449"
+horizon = "#2d2f42"
+grid = "#484c5e"
+veil = "#1b1d28"
+window = "#2b2d3f"
+card = "#3b4261"
+card-focus = "#226985"
+
+keyword = "#f265b5"
+comment = "#7787d2"
+string = "#f7c67f"
+literal = "#a48cf2"
+type = "#04d1f9"
+function = "#37f499"

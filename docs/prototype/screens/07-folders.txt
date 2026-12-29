@@ -1,0 +1,42 @@
+ ◆ project-explorer   shop-platform › checkout › cart › cartStore.ts            170 files in the module · made up           ● nvim connected (simul.)
+╭─ cart/ ────────── 3 ─╮┏━━·Folders and files·     ·     ·     ·     ·     ·     ·     ·     ·     ·     ━━┓ ╭─ All the links ────────────────── 1 ─╮
+│                      │    g imports    t folders    s contents                                             │                                      │
+│ index                │                                                                                     │ ▲ Who imports (5)                    │
+│ cartStore            │   ·     ·     ·     ·     ·  ╭──────────────────────╮   ·     ·     ·     ·     ·   │   ./cartTotals.ts                    │
+│ addItem              │                              │      checkout/       │                               │   ./CartPage.ts                      │
+│ removeItem           │                              │      170 files       │                               │   ./CartDrawer.ts                    │
+│ cartTotals           │   ·     ·     ·     ·     ·  ╰──────────────────────╯   ·     ·     ·     ·     ·   │   checkout/flow/submitOrder2.ts      │
+│ CartPage             │     ┌──────────────────────────┬─────────┴────────────────┐                         │   checkout/flow/submitOrder4.ts      │
+│ CartDrawer           │   ┏━┻━━━━━━━━━━━━━━━━━━━━┓   ╭─┴────────────────────╮   ╭─┴────────────────────╮    │                                      │
+│ useCart              │   ┃        cart/         ┃·  │       pricing/       │   │        flow/         │·   │ ▼ What it imports (4)                │
+│ cartApi              │   ┃       72 files       ┃   │       58 files       │   │       40 files       │    │   ./index.ts                         │
+│ coupons              │   ┗━━━━━━━━━━━━━━━━━━━━━━┛   ╰──────────────────────╯   ╰──────────────────────╯    │   catalog/products/index.ts          │
+│ addItem2             │     │                     ·    │                          │                     ·   │   inventory/reservations/index.ts    │
+│ removeItem2          │     ├─ index                   ├─ index                   ├─ index                  │   core/domain/index.ts               │
+│ cartTotals2          │     ├─ cartStore               ├─ calculatePrice          ├─ CheckoutPage           │                                      │
+│ CartPage2            │     ├─ addItem            ·    ├─ discounts               ├─ steps              ·   ╰──────────────────────────────────────╯
+│ CartDrawer2          │     ├─ removeItem              ├─ taxes                   ├─ submitOrder
+│ useCart2             │     ├─ cartTotals              ├─ shipping                ├─ paymentStep
+│ cartApi2             │     ├─ CartPage           ·    ├─ priceTable              ├─ addressStep        ·     ·     ·     ·     ·     ·     ·     ·
+│ coupons2             │     ├─ CartDrawer              ├─ discounts2              ├─ steps2
+│ cartStore2           │     ├─ useCart                 ├─ taxes2                  ├─ submitOrder2
+│ addItem2             │     ├─ cartApi            ·    ├─ shipping2               ├─ paymentStep2       ·     ·     ·     ·     ·     ·     ·     ·
+│ removeItem3          │     ├─ coupons                 ├─ priceTable2             ├─ addressStep2
+│ cartTotals3          │     ├─ addItem2                ├─ calculatePrice2         ├─ CheckoutPage2
+│ CartPage3            │     ├─ removeItem2        ·    ├─ discounts2              ├─ steps2             ·     ·     ·     ·     ·     ·     ·     ·
+│ CartDrawer3          │     ├─ cartTotals2             ├─ taxes3                  ├─ submitOrder3
+│ useCart3             │     ├─ CartPage2               ├─ shipping3               ├─ paymentStep3
+│ cartApi3             │     ├─ CartDrawer2        ·    ├─ priceTable3             ├─ addressStep3       ·     ·     ·     ·     ·     ·     ·     ·
+│ coupons3             │     ├─ useCart2                ├─ calculatePrice3         ├─ CheckoutPage3          ╭─ Editor: Neovim ───────────────── 2 ─╮
+│ cartStore3           │     ├─ cartApi2                ├─ discounts3              ├─ steps3                 │                                      │
+│ addItem3             │     ├─ coupons2           ·    ├─ taxes3                  ├─ submitOrder3       ·   │ ✓ connected to the Neovim socket     │
+│ removeItem3          │     ├─ cartStore2              ├─ shipping4               ├─ paymentStep4           │ · waiting for events                 │
+│ cartTotals4          │     ├─ addItem2                ├─ priceTable4             ├─ addressStep4           │                                      │
+│ CartPage4            │     ├─ removeItem3        ·    ├─ calculatePrice4         ├─ CheckoutPage4      ·   ╰──────────────────────────────────────╯
+│ CartDrawer4          │     ├─ cartTotals3             ├─ discounts4              ├─ steps4
+│ useCart4             │     └─ … more 50               └─ … more 36               └─ … more 18
+│ ↓ 38 below           │                           ·                                                     ·     ·     ·     ·     ·     ·     ·     ·
+╰──────────────────────╯┗━━                                                                              ━━┛
+
+  NORMAL   ↑ ↓ chooses the file · ← → changes folder · enter shows contents
+  ←↑↓→  move  enter  open  esc  back  n  next  p  previous  f  folder  [  prev. module  ]  next module  o  editor  1-3  windows  w  move

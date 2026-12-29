@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/autumn.toml
+# Author: Jens Getreu
+# License: MPL-2.0. See licenses/helix.txt
+
+text = "#f3f2cc"
+soft = "#b1b6a0"
+dim = "#707a74"
+faint = "#55554c"
+focus = "#86c1b9"
+outgoing = "#cfba8b"
+incoming = "#d8a6ee"
+cycle = "#f05e48"
+ok = "#99be70"
+hottest = "#e08c6a"
+
+background = "#232323"
+horizon = "#202020"
+grid = "#3c3c37"
+veil = "#131313"
+window = "#1e1e1e"
+card = "#323232"
+card-focus = "#404040"
+
+keyword = "#f05e48"
+comment = "#707a74"
+string = "#99be70"
+literal = "#86c1b9"
+type = "#f3f2cc"
+function = "#fad566"

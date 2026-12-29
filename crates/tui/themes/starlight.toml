@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/starlight.toml
+# Author: eemilhaa
+# License: MIT. See licenses/starlight.txt
+
+text = "#e6e6e6"
+soft = "#bcbcbc"
+dim = "#929292"
+faint = "#535353"
+focus = "#5dc5f8"
+outgoing = "#e9e836"
+incoming = "#feabf2"
+cycle = "#ff4d51"
+ok = "#35d450"
+hottest = "#f49b44"
+
+background = "#242424"
+horizon = "#202020"
+grid = "#3b3b3b"
+veil = "#141414"
+window = "#1f1f1f"
+card = "#353535"
+card-focus = "#375b6c"
+
+keyword = "#5dc5f8"
+comment = "#929292"
+string = "#e9e836"
+literal = "#24dfc4"
+type = "#24dfc4"
+function = "#35d450"

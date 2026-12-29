@@ -1,0 +1,6 @@
+# The rules of this project, checked in the CI: see docs/integrations.md#rules.
+
+[[forbid]]
+from = "tscope-core"
+to = ["tscope", "tscope-editor"]
+because = "the core does not know the UI"

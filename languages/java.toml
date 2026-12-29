@@ -1,0 +1,61 @@
+name = "Java"
+files = ["java"]
+main = ["package-info.java", "Main.java", "Application.java", "App.java"]
+library = '^(?:(?:java|javax|jdk)\.|(?<name>\w+(?:\.\w+)?))'
+
+[text]
+line_comments = ["//"]
+block_comments = [["/*", "*/"]]
+strings = ['"""', '"', "'"]
+keywords = [
+  "abstract", "assert", "boolean", "break", "byte", "case", "catch", "char", "class", "continue",
+  "default", "do", "double", "else", "enum", "extends", "final", "finally", "float", "for", "if",
+  "implements", "import", "instanceof", "int", "interface", "long", "native", "new", "package",
+  "permits", "private", "protected", "public", "record", "return", "sealed", "short", "static",
+  "super", "switch", "synchronized", "this", "throw", "throws", "transient", "try", "var", "void",
+  "volatile", "while", "yield",
+]
+
+[[declares]]
+kind = "Interface"
+pattern = '^[ \t]*(?:(?:public|protected|private|static|abstract|sealed|non-sealed|strictfp)[ \t]+)*@?interface[ \t]+(?<name>\w+)'
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Enum"
+pattern = '^[ \t]*(?:(?:public|protected|private|static)[ \t]+)*enum[ \t]+(?<name>\w+)'
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Class"
+pattern = '^[ \t]*(?:(?:public|protected|private|static|abstract|final|sealed|non-sealed|strictfp)[ \t]+)*(?:class|record)[ \t]+(?<name>\w+)'
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Method"
+pattern = '^[ \t]+(?:(?:public|protected|private|static|abstract|final|default|synchronized|native)[ \t]+)*(?:<[^(){}=;]*>[ \t]*)?[\w.]+(?:<[^(){}=;]*>)?(?:\[\])*[ \t]+(?<name>\w+)[ \t]*\('
+public = '\bpublic\b'
+
+[[declares]]
+kind = "Method"
+pattern = '^[ \t]+(?:public|protected|private)[ \t]+(?<name>[A-Z]\w*)[ \t]*\('
+public = '\bpublic\b'
+
+[[imports]]
+pattern = '^[ \t]*import[ \t]+(?:static[ \t]+)?(?<path>\w+(?:\.\w+)*)(?:\.\*)?[ \t]*;'
+to = "package"
+
+[package]
+pattern = '^[ \t]*package[ \t]+(?<name>[\w.]+)'
+family = "jvm"
+
+[[manifests]]
+file = "pom.xml"
+name = '^(?:  |    |\t)<artifactId>(?<name>[^<]+)'
+summary = '<description>\s*(?<text>[^<\n]+)'
+
+[[manifests]]
+file = "build.gradle"
+
+[[manifests]]
+file = "build.gradle.kts"

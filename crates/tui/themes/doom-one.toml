@@ -1,0 +1,29 @@
+# From Helix: https://github.com/helix-editor/helix/blob/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4/runtime/themes/doom-one.toml
+# Author: spentbliss
+# License: MIT (originally by NTBBloodbath). See licenses/doom-one.txt
+
+text = "#bbc2cf"
+soft = "#9da4ac"
+dim = "#80858a"
+faint = "#4b5059"
+focus = "#46d9ff"
+outgoing = "#ecbe7b"
+incoming = "#c678dd"
+cycle = "#ff6c6b"
+ok = "#98be65"
+hottest = "#da8548"
+
+background = "#282c34"
+horizon = "#24282f"
+grid = "#3a3e47"
+veil = "#16181d"
+window = "#22262d"
+card = "#3c4048"
+card-focus = "#326779"
+
+keyword = "#51afef"
+comment = "#80858a"
+string = "#98be65"
+literal = "#da8548"
+type = "#ecbe7b"
+function = "#c678dd"
