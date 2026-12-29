@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use telescope_rs_core::model::{Location, SymbolRef};
-use telescope_rs_core::query::{self, Hit};
-use telescope_rs_editor::Editor;
+use tscope_core::model::{Location, SymbolRef};
+use tscope_core::query::{self, Hit};
+use tscope_editor::Editor;
 
 use crate::selection;
 use crate::state::{App, Effect, Screen};

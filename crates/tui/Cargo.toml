@@ -1,6 +1,6 @@
 [package]
 name = "tscope"
-description = "Terminal UI of telescope-rs."
+description = "Terminal UI of tscope."
 version.workspace = true
 license.workspace = true
 edition.workspace = true
@@ -12,12 +12,12 @@ workspace = true
 
 # `cargo binstall` takes the packages that `.github/workflows/release.yml` publishes.
 [package.metadata.binstall]
-pkg-url = "{ repo }/releases/download/v{ version }/telescope-rs-v{ version }-{ target }.tar.gz"
-bin-dir = "telescope-rs-v{ version }-{ target }/{ bin }{ binary-ext }"
+pkg-url = "{ repo }/releases/download/v{ version }/tscope-v{ version }-{ target }.tar.gz"
+bin-dir = "tscope-v{ version }-{ target }/{ bin }{ binary-ext }"
 pkg-fmt = "tgz"
 
 [package.metadata.binstall.overrides.x86_64-pc-windows-msvc]
-pkg-url = "{ repo }/releases/download/v{ version }/telescope-rs-v{ version }-{ target }.zip"
+pkg-url = "{ repo }/releases/download/v{ version }/tscope-v{ version }-{ target }.zip"
 pkg-fmt = "zip"
 
 [[bin]]
@@ -25,13 +25,13 @@ name = "tscope"
 path = "src/main.rs"
 
 [lib]
-name = "telescope_rs_tui"
+name = "tscope_tui"
 path = "src/lib.rs"
 
 [dependencies]
 clap.workspace = true
-telescope-rs-core.workspace = true
-telescope-rs-editor.workspace = true
+tscope-core.workspace = true
+tscope-editor.workspace = true
 # crossterm comes through `ratatui::crossterm`, so the versions cannot diverge.
 ratatui.workspace = true
 serde_json.workspace = true

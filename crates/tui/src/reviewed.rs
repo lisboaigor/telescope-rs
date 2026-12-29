@@ -9,7 +9,7 @@ use std::io;
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use telescope_rs_core::model::Review;
+use tscope_core::model::Review;
 
 use crate::settings;
 

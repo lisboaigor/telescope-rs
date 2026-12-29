@@ -8,15 +8,15 @@ use std::sync::Arc;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::{Rect, Size};
-use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::Languages;
-use telescope_rs_core::scan;
-use telescope_rs_tui::action::{Action, Direction, Window};
-use telescope_rs_tui::app;
-use telescope_rs_tui::state::{App, Screen};
-use telescope_rs_tui::tiles::Tile;
-use telescope_rs_tui::windows;
-use telescope_rs_tui::{layout, view};
+use tscope_core::explorer::Event;
+use tscope_core::model::Languages;
+use tscope_core::scan;
+use tscope_tui::action::{Action, Direction, Window};
+use tscope_tui::app;
+use tscope_tui::state::{App, Screen};
+use tscope_tui::tiles::Tile;
+use tscope_tui::windows;
+use tscope_tui::{layout, view};
 
 #[path = "../../core/tests/common/shop.rs"]
 mod shop;

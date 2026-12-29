@@ -2,7 +2,7 @@
 //! places.
 
 use ratatui::layout::Position;
-use telescope_rs_core::query::{self, SymbolGroup};
+use tscope_core::query::{self, SymbolGroup};
 
 use crate::canvas::width;
 use crate::layout::{self, Cards};

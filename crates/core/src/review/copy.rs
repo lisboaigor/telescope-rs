@@ -61,14 +61,14 @@ pub fn checkout(root: &Path, number: u64, base: &str, cache: &Path) -> Result<Pa
         "--no-tags",
         "origin",
         &format!("+refs/heads/{base}:refs/remotes/origin/{base}"),
-        &format!("+refs/pull/{number}/head:refs/telescope/pull"),
+        &format!("+refs/pull/{number}/head:refs/tscope/pull"),
     ])?;
     run(&[
         "checkout",
         "--quiet",
         "--force",
         "--detach",
-        "refs/telescope/pull",
+        "refs/tscope/pull",
         "--",
     ])?;
     run(&["clean", "--quiet", "--force", "-d"])?;

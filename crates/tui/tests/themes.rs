@@ -13,16 +13,16 @@ use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::layout::Size;
 use ratatui::style::Color;
-use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::Languages;
-use telescope_rs_core::{query, scan, source};
-use telescope_rs_tui::action::{Action, Direction};
-use telescope_rs_tui::app::{self, themes};
-use telescope_rs_tui::state::dialogs::Tone;
-use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
-use telescope_rs_tui::theme::file::{self, Entry};
-use telescope_rs_tui::theme::{self, NEON, Theme};
-use telescope_rs_tui::{keymap, settings, view};
+use tscope_core::explorer::Event;
+use tscope_core::model::Languages;
+use tscope_core::{query, scan, source};
+use tscope_tui::action::{Action, Direction};
+use tscope_tui::app::{self, themes};
+use tscope_tui::state::dialogs::Tone;
+use tscope_tui::state::{App, ColumnFocus, Effect, Screen};
+use tscope_tui::theme::file::{self, Entry};
+use tscope_tui::theme::{self, NEON, Theme};
+use tscope_tui::{keymap, settings, view};
 
 const DOWN: Action = Action::Move(Direction::Down);
 

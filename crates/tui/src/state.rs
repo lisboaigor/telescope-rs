@@ -6,14 +6,14 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use ratatui::layout::Size;
-use telescope_rs_core::git::{Blame, Entry, Hunk, Patch};
-use telescope_rs_core::model::{
+use tscope_core::git::{Blame, Entry, Hunk, Patch};
+use tscope_core::model::{
     FileId, Language, Location, LspStatus, Outline, Project, Relations, SymbolRef,
 };
-use telescope_rs_core::query::{Hit, LevelId, Levels, Side};
-use telescope_rs_core::review::act::Act;
-use telescope_rs_core::source::Source;
-use telescope_rs_editor::Editor;
+use tscope_core::query::{Hit, LevelId, Levels, Side};
+use tscope_core::review::act::Act;
+use tscope_core::source::Source;
+use tscope_editor::Editor;
 
 use crate::ask::{List, Request, Tab, Version};
 use crate::panel::{Panel, Part, Peek, Tone};

@@ -6,13 +6,14 @@ use std::path::{Path, PathBuf};
 
 use toml::Table;
 
-/// `$XDG_CONFIG_HOME/telescope-rs`, or inside `~/.config`; on Windows, inside `%APPDATA%`.
+/// `$XDG_CONFIG_HOME/tscope`, or inside `~/.config`; on Windows, inside `%APPDATA%`. Who has the
+/// folder of the old name, `telescope-rs`, and not this one, goes on with it.
 #[must_use]
 pub fn folder() -> Option<PathBuf> {
     base("XDG_CONFIG_HOME", ".config", "APPDATA")
 }
 
-/// `$XDG_CACHE_HOME/telescope-rs`, or inside `~/.cache`, on Windows inside `%LOCALAPPDATA%`: what
+/// `$XDG_CACHE_HOME/tscope`, or inside `~/.cache`, on Windows inside `%LOCALAPPDATA%`: what
 /// can be made again, as the copies for the pull requests.
 #[must_use]
 pub fn cache() -> Option<PathBuf> {
@@ -32,7 +33,18 @@ fn base(asked: &str, in_home: &str, on_windows: &str) -> Option<PathBuf> {
             Some(absolute("HOME")?.join(in_home))
         }
     };
-    Some(absolute(asked).or_else(usual)?.join("telescope-rs"))
+    Some(of_the_program(&absolute(asked).or_else(usual)?))
+}
+
+/// The folder inside of `base`: `tscope`, or the one of the old name if only that one is there.
+fn of_the_program(base: &Path) -> PathBuf {
+    let new = base.join("tscope");
+    let old = base.join("telescope-rs");
+    if !new.exists() && old.exists() {
+        old
+    } else {
+        new
+    }
 }
 
 /// Folder of the languages that the user added.
@@ -167,4 +179,21 @@ fn read(file: &Path) -> io::Result<String> {
 fn parse(text: &str) -> Result<Table, SettingsError> {
     let table = text.parse();
     table.map_err(|error: toml::de::Error| SettingsError::Invalid(error.message().to_owned()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_folder_of_the_old_name_is_kept_until_there_is_a_new_one() {
+        let base = std::env::temp_dir().join(format!("tscope-settings-{}", std::process::id()));
+        let at = |name: &str| base.join(name);
+        assert_eq!(of_the_program(&base), at("tscope"));
+        std::fs::create_dir_all(at("telescope-rs")).unwrap();
+        assert_eq!(of_the_program(&base), at("telescope-rs"));
+        std::fs::create_dir_all(at("tscope")).unwrap();
+        assert_eq!(of_the_program(&base), at("tscope"));
+        std::fs::remove_dir_all(&base).unwrap();
+    }
 }

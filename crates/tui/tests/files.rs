@@ -13,22 +13,22 @@ use ratatui::buffer::Buffer;
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::layout::{Position, Size};
 use ratatui::style::Color;
-use telescope_rs_core::explorer::Event;
-use telescope_rs_core::git::{Patch, PatchKind, PatchLine};
-use telescope_rs_core::model::{
+use tscope_core::explorer::Event;
+use tscope_core::git::{Patch, PatchKind, PatchLine};
+use tscope_core::model::{
     Diff, FileId, Language, Languages, Location, LspStatus, Outline, Project, Pull, Relations,
     Review, Risk, Step, Symbol, SymbolKind, SymbolRef, SymbolTarget,
 };
-use telescope_rs_core::review::act::{Act, Method, Standing, Verdict};
-use telescope_rs_core::{query, scan, source};
-use telescope_rs_tui::action::Window;
-use telescope_rs_tui::action::{Action, Direction, InReview};
-use telescope_rs_tui::app::{self};
-use telescope_rs_tui::ask::Request;
-use telescope_rs_tui::selection;
-use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
-use telescope_rs_tui::windows;
-use telescope_rs_tui::{keymap, reader, trail, view};
+use tscope_core::review::act::{Act, Method, Standing, Verdict};
+use tscope_core::{query, scan, source};
+use tscope_tui::action::Window;
+use tscope_tui::action::{Action, Direction, InReview};
+use tscope_tui::app::{self};
+use tscope_tui::ask::Request;
+use tscope_tui::selection;
+use tscope_tui::state::{App, ColumnFocus, Effect, Screen};
+use tscope_tui::windows;
+use tscope_tui::{keymap, reader, trail, view};
 
 const UP: Action = Action::Move(Direction::Up);
 const DOWN: Action = Action::Move(Direction::Down);

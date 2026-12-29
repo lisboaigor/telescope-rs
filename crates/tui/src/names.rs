@@ -2,11 +2,11 @@
 
 use std::path::Path;
 
-use telescope_rs_core::model::{
+use tscope_core::model::{
     Commit, FileId, FolderId, Language, Languages, ModuleId, Project, Relations, SymbolKind,
     SymbolTarget,
 };
-use telescope_rs_core::query::{self, LevelId, Levels, Place};
+use tscope_core::query::{self, LevelId, Levels, Place};
 
 /// Short name of a module: see [`query::short_name`].
 #[must_use]

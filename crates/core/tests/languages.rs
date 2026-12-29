@@ -6,9 +6,9 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use telescope_rs_core::languages::{self, LanguageError};
-use telescope_rs_core::model::{Languages, Project, Relations, Symbol, SymbolKind};
-use telescope_rs_core::{query, scan, source, symbols};
+use tscope_core::languages::{self, LanguageError};
+use tscope_core::model::{Languages, Project, Relations, Symbol, SymbolKind};
+use tscope_core::{query, scan, source, symbols};
 
 fn create(name: &str, files: &[(&str, &str)]) -> PathBuf {
     let root = Path::new(env!("CARGO_TARGET_TMPDIR"))

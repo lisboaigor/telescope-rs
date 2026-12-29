@@ -4,7 +4,7 @@
 use std::io::ErrorKind;
 use std::process::Stdio;
 
-use telescope_rs_core::model::Location;
+use tscope_core::model::Location;
 
 use crate::EditorError;
 
@@ -25,7 +25,7 @@ pub fn open(location: &Location) -> Result<(), EditorError> {
         in_characters(&line, location.column)
     });
     target.push(format!(":{}:{column}", location.line));
-    let output = telescope_rs_core::program::command("code")
+    let output = tscope_core::program::command("code")
         .arg("--reuse-window")
         .arg("--goto")
         .arg(target)

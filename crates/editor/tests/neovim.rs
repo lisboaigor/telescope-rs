@@ -10,8 +10,8 @@ use std::thread;
 use std::time::Duration;
 
 use serde_json::json;
-use telescope_rs_core::model::Location;
-use telescope_rs_editor::{Editor, cursor, neovim, open};
+use tscope_core::model::Location;
+use tscope_editor::{Editor, cursor, neovim, open};
 
 /// Ends it, also when the test fails.
 struct Server(Child);

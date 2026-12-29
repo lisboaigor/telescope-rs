@@ -3,16 +3,16 @@
 
 use std::path::{Path, PathBuf};
 
-use telescope_rs_core::git::{
+use tscope_core::git::{
     self, Blame, Comparison, Contributor, Entry, Filter, GraphRow, Hunk, Page, Patch, RefKind,
     Reference, Worktree,
 };
-use telescope_rs_core::model::Commit;
-use telescope_rs_core::model::Languages;
-use telescope_rs_core::review::actions;
-use telescope_rs_core::review::pull::{self, PullError};
-use telescope_rs_core::source::Source;
-use telescope_rs_core::trend::{self, Week};
+use tscope_core::model::Commit;
+use tscope_core::model::Languages;
+use tscope_core::review::actions;
+use tscope_core::review::pull::{self, PullError};
+use tscope_core::source::Source;
+use tscope_core::trend::{self, Week};
 
 /// How many commits a list shows.
 const COMMITS: usize = 300;

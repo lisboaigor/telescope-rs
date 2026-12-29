@@ -1,9 +1,9 @@
 //! What the screens of a file show: its folder, its neighbors and its symbols. No
 //! positions here: see [`crate::layout`].
 
-use telescope_rs_core::model::{FileId, ModuleId, Outline, Project, Relations, SymbolTarget};
-use telescope_rs_core::query::{self, SymbolGroup};
-use telescope_rs_core::source::Source;
+use tscope_core::model::{FileId, ModuleId, Outline, Project, Relations, SymbolTarget};
+use tscope_core::query::{self, SymbolGroup};
+use tscope_core::source::Source;
 
 /// Module of a file.
 #[must_use]

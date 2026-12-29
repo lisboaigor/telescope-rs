@@ -11,16 +11,16 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::layout::{Position, Size};
-use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::Languages;
-use telescope_rs_core::{query, scan};
-use telescope_rs_tui::action::{Action, Direction, Window};
-use telescope_rs_tui::keymap;
-use telescope_rs_tui::keys;
-use telescope_rs_tui::layout::MIN_SIZE;
-use telescope_rs_tui::state::dialogs::Page;
-use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
-use telescope_rs_tui::{app, scroll, selection, view, windows};
+use tscope_core::explorer::Event;
+use tscope_core::model::Languages;
+use tscope_core::{query, scan};
+use tscope_tui::action::{Action, Direction, Window};
+use tscope_tui::keymap;
+use tscope_tui::keys;
+use tscope_tui::layout::MIN_SIZE;
+use tscope_tui::state::dialogs::Page;
+use tscope_tui::state::{App, ColumnFocus, Effect, Screen};
+use tscope_tui::{app, scroll, selection, view, windows};
 
 /// `hub` is imported from three modules, and imports `x`.
 fn shop(name: &str) -> App {

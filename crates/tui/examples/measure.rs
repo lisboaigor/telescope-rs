@@ -10,13 +10,13 @@ use std::time::Instant;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::Size;
-use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::Languages;
-use telescope_rs_core::scan;
-use telescope_rs_tui::action::{Action, Direction};
-use telescope_rs_tui::app;
-use telescope_rs_tui::state::App;
-use telescope_rs_tui::view;
+use tscope_core::explorer::Event;
+use tscope_core::model::Languages;
+use tscope_core::scan;
+use tscope_tui::action::{Action, Direction};
+use tscope_tui::app;
+use tscope_tui::state::App;
+use tscope_tui::view;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let root = std::env::args_os().nth(1).map_or(".".into(), PathBuf::from);

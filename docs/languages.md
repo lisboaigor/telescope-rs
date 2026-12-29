@@ -9,7 +9,7 @@ in common, until the user adds a description of it. Why: [ADR 0004](adr/0004-lan
 | `tscope language add languages/go.toml` | Adds a language, or replaces it                 |
 | `tscope language remove go`             | Removes it, by the name of its file             |
 
-They are kept in `~/.config/telescope-rs/languages`, or below `$XDG_CONFIG_HOME`. An open
+They are kept in `~/.config/tscope/languages`, or below `$XDG_CONFIG_HOME`. An open
 explorer needs to be opened again. One that is not valid is reported and left out. If two want the
 same extension, the first file name wins; the built-in languages cannot be replaced.
 

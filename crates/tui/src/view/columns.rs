@@ -4,8 +4,8 @@
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
-use telescope_rs_core::model::FileId;
-use telescope_rs_core::query;
+use tscope_core::model::FileId;
+use tscope_core::query;
 
 use super::{contents, shell};
 use crate::canvas::{Lines, fit, fit_path, width, write};

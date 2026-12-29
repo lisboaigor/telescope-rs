@@ -4,13 +4,13 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use telescope_rs_core::model::{
+use tscope_core::model::{
     ApiChange, ApiKind, Diff, FileId, Level, Project, Pull, Review, ReviewState, Signal, Skip, Step,
 };
-use telescope_rs_core::paths;
-use telescope_rs_core::query::{self, Impact};
-use telescope_rs_core::review::act::Verdict;
-use telescope_rs_core::review::brief;
+use tscope_core::paths;
+use tscope_core::query::{self, Impact};
+use tscope_core::review::act::Verdict;
+use tscope_core::review::brief;
 
 use super::{file_row, heading, import_rows, module_row, reason, worrying};
 use crate::ask::{List, Shown};

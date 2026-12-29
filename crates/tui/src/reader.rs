@@ -3,8 +3,8 @@
 use std::sync::Arc;
 
 use ratatui::layout::{Margin, Rect, Size};
-use telescope_rs_core::model::Outline;
-use telescope_rs_core::source::Source;
+use tscope_core::model::Outline;
+use tscope_core::source::Source;
 
 use crate::state::App;
 use crate::state::dialogs::Reader;

@@ -1,10 +1,10 @@
 //! The first and the last row of the screen: the path to what is in focus, and the keys that
 //! matter now. Drawing them and clicking on them need the same places.
 
-use telescope_rs_editor::Editor;
+use tscope_editor::Editor;
 
 use ratatui::layout::{Position, Rect};
-use telescope_rs_core::query::{Hit, LevelId, Place};
+use tscope_core::query::{Hit, LevelId, Place};
 
 use crate::action::Action;
 use crate::canvas::{fit_path, width};
@@ -13,7 +13,7 @@ use crate::state::{App, Screen};
 use crate::{keys, layout, names, windows};
 
 /// Name of the program.
-pub const NAME: &str = "◆ telescope-rs";
+pub const NAME: &str = "◆ tscope";
 /// The editor that was found, on the right of the first row.
 #[must_use]
 pub const fn editor(app: &App) -> &'static str {

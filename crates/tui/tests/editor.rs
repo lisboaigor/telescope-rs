@@ -7,14 +7,14 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use ratatui::layout::Size;
-use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::{Languages, Location};
-use telescope_rs_core::{query, scan};
-use telescope_rs_editor::Editor;
-use telescope_rs_tui::action::Action;
-use telescope_rs_tui::app::{self, editor};
-use telescope_rs_tui::selection;
-use telescope_rs_tui::state::{App, Effect, Screen};
+use tscope_core::explorer::Event;
+use tscope_core::model::{Languages, Location};
+use tscope_core::{query, scan};
+use tscope_editor::Editor;
+use tscope_tui::action::Action;
+use tscope_tui::app::{self, editor};
+use tscope_tui::selection;
+use tscope_tui::state::{App, Effect, Screen};
 
 #[path = "../../core/tests/common/shop.rs"]
 mod shop;

@@ -6,7 +6,7 @@ use std::path::Path;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use telescope_rs_core::git::{PatchKind, PatchLine};
+use tscope_core::git::{PatchKind, PatchLine};
 
 use super::subject::color_subject;
 use crate::app::git::patch::{self, Row};

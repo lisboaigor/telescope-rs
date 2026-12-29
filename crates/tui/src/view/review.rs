@@ -4,7 +4,7 @@
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use telescope_rs_core::git::{PatchKind, PatchLine};
+use tscope_core::git::{PatchKind, PatchLine};
 
 use super::row;
 use crate::app::peek;

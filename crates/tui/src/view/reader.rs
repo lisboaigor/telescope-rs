@@ -5,9 +5,9 @@ use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 use ratatui::text::Line;
 use ratatui::widgets::{Paragraph, Widget};
-use telescope_rs_core::git::{Blame, Hunk};
-use telescope_rs_core::paths;
-use telescope_rs_core::query;
+use tscope_core::git::{Blame, Hunk};
+use tscope_core::paths;
+use tscope_core::query;
 
 use super::contents;
 use crate::canvas::{self, fit, fit_path, width, write};

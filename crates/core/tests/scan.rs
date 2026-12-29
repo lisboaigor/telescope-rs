@@ -10,10 +10,10 @@ use std::process::Command;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use telescope_rs_core::model::{FileId, Languages, Link, ModuleId, Project};
-use telescope_rs_core::query::{Hit, LevelId, Levels, Place, Relation, Side};
-use telescope_rs_core::scan::ScanError;
-use telescope_rs_core::{git, query, rules, scan};
+use tscope_core::model::{FileId, Languages, Link, ModuleId, Project};
+use tscope_core::query::{Hit, LevelId, Levels, Place, Relation, Side};
+use tscope_core::scan::ScanError;
+use tscope_core::{git, query, rules, scan};
 
 #[path = "common/shop.rs"]
 mod shop;
@@ -101,7 +101,7 @@ fn typescript_neighbors_of_cart_store() {
 fn rust_workspace_modules_are_crates() {
     let project = open_itself();
     let names = module_names(&project);
-    for name in ["telescope-rs-core", "telescope-rs-editor", "tscope"] {
+    for name in ["tscope-core", "tscope-editor", "tscope"] {
         assert!(names.contains(&name), "{names:?}");
     }
 }

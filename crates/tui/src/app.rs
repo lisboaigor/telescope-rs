@@ -6,10 +6,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use ratatui::layout::{Position, Size};
-use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::{FileId, LspStatus, Project, SymbolRef};
-use telescope_rs_core::query::{self, Hit, Levels};
-use telescope_rs_core::source::Source;
+use tscope_core::explorer::Event;
+use tscope_core::model::{FileId, LspStatus, Project, SymbolRef};
+use tscope_core::query::{self, Hit, Levels};
+use tscope_core::source::Source;
 
 use crate::action::{Action, Direction, InReview, Walk, Window};
 use crate::command::{self, Command};

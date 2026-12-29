@@ -1,5 +1,8 @@
 # Product
 
+The project was called `telescope-rs` until 2026-12-29: the owner chose `tscope`, the name of its
+command, for everything. A settings folder and a rules file of the old name are still read.
+
 ## The destination
 
 ![What the destination looks like: the modules and who uses whom](assets/screens/map.png)
@@ -67,7 +70,7 @@ These came from them, during the prototype. Do not reopen without asking.
 - **Everything works with the mouse too**: a click on a row or a card chooses it and another one opens it; names,
   keys and tabs lead to their places at once. See [the list](screens.md#mouse).
 - **`:q` quits**, as in Neovim, and `q` alone does not.
-- The project is called **telescope-rs** since 2026-12-27; before, project-explorer. The command is
+- The project is called **tscope** since 2026-12-27; before, project-explorer. The command is
   **`tscope`**, shorter to type.
 - **No window floats or is dragged**: the owner tried docks and floating windows and dropped them for
   the tiles. Only what looks into the details of something may float, as the code dialog does.

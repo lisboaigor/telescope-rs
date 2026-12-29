@@ -4,7 +4,7 @@ PackageVersion: @VERSION@
 PackageLocale: en-US
 Publisher: Igor Lisboa
 PackageName: tscope
-PackageUrl: https://github.com/lisboaigor/telescope-rs
+PackageUrl: https://github.com/lisboaigor/tscope
 License: MIT OR Apache-2.0
 ShortDescription: Explore and review code in your terminal
 Moniker: tscope

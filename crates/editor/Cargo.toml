@@ -1,5 +1,5 @@
 [package]
-name = "telescope-rs-editor"
+name = "tscope-editor"
 description = "Opens files in the editor in use and asks where the cursor is."
 version.workspace = true
 license.workspace = true
@@ -10,6 +10,6 @@ repository.workspace = true
 workspace = true
 
 [dependencies]
-telescope-rs-core.workspace = true
+tscope-core.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

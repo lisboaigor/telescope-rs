@@ -1,6 +1,6 @@
 # Reviewing code written by AI
 
-What the research and the guides agree on, and where each point is in telescope-rs. Looked up on
+What the research and the guides agree on, and where each point is in tscope. Looked up on
 2026-12-27. Much of it comes from vendors and preprints: take the numbers as a direction.
 
 ## The practices

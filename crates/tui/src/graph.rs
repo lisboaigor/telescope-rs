@@ -5,8 +5,8 @@
 use std::collections::BTreeMap;
 
 use ratatui::layout::{Margin, Position, Rect};
-use telescope_rs_core::model::Project;
-use telescope_rs_core::query::{LevelId, Levels, Neighbor};
+use tscope_core::model::Project;
+use tscope_core::query::{LevelId, Levels, Neighbor};
 
 use crate::action::Direction;
 use crate::layout::{Extent, centered};

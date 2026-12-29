@@ -5,12 +5,10 @@ use std::ops::Range;
 use ratatui::layout::{Position, Rect};
 use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
-use telescope_rs_core::model::{
-    FileId, FolderId, Language, LspStatus, Project, SymbolRef, SymbolTarget,
-};
-use telescope_rs_core::query::{Hit, LevelId, Levels, Part, Place, Side};
-use telescope_rs_core::source::{Source, TokenKind};
-use telescope_rs_core::{lsp, query};
+use tscope_core::model::{FileId, FolderId, Language, LspStatus, Project, SymbolRef, SymbolTarget};
+use tscope_core::query::{Hit, LevelId, Levels, Part, Place, Side};
+use tscope_core::source::{Source, TokenKind};
+use tscope_core::{lsp, query};
 
 use crate::canvas::{fit, fit_path, width};
 use crate::names;

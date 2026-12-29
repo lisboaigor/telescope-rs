@@ -3,8 +3,8 @@
 
 use ratatui::layout::{Margin, Position, Rect};
 use ratatui::text::Line;
-use telescope_rs_core::model::Project;
-use telescope_rs_core::query::Part as Inside;
+use tscope_core::model::Project;
+use tscope_core::query::Part as Inside;
 
 use crate::action::{Action, Direction, Window};
 use crate::canvas::width;

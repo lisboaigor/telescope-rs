@@ -10,7 +10,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 use serde_json::Value;
-use telescope_rs_core::model::Location;
+use tscope_core::model::Location;
 
 use crate::EditorError;
 
@@ -151,7 +151,7 @@ pub fn cursor(address: &Path) -> Result<Option<Location>, EditorError> {
 fn ask(address: &Path, function: &str, arguments: &str) -> Result<String, EditorError> {
     let code = format!("(function(a)\n{WINDOW}\n{function}\nend)(_A)");
     let expression = format!("luaeval({}, {arguments})", quoted(&code));
-    let output = telescope_rs_core::program::command("nvim")
+    let output = tscope_core::program::command("nvim")
         .arg("--server")
         .arg(address)
         .arg("--remote-expr")

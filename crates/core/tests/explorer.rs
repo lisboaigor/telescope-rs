@@ -3,11 +3,11 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use telescope_rs_core::explorer::{Event, Explorer, Options};
-use telescope_rs_core::lsp::convert::Encoding;
-use telescope_rs_core::lsp::host::Host;
-use telescope_rs_core::model::{Languages, LspStatus};
-use telescope_rs_core::query;
+use tscope_core::explorer::{Event, Explorer, Options};
+use tscope_core::lsp::convert::Encoding;
+use tscope_core::lsp::host::Host;
+use tscope_core::model::{Languages, LspStatus};
+use tscope_core::query;
 
 fn options(root: PathBuf) -> Options {
     Options {

@@ -1585,32 +1585,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "telescope-rs-core"
-version = "0.1.2"
-dependencies = [
- "ignore",
- "lsp-types",
- "regex",
- "serde",
- "serde_json",
- "thiserror 2.0.27",
- "toml",
- "tracing",
- "tree-sitter",
- "tree-sitter-rust",
- "tree-sitter-typescript",
-]
-
-[[package]]
-name = "telescope-rs-editor"
-version = "0.1.2"
-dependencies = [
- "serde_json",
- "telescope-rs-core",
- "thiserror 2.0.27",
-]
-
-[[package]]
 name = "termina"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1869,10 +1843,36 @@ dependencies = [
  "clap",
  "ratatui",
  "serde_json",
- "telescope-rs-core",
- "telescope-rs-editor",
  "thiserror 2.0.27",
  "toml",
+ "tscope-core",
+ "tscope-editor",
+]
+
+[[package]]
+name = "tscope-core"
+version = "0.1.2"
+dependencies = [
+ "ignore",
+ "lsp-types",
+ "regex",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.27",
+ "toml",
+ "tracing",
+ "tree-sitter",
+ "tree-sitter-rust",
+ "tree-sitter-typescript",
+]
+
+[[package]]
+name = "tscope-editor"
+version = "0.1.2"
+dependencies = [
+ "serde_json",
+ "thiserror 2.0.27",
+ "tscope-core",
 ]
 
 [[package]]

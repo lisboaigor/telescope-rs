@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{Duration, UNIX_EPOCH};
 
-use telescope_rs_core::git::{self, Entry, Filter, Page, PatchKind, RefKind, Search};
-use telescope_rs_core::model::Languages;
+use tscope_core::git::{self, Entry, Filter, Page, PatchKind, RefKind, Search};
+use tscope_core::model::Languages;
 
 /// Runs git without the settings of whoever runs the tests.
 fn run(root: &Path, author: &str, arguments: &[&str]) {

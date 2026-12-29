@@ -6,8 +6,8 @@ use std::collections::BTreeMap;
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
-use telescope_rs_core::model::{FileId, Project};
-use telescope_rs_core::query::{self, LevelId, Levels, Neighbor, Place, Relation, Side};
+use tscope_core::model::{FileId, Project};
+use tscope_core::query::{self, LevelId, Levels, Neighbor, Place, Relation, Side};
 
 use super::shell;
 use crate::axis::{self, Axis, Column, Row};

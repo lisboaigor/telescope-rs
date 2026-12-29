@@ -3,7 +3,7 @@
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use telescope_rs_core::query::{self, Hit};
+use tscope_core::query::{self, Hit};
 
 use super::{commit, reader, review, row};
 use crate::canvas::{self, fit, fit_path, width, write};

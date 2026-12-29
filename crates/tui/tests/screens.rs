@@ -10,13 +10,13 @@ use std::sync::Arc;
 use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::layout::{Position, Size};
-use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::{ImportGraph, Languages, Project};
-use telescope_rs_core::scan;
-use telescope_rs_tui::action::{Action, Direction};
-use telescope_rs_tui::app::{self};
-use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
-use telescope_rs_tui::{axis, names, scroll, selection, view};
+use tscope_core::explorer::Event;
+use tscope_core::model::{ImportGraph, Languages, Project};
+use tscope_core::scan;
+use tscope_tui::action::{Action, Direction};
+use tscope_tui::app::{self};
+use tscope_tui::state::{App, ColumnFocus, Effect, Screen};
+use tscope_tui::{axis, names, scroll, selection, view};
 
 #[path = "../../core/tests/common/shop.rs"]
 mod shop;
@@ -410,7 +410,7 @@ fn the_links_say_how_strong_they_are_and_the_layers_have_their_names() {
         ("weak/a.ts".into(), import.clone()),
         ("alone/a.ts".into(), String::new()),
         (
-            "telescope-rs.toml".into(),
+            "tscope.toml".into(),
             "layers = [\"Apps\", \"Heart\"]".into(),
         ),
     ];
@@ -504,7 +504,7 @@ fn every_level_may_be_a_graph() {
         }
     ));
     // A click on a card puts the focus on it.
-    let graph = telescope_rs_tui::graph::graph(&folder).unwrap();
+    let graph = tscope_tui::graph::graph(&folder).unwrap();
     let card = graph.find(selection::subject(&moved).unwrap()).unwrap();
     let top = graph.extent().top(0);
     let point = Position::new(

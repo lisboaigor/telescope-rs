@@ -6,11 +6,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use telescope_rs_core::languages;
-use telescope_rs_core::model::{Diff, Language, Project, Signal, SignalKind, Skip};
-use telescope_rs_core::review::brief;
-use telescope_rs_core::scan;
-use telescope_rs_core::scan::diff::{self, Against};
+use tscope_core::languages;
+use tscope_core::model::{Diff, Language, Project, Signal, SignalKind, Skip};
+use tscope_core::review::brief;
+use tscope_core::scan;
+use tscope_core::scan::diff::{self, Against};
 
 const LONG: &str = "        var total = 0;
         foreach (var item in items)

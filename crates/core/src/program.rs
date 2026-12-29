@@ -43,7 +43,7 @@ mod tests {
 
     #[test]
     fn scripts_are_found_in_the_path_and_never_beside_the_project() {
-        let folder = std::env::temp_dir().join(format!("telescope-rs-{}", std::process::id()));
+        let folder = std::env::temp_dir().join(format!("tscope-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::write(folder.join("server.cmd"), "").unwrap();
         let path = std::env::join_paths([Path::new("."), &folder]).unwrap();

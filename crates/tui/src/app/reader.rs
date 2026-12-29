@@ -1,8 +1,8 @@
 //! Walking through the code dialog.
 
 use ratatui::layout::Position;
-use telescope_rs_core::model::{Location, SymbolRef};
-use telescope_rs_core::query;
+use tscope_core::model::{Location, SymbolRef};
+use tscope_core::query;
 
 use super::{git, notify};
 use crate::action::{Action, Direction, Spot, Walk};

@@ -1,7 +1,7 @@
 //! Moving and entering on the screens of a file.
 
-use telescope_rs_core::model::{Project, SymbolRef, SymbolTarget};
-use telescope_rs_core::query;
+use tscope_core::model::{Project, SymbolRef, SymbolTarget};
+use tscope_core::query;
 
 use super::{contents, land, notify, open, relation_columns, step, walk};
 use crate::action::Direction;

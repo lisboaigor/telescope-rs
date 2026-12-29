@@ -47,7 +47,7 @@ fn run(root: &Path, arguments: &[&str]) -> (i32, String, String) {
 fn check_fails_when_a_rule_is_broken() {
     let root = create("report-check");
     let check = |rules: &str| {
-        fs::write(root.join("telescope-rs.toml"), rules).unwrap();
+        fs::write(root.join("tscope.toml"), rules).unwrap();
         run(&root, &["check"])
     };
     let (code, output, _) = check("[[forbid]]\nfrom = \"b\"\nto = [\"*\"]");
@@ -75,6 +75,11 @@ fn check_fails_when_a_rule_is_broken() {
         assert_eq!((code, output.as_str()), (1, ""));
         assert!(error.contains(expected), "{error}");
     }
+    // A project written for the old name of the program still has its rules checked.
+    fs::rename(root.join("tscope.toml"), root.join("telescope-rs.toml")).unwrap();
+    let (code, _, error) = run(&root, &["check"]);
+    assert_eq!(code, 1);
+    assert!(error.contains("no module is called"), "{error}");
     fs::remove_file(root.join("telescope-rs.toml")).unwrap();
     let (code, _, error) = run(&root, &["check"]);
     assert_eq!(code, 1);

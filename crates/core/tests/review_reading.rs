@@ -5,9 +5,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use telescope_rs_core::model::{ApiKind, Languages, SignalKind, Skip};
-use telescope_rs_core::scan;
-use telescope_rs_core::trend;
+use tscope_core::model::{ApiKind, Languages, SignalKind, Skip};
+use tscope_core::scan;
+use tscope_core::trend;
 
 fn run(root: &Path, arguments: &[&str]) {
     let done = Command::new("git")
@@ -32,7 +32,7 @@ fn repository(name: &str) -> PathBuf {
     let _ = fs::remove_dir_all(&root);
     fs::create_dir_all(&root).unwrap();
     run(&root, &["init", "-q", "-b", "main"]);
-    write(&root, "telescope-rs.toml", "sensitive = [\"carrinho\"]\n");
+    write(&root, "tscope.toml", "sensitive = [\"carrinho\"]\n");
     write(
         &root,
         "src/total.ts",
@@ -67,7 +67,7 @@ fn repository(name: &str) -> PathBuf {
     );
     write(&root, "src/total.test.ts", "it.skip('sums', () => {});\n");
     write(&root, "lcov.info", "SF:src/total.ts\nDA:2,1\nDA:3,0\n");
-    run(&root, &["add", "src", "telescope-rs.toml"]);
+    run(&root, &["add", "src", "tscope.toml"]);
     run(
         &root,
         &[

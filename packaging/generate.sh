@@ -9,7 +9,7 @@ root=$(dirname "$0")
 
 sum() {
   local found
-  found=$(awk -v name="telescope-rs-v$version-$1" '$2 == name { print $1 }' "$sums")
+  found=$(awk -v name="tscope-v$version-$1" '$2 == name { print $1 }' "$sums")
   test -n "$found" || { echo "no checksum of $1 in $sums" >&2; exit 1; }
   echo "$found"
 }

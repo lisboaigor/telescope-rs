@@ -1,9 +1,9 @@
-//! `tscope`, the program of telescope-rs.
+//! `tscope`, the program of tscope.
 
 use std::process::ExitCode;
 
 use clap::Parser;
-use telescope_rs_tui::{Cli, run};
+use tscope_tui::{Cli, run};
 
 fn main() -> ExitCode {
     match run(&Cli::parse()) {

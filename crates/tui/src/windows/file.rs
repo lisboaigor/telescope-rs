@@ -5,9 +5,9 @@ use std::collections::HashMap;
 
 use ratatui::style::{Color, Style};
 use ratatui::text::{Line, Span};
-use telescope_rs_core::model::{FolderId, Language, Project, SymbolKind};
-use telescope_rs_core::query::{self, Part};
-use telescope_rs_core::source::{Declaration, Source};
+use tscope_core::model::{FolderId, Language, Project, SymbolKind};
+use tscope_core::query::{self, Part};
+use tscope_core::source::{Declaration, Source};
 
 use super::content::{Space, code_spans};
 use crate::canvas::{fit, width};
@@ -443,8 +443,8 @@ pub fn scrolled(app: &App, moved: i32) -> i32 {
 
 #[cfg(test)]
 mod tests {
-    use telescope_rs_core::model::Languages;
-    use telescope_rs_core::source;
+    use tscope_core::model::Languages;
+    use tscope_core::source;
 
     use super::*;
 

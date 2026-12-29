@@ -5,9 +5,9 @@ use std::fmt::Write;
 use std::path::Path;
 
 use serde_json::{Value, json};
-use telescope_rs_core::model::{Diff, FileId, Level, Project, Signal, SignalKind, Skip};
-use telescope_rs_core::paths;
-use telescope_rs_core::review::brief;
+use tscope_core::model::{Diff, FileId, Level, Project, Signal, SignalKind, Skip};
+use tscope_core::paths;
+use tscope_core::review::brief;
 
 use crate::names::count;
 

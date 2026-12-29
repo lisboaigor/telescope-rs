@@ -2,7 +2,7 @@
 //! places.
 
 use ratatui::layout::{Position, Rect};
-use telescope_rs_core::query;
+use tscope_core::query;
 
 use crate::popup::{List, Spot};
 use crate::state::{App, ColumnFocus, Screen};

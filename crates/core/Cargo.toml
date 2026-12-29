@@ -1,5 +1,5 @@
 [package]
-name = "telescope-rs-core"
+name = "tscope-core"
 description = "Understands the structure of a software project. Knows no UI."
 version.workspace = true
 license.workspace = true

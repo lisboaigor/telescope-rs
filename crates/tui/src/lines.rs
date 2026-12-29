@@ -1,7 +1,7 @@
 //! What git says about the lines on the screen: of the code dialog, or of the symbol in focus.
 
-use telescope_rs_core::git::{Blame, Hunk};
-use telescope_rs_core::model::{Commit, FileId};
+use tscope_core::git::{Blame, Hunk};
+use tscope_core::model::{Commit, FileId};
 
 use crate::ask::Version;
 use crate::state::{App, Screen};

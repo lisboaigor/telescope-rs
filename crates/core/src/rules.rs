@@ -9,7 +9,17 @@ use crate::model::{FileId, ModuleId, Project};
 use crate::query::module_of;
 
 /// Name of the file with the rules.
-pub const FILE: &str = "telescope-rs.toml";
+pub const FILE: &str = "tscope.toml";
+
+/// The name the file had before the program was renamed. It is read if there is no [`FILE`].
+const OLD_FILE: &str = "telescope-rs.toml";
+
+/// Where the rules of the project in `root` are, if it has them.
+#[must_use]
+pub fn file(root: &Path) -> Option<PathBuf> {
+    let mut paths = [FILE, OLD_FILE].into_iter().map(|name| root.join(name));
+    paths.find(|path| path.exists())
+}
 
 /// Content of [`FILE`].
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize)]
@@ -83,7 +93,7 @@ pub enum RulesError {
 ///
 /// See [`RulesError`].
 pub fn read(root: &Path) -> Result<Rules, RulesError> {
-    let path = root.join(FILE);
+    let path = file(root).unwrap_or_else(|| root.join(FILE));
     let text = match std::fs::read_to_string(&path) {
         Ok(text) => text,
         Err(source) => return Err(RulesError::Io { path, source }),

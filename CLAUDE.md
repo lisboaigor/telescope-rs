@@ -1,4 +1,4 @@
-# telescope-rs: guide for agents
+# tscope: guide for agents
 
 A tool to explore a software project quickly, at the macro level. Read this whole
 file before changing anything.
@@ -98,7 +98,7 @@ cargo test --workspace
 ```
 
 ```bash
-cargo run -p telescope-rs-core --example dump -- <folder>
+cargo run -p tscope-core --example dump -- <folder>
 ```
 
 ```bash

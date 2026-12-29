@@ -4,11 +4,11 @@ PackageVersion: @VERSION@
 InstallerType: zip
 NestedInstallerType: portable
 NestedInstallerFiles:
-  - RelativeFilePath: telescope-rs-v@VERSION@-x86_64-pc-windows-msvc\tscope.exe
+  - RelativeFilePath: tscope-v@VERSION@-x86_64-pc-windows-msvc\tscope.exe
     PortableCommandAlias: tscope
 Installers:
   - Architecture: x64
-    InstallerUrl: https://github.com/lisboaigor/telescope-rs/releases/download/v@VERSION@/telescope-rs-v@VERSION@-x86_64-pc-windows-msvc.zip
+    InstallerUrl: https://github.com/lisboaigor/tscope/releases/download/v@VERSION@/tscope-v@VERSION@-x86_64-pc-windows-msvc.zip
     InstallerSha256: @SHA_WINDOWS@
 ManifestType: installer
 ManifestVersion: 1.10.0

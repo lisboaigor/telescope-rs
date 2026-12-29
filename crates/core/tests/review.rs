@@ -6,9 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use telescope_rs_core::model::{Diff, Languages, Project};
-use telescope_rs_core::scan;
-use telescope_rs_core::scan::diff::{self, DiffError};
+use tscope_core::model::{Diff, Languages, Project};
+use tscope_core::scan;
+use tscope_core::scan::diff::{self, DiffError};
 
 /// Six lines of code, which are also in the file that copies them.
 const BLOCK: &str = "    let mut total = 0;
@@ -42,7 +42,7 @@ fn write(root: &Path, path: &str, text: &str) {
     fs::write(path, text).unwrap();
 }
 
-fn paths(project: &Project, files: &[telescope_rs_core::model::FileId]) -> Vec<PathBuf> {
+fn paths(project: &Project, files: &[tscope_core::model::FileId]) -> Vec<PathBuf> {
     let files = files.iter();
     files
         .map(|file| project.files[file.0 as usize].path.clone())

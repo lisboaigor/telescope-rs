@@ -7,16 +7,16 @@ use std::path::{Path, PathBuf};
 mod review;
 pub use review::review;
 
-use telescope_rs_core::git::{
+use tscope_core::git::{
     Comparison, Contributor, Entry, Filter, GraphRow, Patch, PatchKind, RefKind, Reference, Search,
     Worktree,
 };
-use telescope_rs_core::model::{Commit, FileId, Link, ModuleId, Project, Pull, Review};
-use telescope_rs_core::query::{self, Hit, Impact};
+use tscope_core::model::{Commit, FileId, Link, ModuleId, Project, Pull, Review};
+use tscope_core::query::{self, Hit, Impact};
 
-use telescope_rs_core::review::actions::{Job, Run, State};
-use telescope_rs_core::review::pull;
-use telescope_rs_core::trend::Week;
+use tscope_core::review::actions::{Job, Run, State};
+use tscope_core::review::pull;
+use tscope_core::trend::Week;
 
 use crate::ask::{List, Reply, Shown};
 use crate::commit_graph::{self, Cell, Node};
@@ -952,7 +952,7 @@ fn trend(weeks: &[Week]) -> Panel {
     });
     let summary = format!(
         "lines of code · long: over {} · repeated: {} equal lines elsewhere",
-        telescope_rs_core::trend::LONG,
+        tscope_core::trend::LONG,
         6
     );
     Panel::new("Git", summary, rows.collect())

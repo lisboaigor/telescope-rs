@@ -4,9 +4,9 @@ use std::collections::{BTreeSet, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use telescope_rs_core::model::{FileId, Project};
-use telescope_rs_core::query::Impact;
-use telescope_rs_core::query::{self, Hit};
+use tscope_core::model::{FileId, Project};
+use tscope_core::query::Impact;
+use tscope_core::query::{self, Hit};
 
 use super::notify;
 use crate::action::{Action, Direction};

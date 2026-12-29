@@ -6,7 +6,7 @@ use std::fs;
 use std::path::Path;
 use std::process::Command;
 
-use telescope_rs_core::review::copy;
+use tscope_core::review::copy;
 
 fn git(root: &Path, arguments: &[&str]) -> String {
     let done = Command::new("git")
@@ -56,6 +56,6 @@ fn a_pull_request_is_checked_out_without_touching_the_project() {
     }
     assert!(copies.iter().all(|copy| *copy == copies[0]));
     assert_eq!(state(), before);
-    assert!(git(&project, &["for-each-ref", "refs/telescope"]).is_empty());
+    assert!(git(&project, &["for-each-ref", "refs/tscope"]).is_empty());
     fs::remove_dir_all(&base).unwrap();
 }

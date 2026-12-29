@@ -2,19 +2,13 @@
 
 use std::path::Path;
 
-use telescope_rs_core::model::Languages;
-use telescope_rs_core::{query, scan};
+use tscope_core::model::Languages;
+use tscope_core::{query, scan};
 
 #[test]
 fn core_does_not_depend_on_any_ui() {
     let manifest = include_str!("../Cargo.toml");
-    for forbidden in [
-        "ratatui",
-        "crossterm",
-        "clap",
-        "tscope",
-        "telescope-rs-editor",
-    ] {
+    for forbidden in ["ratatui", "crossterm", "clap", "tscope", "tscope-editor"] {
         let used = manifest
             .lines()
             .filter(|line| !line.trim_start().starts_with('#'))

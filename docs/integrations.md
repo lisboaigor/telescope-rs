@@ -224,8 +224,8 @@ While something is running, the list on the screen is asked again every 10 secon
 - `gh api --method POST repos/{owner}/{repo}/pulls/<number>/reviews`, with the commit that was read
 - `gh pr merge <number> --merge|--squash|--rebase --match-head-commit <commit>`
 
-**The copy**, for one chosen in the list, in `$XDG_CACHE_HOME/telescope-rs/pulls` or in
-`~/.cache/telescope-rs/pulls`: `git clone --shared --no-checkout` of the project, the address of its
+**The copy**, for one chosen in the list, in `$XDG_CACHE_HOME/tscope/pulls` or in
+`~/.cache/tscope/pulls`: `git clone --shared --no-checkout` of the project, the address of its
 `origin`, `git fetch` of the base and of `refs/pull/<number>/head`, `git checkout --force --detach`
 and `git clean`. Hooks are off, large files of LFS are not fetched and git never asks for a
 password: without another way, it uses the account of `gh`.
@@ -264,19 +264,19 @@ browser, with `O`, and `gh`, with `--pr`.
 
 ```console
 $ tscope check .
-crates/core/src/review/order.rs imports crates/tui/src/theme.rs: telescope-rs-core may not import tscope, telescope-rs-editor (the core does not know the UI)
+crates/core/src/review/order.rs imports crates/tui/src/theme.rs: tscope-core may not import tscope, tscope-editor (the core does not know the UI)
 1 rule checked · 1 forbidden import
 ```
 
-`tscope check` reads `telescope-rs.toml`, at the root of the explored project.
+`tscope check` reads `tscope.toml`, at the root of the explored project.
 Whoever works on the project writes it; the explorer only reads it.
 
 ```toml
 layers = ["Apps", "Rules", "Base"]
 
 [[forbid]]
-from = "telescope-rs-core"
-to = ["tscope", "telescope-rs-editor"]
+from = "tscope-core"
+to = ["tscope", "tscope-editor"]
 because = "the core does not know the UI"
 ```
 
@@ -311,7 +311,7 @@ also an annotation on its file. It needs the whole history (`fetch-depth: 0`):
 - uses: actions/checkout@v4
   with:
     fetch-depth: 0
-- run: cargo install --git <address of telescope-rs> tscope
+- run: cargo install --git <address of tscope> tscope
 - run: tscope check --base "origin/${{ github.base_ref }}"
 ```
 
@@ -389,19 +389,19 @@ alert, or say why it is right. Do not silence one by adding a comment that expla
 
 ![The trail of marked files](assets/screens/trail.png)
 
-The files marked with `b` are in `$XDG_CONFIG_HOME/telescope-rs/trail.json`, or in
-`~/.config/telescope-rs/trail.json`, by the root of each project. A file that cannot be
+The files marked with `b` are in `$XDG_CONFIG_HOME/tscope/trail.json`, or in
+`~/.config/tscope/trail.json`, by the root of each project. A file that cannot be
 understood is not overwritten.
 
 ## Themes
 
 ![Choosing a theme](assets/screens/themes.png)
 
-On Windows, the files that these documents place in `~/.config/telescope-rs` are in
-`%APPDATA%\telescope-rs`, and those of `~/.cache` in `%LOCALAPPDATA%`; `XDG_CONFIG_HOME` and
+On Windows, the files that these documents place in `~/.config/tscope` are in
+`%APPDATA%\tscope`, and those of `~/.cache` in `%LOCALAPPDATA%`; `XDG_CONFIG_HOME` and
 `XDG_CACHE_HOME` still come first.
 
-A theme is a TOML file in `~/.config/telescope-rs/themes/`, or in the same place inside of
+A theme is a TOML file in `~/.config/tscope/themes/`, or in the same place inside of
 `$XDG_CONFIG_HOME`. Its name is that of the file. The ones of the program are in
 [`crates/tui/themes`](../crates/tui/themes) and are good examples; `neon`, the default, is in
 `crates/tui/src/theme.rs`.
@@ -443,7 +443,7 @@ mint = "#7fffd4"
 | `hottest`                                    | End of the heat map, which starts at `dim`          |
 | `keyword` `comment` `string` `literal` `type` `function` | Code. Without them: `incoming`, `dim`, `ok`, `cycle`, `outgoing` and `focus` |
 
-The choice is `theme = "name"` in `~/.config/telescope-rs/config.toml`. `T` writes that line and
+The choice is `theme = "name"` in `~/.config/tscope/config.toml`. `T` writes that line and
 leaves the rest of the file as it is; a file that cannot be understood is not overwritten.
 The levels open as a [graph](screens.md#the-graph-of-a-level);
 `graph = false`, in the same file, opens them as rows. `f` writes it.

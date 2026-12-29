@@ -3,7 +3,7 @@
 //! places.
 
 use ratatui::layout::{Margin, Position, Rect};
-use telescope_rs_core::query::{LevelId, Levels, Neighbor, Side};
+use tscope_core::query::{LevelId, Levels, Neighbor, Side};
 
 use crate::action::Window;
 use crate::canvas::{fit, width};

@@ -4,7 +4,7 @@
 use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::Style;
-use telescope_rs_tui::canvas::{Point, Stroke, Weight, draw_tree};
+use tscope_tui::canvas::{Point, Stroke, Weight, draw_tree};
 
 #[test]
 fn strokes_merge_into_one_glyph() {

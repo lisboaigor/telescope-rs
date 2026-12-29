@@ -3,8 +3,8 @@
 //! same functions that draw it.
 
 use ratatui::layout::Position;
-use telescope_rs_core::model::{Project, SymbolRef};
-use telescope_rs_core::query::{self, Hit, Part};
+use tscope_core::model::{Project, SymbolRef};
+use tscope_core::query::{self, Hit, Part};
 
 use super::{
     cycle, git, imports, level, missing, navigate, notify, open, reader, relation_columns, show,

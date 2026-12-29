@@ -6,8 +6,8 @@ use std::cmp::Ordering;
 use ratatui::buffer::Buffer;
 use ratatui::style::{Color, Style};
 use ratatui::text::Span;
-use telescope_rs_core::model::{FileId, Project};
-use telescope_rs_core::query::{self, LevelId, Levels, Neighbor, Place, Relation};
+use tscope_core::model::{FileId, Project};
+use tscope_core::query::{self, LevelId, Levels, Neighbor, Place, Relation};
 
 use crate::canvas::{self, Lines, Stroke, Weight, write};
 use crate::graph::{Card, Graph};

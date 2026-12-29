@@ -3,12 +3,12 @@
 use std::fmt::Write;
 use std::path::Path;
 
-use telescope_rs_core::languages::LanguageError;
-use telescope_rs_core::model::{Diff, FileId};
-use telescope_rs_core::model::{Languages, ModuleId, Project};
-use telescope_rs_core::query;
-use telescope_rs_core::rules::{Rules, Violation};
-use telescope_rs_core::trend::Week;
+use tscope_core::languages::LanguageError;
+use tscope_core::model::{Diff, FileId};
+use tscope_core::model::{Languages, ModuleId, Project};
+use tscope_core::query;
+use tscope_core::rules::{Rules, Violation};
+use tscope_core::trend::Week;
 
 pub mod review;
 
@@ -42,8 +42,7 @@ fn node(module: ModuleId) -> String {
 /// One line for each forbidden import and a last one with the count.
 #[must_use]
 pub fn violations(project: &Project, rules: &Rules, violations: &[Violation]) -> String {
-    let path =
-        |file: telescope_rs_core::model::FileId| project.files[file.0 as usize].path.display();
+    let path = |file: tscope_core::model::FileId| project.files[file.0 as usize].path.display();
     let mut text = String::new();
     for violation in violations {
         let rule = &rules.forbid[violation.rule];

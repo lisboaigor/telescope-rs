@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use telescope_rs_core::query::Hit;
-use telescope_rs_core::review::act::{Act, Method, Verdict};
+use tscope_core::query::Hit;
+use tscope_core::review::act::{Act, Method, Verdict};
 
 use crate::action::Direction;
 use crate::ask::{List, Shown, Tab};

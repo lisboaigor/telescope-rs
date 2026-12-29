@@ -95,7 +95,7 @@ keeps something across scans keeps the file path.
 | `imports::added`  | Where the imports of a described language lead                          |
 | `symbols`         | Symbols and their links from the text, without a server                 |
 | `git`             | Commits, authors, branches, changes and old versions, asked to the `git` program |
-| `rules`           | Reads `telescope-rs.toml` and finds the forbidden imports           |
+| `rules`           | Reads `tscope.toml` and finds the forbidden imports           |
 
 | Module of `tui`   | Role                                                                    |
 | ----------------- | ----------------------------------------------------------------------- |

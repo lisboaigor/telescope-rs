@@ -3,7 +3,7 @@
 use std::cmp::Reverse;
 
 use ratatui::layout::Position;
-use telescope_rs_core::query::{Hit, LevelId, Levels, Place, Side};
+use tscope_core::query::{Hit, LevelId, Levels, Place, Side};
 
 use super::{back, contents, notify, open, walk};
 use crate::action::Direction;

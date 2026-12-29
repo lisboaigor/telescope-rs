@@ -2,9 +2,9 @@
 
 use std::path::{Path, PathBuf};
 
-use telescope_rs_core::git::{Patch, PatchKind, PatchLine};
-use telescope_rs_core::model::Project;
-use telescope_rs_core::review::parts::{self, Part};
+use tscope_core::git::{Patch, PatchKind, PatchLine};
+use tscope_core::model::Project;
+use tscope_core::review::parts::{self, Part};
 
 use super::git::patch;
 use super::{notify, questions};

@@ -46,7 +46,7 @@ only in the color.
 
 ![The common frame: the path on top, the stage, the windows and the keys below](assets/screens/map.png)
 
-- **First row**: `telescope-rs`, the current path, counts, connected editor.
+- **First row**: `tscope`, the current path, counts, connected editor.
 - **Stage**: the current screen. It is a tile, and the one that gets what the others leave.
 - **Windows**: the other tiles.
 - **Last row**: the mode, the few keys that matter now (or the answer to the last key)

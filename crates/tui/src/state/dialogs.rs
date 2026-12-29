@@ -5,9 +5,9 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use telescope_rs_core::git::Patch;
-use telescope_rs_core::model::{Commit, FileId};
-use telescope_rs_core::source::Source;
+use tscope_core::git::Patch;
+use tscope_core::model::{Commit, FileId};
+use tscope_core::source::Source;
 
 use crate::ask::{Shown, Version};
 use crate::motion::Find;

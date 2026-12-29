@@ -4,8 +4,8 @@ use ratatui::buffer::Buffer;
 use ratatui::layout::Rect;
 use ratatui::style::{Color, Style};
 use ratatui::text::Span;
-use telescope_rs_core::model::{FileId, Outline, Project, SymbolKind};
-use telescope_rs_core::query::SymbolGroup;
+use tscope_core::model::{FileId, Outline, Project, SymbolKind};
+use tscope_core::query::SymbolGroup;
 
 use super::shell;
 use crate::canvas::{self, Lines, Stroke, fit, width, write};

@@ -13,16 +13,16 @@ use ratatui::crossterm::event::{
     self, DisableMouseCapture, EnableMouseCapture, KeyEvent, MouseEvent,
 };
 use ratatui::crossterm::execute;
-use telescope_rs_core::explorer::{Event, Explorer, Options};
-use telescope_rs_core::languages;
-use telescope_rs_core::lsp::host::Host;
-use telescope_rs_core::model::Location;
-use telescope_rs_core::paths;
-use telescope_rs_core::review::act::{self, Act, ActError, Standing};
-use telescope_rs_core::review::{copy, pull};
-use telescope_rs_core::scan::diff::Against;
-use telescope_rs_core::source::{self, Source};
-use telescope_rs_editor::{Editor, detect};
+use tscope_core::explorer::{Event, Explorer, Options};
+use tscope_core::languages;
+use tscope_core::lsp::host::Host;
+use tscope_core::model::Location;
+use tscope_core::paths;
+use tscope_core::review::act::{self, Act, ActError, Standing};
+use tscope_core::review::{copy, pull};
+use tscope_core::scan::diff::Against;
+use tscope_core::source::{self, Source};
+use tscope_editor::{Editor, detect};
 
 use crate::app::{self, CHOOSE_IT, editor, git, themes};
 use crate::reviewed::{self, Reviewed};
@@ -103,7 +103,7 @@ fn look_for_neovim(root: &Path, neovim: &host::Address, sender: &Sender<Message>
     loop {
         let current = neovim.get();
         if !current.as_ref().is_some_and(|address| address.exists()) {
-            let found = telescope_rs_editor::neovim::find(&folder, &root);
+            let found = tscope_editor::neovim::find(&folder, &root);
             if found != current {
                 neovim.set(found.clone());
                 if sender.send(Message::Editor(found)).is_err() {
@@ -453,7 +453,7 @@ fn main_loop(terminal: &mut DefaultTerminal, cli: &Cli, app: App) -> Result<(), 
                         };
                         let sender = sender.clone();
                         thread::spawn(move || {
-                            let opened = telescope_rs_editor::open(&found, &location)
+                            let opened = tscope_editor::open(&found, &location)
                                 .map(|()| location.path)
                                 .map_err(|error| error.to_string());
                             let _ = sender.send(Message::Opened(opened));
@@ -465,7 +465,7 @@ fn main_loop(terminal: &mut DefaultTerminal, cli: &Cli, app: App) -> Result<(), 
                         };
                         let sender = sender.clone();
                         thread::spawn(move || {
-                            let place = telescope_rs_editor::cursor(&found)
+                            let place = tscope_editor::cursor(&found)
                                 .map(|place| place.map(real_path))
                                 .map_err(|error| error.to_string());
                             let _ = sender.send(Message::Cursor(place));

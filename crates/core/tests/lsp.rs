@@ -10,12 +10,12 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::Receiver;
 use std::time::Duration;
 
-use telescope_rs_core::explorer::{Event, Explorer, Options};
-use telescope_rs_core::model::{
+use tscope_core::explorer::{Event, Explorer, Options};
+use tscope_core::model::{
     FileId, Language, Languages, LspStatus, Outline, Project, Relations, SymbolKind, SymbolRef,
     SymbolTarget,
 };
-use telescope_rs_core::query;
+use tscope_core::query;
 
 #[path = "common/shop.rs"]
 mod shop;

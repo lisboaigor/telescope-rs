@@ -4,9 +4,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use telescope_rs_core::git::{self, Filter, Page, Search};
-use telescope_rs_core::model::Project;
-use telescope_rs_core::query::Hit;
+use tscope_core::git::{self, Filter, Page, Search};
+use tscope_core::model::Project;
+use tscope_core::query::Hit;
 
 use super::notify;
 use crate::ask::{Answer, List, Reply, Request, Shown, Tab, Version, about};

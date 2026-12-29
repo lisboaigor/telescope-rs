@@ -1,7 +1,7 @@
 //! Terminal UI: the first, not the only one.
 //!
 //! There is only screen state, keys and drawing here. Every fact about the project
-//! comes from `telescope-rs-core`.
+//! comes from `tscope-core`.
 //!
 //! The cycle is: key or event → [`action::Action`] → [`app::update`] → new
 //! [`state::App`] and a list of [`state::Effect`] → [`view::draw`].
@@ -10,13 +10,13 @@ use std::io::{ErrorKind, Write};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
-use telescope_rs_core::languages::{self, LanguageError};
-use telescope_rs_core::model::Languages;
-use telescope_rs_core::review::brief;
-use telescope_rs_core::rules::{self, RulesError};
-use telescope_rs_core::scan::diff::{Against, DiffError};
-use telescope_rs_core::scan::{self, ScanError};
-use telescope_rs_core::trend;
+use tscope_core::languages::{self, LanguageError};
+use tscope_core::model::Languages;
+use tscope_core::review::brief;
+use tscope_core::rules::{self, RulesError};
+use tscope_core::scan::diff::{Against, DiffError};
+use tscope_core::scan::{self, ScanError};
+use tscope_core::trend;
 
 use crate::theme::file::ThemeError;
 
@@ -100,7 +100,7 @@ impl Cli {
 /// Tasks that do not open the screen.
 #[derive(Debug, Clone, clap::Subcommand)]
 pub enum Command {
-    /// Check the rules in `telescope-rs.toml`. Fails if any import breaks them.
+    /// Check the rules in `tscope.toml`. Fails if any import breaks them.
     Check {
         /// Project folder.
         #[arg(default_value = ".")]
@@ -282,7 +282,7 @@ pub fn run(cli: &Cli) -> Result<ExitCode, RunError> {
     {
         let project = scan::scan(path, cli.churn_days, &added_languages(), |_| {})?;
         // A rule about nothing would pass in silence.
-        if project.root.join(rules::FILE).exists() {
+        if rules::file(&project.root).is_some() {
             rules::check(&project, &rules::read(&project.root)?)?;
         }
         let diff = scan::diff::since(&project, base)?;

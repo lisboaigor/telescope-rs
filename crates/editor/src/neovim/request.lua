@@ -10,8 +10,8 @@ if not client:supports_method(method) then
   return vim.json.encode({ error = "the server of the editor does not support " .. method })
 end
 
-local answers = _G.telescope_rs or { last = 0 }
-_G.telescope_rs = answers
+local answers = _G.tscope or { last = 0 }
+_G.tscope = answers
 answers.last = answers.last + 1
 local id = answers.last
 

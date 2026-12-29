@@ -11,14 +11,14 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 use ratatui::layout::Size;
-use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::{
+use tscope_core::explorer::Event;
+use tscope_core::model::{
     FileId, Languages, Location, Outline, Relations, Symbol, SymbolKind, SymbolRef, SymbolTarget,
 };
-use telescope_rs_core::{query, scan, source};
-use telescope_rs_tui::app::{self};
-use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
-use telescope_rs_tui::{keymap, reader, view};
+use tscope_core::{query, scan, source};
+use tscope_tui::app::{self};
+use tscope_tui::state::{App, ColumnFocus, Effect, Screen};
+use tscope_tui::{keymap, reader, view};
 
 #[path = "../../core/tests/common/shop.rs"]
 mod shop;

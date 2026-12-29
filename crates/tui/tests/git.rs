@@ -12,17 +12,17 @@ use ratatui::Terminal;
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::{KeyCode, KeyEvent};
 use ratatui::layout::{Position, Size};
-use telescope_rs_core::explorer::Event;
-use telescope_rs_core::model::Languages;
-use telescope_rs_core::review::actions::{Run, State};
-use telescope_rs_core::{query, scan, source};
-use telescope_rs_tui::action::{Action, Direction};
-use telescope_rs_tui::app::git;
-use telescope_rs_tui::app::{self};
-use telescope_rs_tui::ask::{self, Answer, List, Reply, Request, Shown, Tab};
-use telescope_rs_tui::keymap;
-use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
-use telescope_rs_tui::view;
+use tscope_core::explorer::Event;
+use tscope_core::model::Languages;
+use tscope_core::review::actions::{Run, State};
+use tscope_core::{query, scan, source};
+use tscope_tui::action::{Action, Direction};
+use tscope_tui::app::git;
+use tscope_tui::app::{self};
+use tscope_tui::ask::{self, Answer, List, Reply, Request, Shown, Tab};
+use tscope_tui::keymap;
+use tscope_tui::state::{App, ColumnFocus, Effect, Screen};
+use tscope_tui::view;
 
 const DOWN: Action = Action::Move(Direction::Down);
 const UP: Action = Action::Move(Direction::Up);
@@ -542,7 +542,7 @@ fn a_list_that_is_not_of_commits_is_filtered_as_it_is_typed() {
 fn a_stretch_of_the_review_is_marked_as_read() {
     let root = repository("git-stretch");
     let project = scan::scan(&root, 90, &Languages::default(), |_| {}).unwrap();
-    let project = telescope_rs_core::model::Project {
+    let project = tscope_core::model::Project {
         diff: Some(scan::diff::since(&project, "HEAD~1").unwrap()),
         ..project
     };

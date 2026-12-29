@@ -2,8 +2,8 @@
 
 use std::path::PathBuf;
 
-use telescope_rs_core::model::{FileId, FolderId, Project};
-use telescope_rs_core::query::{self, Hit, LevelId, Levels, Neighbor, Place, Side};
+use tscope_core::model::{FileId, FolderId, Project};
+use tscope_core::query::{self, Hit, LevelId, Levels, Neighbor, Place, Side};
 
 use crate::files;
 use crate::state::{App, ColumnFocus, Pin, Screen};
@@ -153,10 +153,7 @@ pub fn folder(app: &App) -> Option<FolderId> {
     }
 }
 
-fn symbol_at(
-    app: &App,
-    symbol: telescope_rs_core::model::SymbolRef,
-) -> Option<(PathBuf, Option<u32>)> {
+fn symbol_at(app: &App, symbol: tscope_core::model::SymbolRef) -> Option<(PathBuf, Option<u32>)> {
     let root = &app.project.as_ref()?.root;
     let data = app.outlines.get(&symbol.file)?.symbols.get(symbol.index)?;
     let location = &data.location;

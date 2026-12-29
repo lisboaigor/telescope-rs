@@ -2,7 +2,7 @@
   <img src="docs/assets/logo.svg" width="140" height="140" alt="">
 </div>
 
-<h1 align="center">telescope-rs</h1>
+<h1 align="center">tscope</h1>
 
 <h4 align="center">
   <a href="#️-installation">Install</a>
@@ -126,7 +126,7 @@ cargo binstall tscope
 ### Debian, Ubuntu and Fedora
 
 Download the file of your processor from the
-[latest release](https://github.com/lisboaigor/telescope-rs/releases/latest), and install it:
+[latest release](https://github.com/lisboaigor/tscope/releases/latest), and install it:
 
 ```shell
 sudo apt install ./tscope_*.deb      # Debian and Ubuntu
@@ -137,16 +137,16 @@ They do not update by themselves. The languages to add are in `/usr/share/tscope
 
 ### Windows
 
-Run the `setup.exe` of the [latest release](https://github.com/lisboaigor/telescope-rs/releases/latest):
+Run the `setup.exe` of the [latest release](https://github.com/lisboaigor/tscope/releases/latest):
 it installs for your user, without an administrator, and puts `tscope` in the `PATH`. It is not
 signed, so Windows asks before running it.
 
-Without an installer, download the `.zip` of the [latest release](https://github.com/lisboaigor/telescope-rs/releases/latest).
+Without an installer, download the `.zip` of the [latest release](https://github.com/lisboaigor/tscope/releases/latest).
 Then, in PowerShell, in the folder where it is:
 
 ```powershell
-Expand-Archive telescope-rs-v*-windows-msvc.zip .
-Copy-Item telescope-rs-v*-windows-msvc\tscope.exe "$env:LOCALAPPDATA\Microsoft\WindowsApps"
+Expand-Archive tscope-v*-windows-msvc.zip .
+Copy-Item tscope-v*-windows-msvc\tscope.exe "$env:LOCALAPPDATA\Microsoft\WindowsApps"
 tscope C:\path\to\project
 ```
 
@@ -159,19 +159,19 @@ That folder is already in the `PATH` of Windows 10 and 11. Any other one of your
 - To build it with Cargo, the C compiler is the one of the
   [Build Tools of Visual Studio](https://visualstudio.microsoft.com/visual-cpp-build-tools/), with
   "Desktop development with C++".
-- The settings are in `%APPDATA%\telescope-rs`.
+- The settings are in `%APPDATA%\tscope`.
 - A Neovim that is already open is not found there yet.
 
 ### Package for Linux and macOS
 
 Download the one of your system, x86_64 or ARM, from the
-[latest release](https://github.com/lisboaigor/telescope-rs/releases/latest), and put the program in a
+[latest release](https://github.com/lisboaigor/tscope/releases/latest), and put the program in a
 folder of your `PATH`:
 
 ```shell
-tar -xzf telescope-rs-v*.tar.gz
+tar -xzf tscope-v*.tar.gz
 mkdir -p ~/.local/bin
-install telescope-rs-v*/tscope ~/.local/bin/
+install tscope-v*/tscope ~/.local/bin/
 tscope ~/path/to/project
 ```
 

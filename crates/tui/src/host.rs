@@ -4,9 +4,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use serde_json::Value;
-use telescope_rs_core::lsp::convert::Encoding;
-use telescope_rs_core::lsp::host::Host;
-use telescope_rs_editor::neovim;
+use tscope_core::lsp::convert::Encoding;
+use tscope_core::lsp::host::Host;
+use tscope_editor::neovim;
 
 /// Where the Neovim in use is, which may be found, or go away, while the explorer runs.
 #[derive(Debug, Clone, Default)]

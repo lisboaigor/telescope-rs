@@ -1,12 +1,12 @@
 //! A second UI, the smallest possible: writes each event as a line of JSON.
 //!
 //! Proves that the core can be used without the TUI, and helps to check the scan:
-//! `cargo run -p telescope-rs-core --example dump -- <folder>`
+//! `cargo run -p tscope-core --example dump -- <folder>`
 
 use std::path::PathBuf;
 
-use telescope_rs_core::explorer::{Event, Explorer, Options};
-use telescope_rs_core::model::Languages;
+use tscope_core::explorer::{Event, Explorer, Options};
+use tscope_core::model::Languages;
 
 fn main() -> Result<(), serde_json::Error> {
     let root = std::env::args_os()

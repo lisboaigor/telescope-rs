@@ -5,7 +5,7 @@ members = ["crates/*"]
 [workspace.package]
 version = "0.1.2"
 edition = "2024"
-repository = "https://github.com/lisboaigor/telescope-rs"
+repository = "https://github.com/lisboaigor/tscope"
 license = "MIT OR Apache-2.0"
 
 [workspace.lints.rust]
@@ -18,8 +18,8 @@ expect_used = "deny"
 
 [workspace.dependencies]
 # Internal
-telescope-rs-core = { path = "crates/core", version = "0.1.2" }
-telescope-rs-editor = { path = "crates/editor", version = "0.1.2" }
+tscope-core = { path = "crates/core", version = "0.1.2" }
+tscope-editor = { path = "crates/editor", version = "0.1.2" }
 
 # Core
 ignore = "0.4.35"
@@ -43,5 +43,5 @@ ratatui = "0.30.2"
 [profile.dev.package."*"]
 opt-level = 3
 
-[profile.dev.package.telescope-rs-core]
+[profile.dev.package.tscope-core]
 opt-level = 3

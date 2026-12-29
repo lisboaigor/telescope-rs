@@ -5,7 +5,7 @@
 
 use std::path::PathBuf;
 
-use telescope_rs_core::model::Location;
+use tscope_core::model::Location;
 
 pub mod detect;
 pub mod neovim;

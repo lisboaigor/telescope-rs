@@ -3,13 +3,13 @@
 
 use std::sync::Arc;
 
-use telescope_rs_core::review::act::{Act, Method, Standing, Verdict};
+use tscope_core::review::act::{Act, Method, Standing, Verdict};
 
 use crate::app::questions;
 use crate::panel::{Panel, PullStep, Row, Span, Target, Tone, Writing};
 use crate::reviewed::{self, Seen};
 use crate::state::{App, Effect};
-use telescope_rs_core::model::{GivenReview, ReviewState};
+use tscope_core::model::{GivenReview, ReviewState};
 
 /// The pull request under review: its number, its address and the commit that was read.
 fn under_review(app: &App) -> Option<(u64, String, String)> {

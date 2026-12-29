@@ -46,7 +46,7 @@ jobs:
       - run: cargo build --release --locked --target "$TARGET" -p tscope
       - name: Package
         run: |
-          name="telescope-rs-v$VERSION-$TARGET"
+          name="tscope-v$VERSION-$TARGET"
           mkdir -p "dist/$name"
           exe=""; case "$TARGET" in *windows*) exe=".exe";; esac
           cp "target/$TARGET/release/tscope$exe" README.md LICENSE-MIT LICENSE-APACHE "dist/$name/"
@@ -72,12 +72,12 @@ jobs:
       - name: Build and install the package of Arch
         if: matrix.target == 'x86_64-unknown-linux-gnu'
         run: |
-          (cd dist && sha256sum "telescope-rs-v$VERSION-$TARGET.tar.gz") > sums
+          (cd dist && sha256sum "tscope-v$VERSION-$TARGET.tar.gz") > sums
           # The one of the other processor is not built here.
-          echo "0000 telescope-rs-v$VERSION-aarch64-unknown-linux-gnu.tar.gz" >> sums
-          echo "0000 telescope-rs-v$VERSION-x86_64-pc-windows-msvc.zip" >> sums
+          echo "0000 tscope-v$VERSION-aarch64-unknown-linux-gnu.tar.gz" >> sums
+          echo "0000 tscope-v$VERSION-x86_64-pc-windows-msvc.zip" >> sums
           packaging/generate.sh "$VERSION" sums arch
-          cp "dist/telescope-rs-v$VERSION-$TARGET.tar.gz" arch/aur/
+          cp "dist/tscope-v$VERSION-$TARGET.tar.gz" arch/aur/
           docker run --rm -v "$PWD/arch/aur:/aur" archlinux:base-devel sh -c '
             useradd -m build && cp -r /aur /home/build/aur && chown -R build /home/build/aur &&
             pacman -Sy --noconfirm &&
@@ -89,7 +89,7 @@ jobs:
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
-          $name = "telescope-rs-v$env:VERSION-$env:TARGET"
+          $name = "tscope-v$env:VERSION-$env:TARGET"
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DVersion=$env:VERSION "/DSource=$PWD\dist\$name" "/DOut=$PWD\dist" packaging\windows\tscope.iss
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Start-Process -Wait "dist\tscope-v$env:VERSION-x86_64-setup.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=$PWD\installed"
@@ -123,7 +123,7 @@ jobs:
       - name: What to send to the AUR and to winget
         run: |
           packaging/generate.sh "${GITHUB_REF_NAME#v}" dist/SHA256SUMS manifests
-          tar -C manifests -czf "dist/telescope-rs-$GITHUB_REF_NAME-manifests.tar.gz" .
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "telescope-rs $GITHUB_REF_NAME"
+          tar -C manifests -czf "dist/tscope-$GITHUB_REF_NAME-manifests.tar.gz" .
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --title "tscope $GITHUB_REF_NAME"
         env:
           GH_TOKEN: ${{ github.token }}
