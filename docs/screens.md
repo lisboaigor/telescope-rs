@@ -14,8 +14,8 @@ planes one above the other. There are four, from the deepest to the highest:
 
 1. **Space**: almost black blue, slightly lighter towards the bottom, with a faint grid
    of dots.
-2. **Stage**: rows, lines and cards. It has no frame, only lit corners (`┏━━`) and its title. Where
-   there are rows of text, the dots are not drawn.
+2. **Stage**: rows, lines and cards. It has no frame, only lit corners (`┏━━`) and its title. The dots of
+   the space show through it, away from the text and the cards.
 3. **Windows**: details, code, activity and, on the contents of a file, the list of the
    folder.
 4. **Overlay**: the search, the lists, the code dialog and the keys. The screen behind it

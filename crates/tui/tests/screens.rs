@@ -311,13 +311,18 @@ fn lines_reach_every_linked_row_and_run_over_none() {
                 for (y, row) in column.visible() {
                     let cell = rows[usize::from(y)][usize::from(x)];
                     let is_linked = matches!(row, axis::Row::Linked(_));
-                    assert_eq!(is_linked, cell != ' ', "{row:?} at {width}×{height}");
+                    // A dot of the grid is the space behind everything.
+                    let is_empty = matches!(cell, ' ' | '·');
+                    assert_eq!(is_linked, !is_empty, "{row:?} at {width}×{height}");
                 }
             }
             // The first cell of a row is only for its marks.
             for (y, _) in middle.visible() {
                 let cell = rows[usize::from(y)][usize::from(middle.area.x)];
-                assert!(matches!(cell, ' ' | '┄'), "{cell} at {width}×{height}");
+                assert!(
+                    matches!(cell, ' ' | '·' | '┄'),
+                    "{cell} at {width}×{height}"
+                );
             }
         }
     }
