@@ -545,10 +545,12 @@ grew. It reads old versions, so it takes a while. `tscope trend` prints the same
 
 `T` lists the themes, those of the program and those of the user, over whatever is on the screen,
 also the code. Nothing darkens: the screen takes the colors of the theme in focus, to see it before
-choosing. They are many, and many are variants of one package, so first comes the group: `gruvbox`,
+choosing. The list has two tabs, `Dark` and `Light`, changed with `Tab` or a click: it opens on the
+kind of the current theme, so that walking through it never flashes the screen from one to the other.
+They are many, and many are variants of one package, so first comes the group: `gruvbox`,
 `github`, `catppuccin`, with how many it has, on the right. `Enter` or `→` opens it, and `Esc`, `←` or
 `Backspace` goes back to the groups. A theme with no other of its kind is in the first list. The group
-comes from the name: `gruvbox-mine` is with `gruvbox`. `/` looks in every group and leaves only the
+comes from the name: `gruvbox-mine` is with `gruvbox`. `/` looks in every group of the tab and leaves only the
 themes with what is typed in their names, and `Esc` brings the others back. `Enter` on a theme keeps it for the next sessions and `Esc` goes back to the one before. Beside each
 name there is a sample of its colors, and `yours` if it is a file of the user. A file with a mistake
 is in the list with the reason, and never in focus. Opening the list reads the files again, so

@@ -6,7 +6,7 @@ use crate::action::{Action, Direction};
 use ratatui::layout::Position;
 
 use crate::popup::{self, Spot};
-use crate::state::dialogs::{ThemePicker, ThemeRow};
+use crate::state::dialogs::{ThemePicker, ThemeRow, Tone};
 use crate::state::{App, Effect};
 use crate::theme::file::{self, Entry, ThemeError};
 
@@ -101,6 +101,15 @@ pub(super) fn update(mut app: App, action: Action) -> (App, Vec<Effect>) {
             app.theme = picker.before;
             return (app, Vec::new());
         }
+        Action::CycleFolder(_) => {
+            let other = match picker.tone {
+                Tone::Dark => Tone::Light,
+                Tone::Light => Tone::Dark,
+            };
+            picker.show(other, &app.theme_name);
+            app = preview(app, &picker);
+            0
+        }
         Action::Move(Direction::Up) | Action::Wheel(_, false) => -1,
         Action::Move(Direction::Down) | Action::Wheel(_, true) => 1,
         Action::Page(false) => -10,
@@ -122,7 +131,15 @@ pub(super) fn click(mut app: App, pointer: Position) -> (App, Vec<Effect>) {
     let Some(mut picker) = app.picker.take() else {
         return (app, Vec::new());
     };
-    let is_inside = popup::themes(app.size, &picker).contains(pointer);
+    let area = popup::themes(app.size, &picker);
+    let is_inside = area.contains(pointer);
+    let mut tabs = popup::theme_tabs(area).into_iter();
+    if let Some((tone, _)) = tabs.find(|(_, place)| place.contains(pointer)) {
+        picker.show(tone, &app.theme_name);
+        app = preview(app, &picker);
+        app.picker = Some(picker);
+        return (app, Vec::new());
+    }
     let spot = popup::theme_rows(app.size, &picker).at(pointer);
     let action = match spot {
         _ if !is_inside => Some(Action::ShowThemes),

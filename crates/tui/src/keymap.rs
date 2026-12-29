@@ -66,6 +66,7 @@ pub fn action_for(app: &App, key: KeyEvent) -> Option<Action> {
             KeyCode::Esc => Some(Action::Back),
             KeyCode::Up => Some(Action::Move(Direction::Up)),
             KeyCode::Down => Some(Action::Move(Direction::Down)),
+            KeyCode::Tab if app.picker.is_some() => Some(Action::CycleFolder(true)),
             _ => None,
         };
     }

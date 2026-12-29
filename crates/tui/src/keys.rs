@@ -395,6 +395,7 @@ pub fn bar(app: &App) -> Keys {
                 (&["↑", "↓"], "try"),
                 (&["enter"], "open"),
                 (&["/"], "find"),
+                (&["tab"], "dark or light"),
                 (&["esc"], "cancel"),
             ];
         }
@@ -403,12 +404,14 @@ pub fn bar(app: &App) -> Keys {
                 (&["↑", "↓"], "try"),
                 (&["enter"], "keep"),
                 (&["/"], "find"),
+                (&["tab"], "dark or light"),
                 (&["esc"], "groups"),
             ];
         }
         return &[
             (&["↑", "↓"], "try"),
             (&["/"], "find"),
+            (&["tab"], "dark or light"),
             (&["enter"], "keep"),
             (&["esc"], "cancel"),
         ];

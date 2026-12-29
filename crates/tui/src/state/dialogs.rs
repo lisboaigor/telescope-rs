@@ -112,6 +112,40 @@ pub struct CommitView {
     pub full: Option<Arc<Patch>>,
 }
 
+/// Which themes the list has: it never goes from one kind to the other by walking, which would
+/// flash the screen.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Tone {
+    /// With a dark background.
+    Dark,
+    /// With a light one.
+    Light,
+}
+
+impl Tone {
+    /// Both, in the order of their tabs.
+    pub const ALL: [Self; 2] = [Self::Dark, Self::Light];
+
+    /// What its tab says.
+    #[must_use]
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Dark => "Dark",
+            Self::Light => "Light",
+        }
+    }
+
+    /// The kind of these colors.
+    #[must_use]
+    pub fn of(theme: &Theme) -> Self {
+        if theme.is_light() {
+            Self::Light
+        } else {
+            Self::Dark
+        }
+    }
+}
+
 /// A row of the list of themes.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ThemeRow {
@@ -131,6 +165,8 @@ pub enum ThemeRow {
 pub struct ThemePicker {
     /// All of them, by name.
     pub all: Vec<Entry>,
+    /// Which of them are listed.
+    pub tone: Tone,
     /// The rows of the list.
     pub rows: Vec<ThemeRow>,
     /// Group that is open.
@@ -144,11 +180,15 @@ pub struct ThemePicker {
 }
 
 impl ThemePicker {
-    /// The list with the groups, on the one of the theme called `current`.
+    /// The list with the groups of the kind of the theme called `current`, on its group.
     #[must_use]
     pub fn new(all: Vec<Entry>, current: &str, before: Theme) -> Self {
+        let own = all.iter().find(|entry| entry.name == current);
+        let own = own.and_then(|entry| entry.theme.as_ref().ok());
+        let tone = Tone::of(own.unwrap_or(&before));
         let mut picker = Self {
             all,
+            tone,
             rows: Vec::new(),
             group: None,
             typing: None,
@@ -216,6 +256,45 @@ impl ThemePicker {
         self.fill(&focus);
     }
 
+    /// Lists the themes of a kind, in the group of the one in focus if it has more than one there.
+    pub fn show(&mut self, tone: Tone, current: &str) {
+        if tone == self.tone {
+            return;
+        }
+        let focus = self.entry(self.selected, current);
+        let family = focus.map(|entry| family::of(&entry.name).to_owned());
+        self.tone = tone;
+        let family = family.unwrap_or_default();
+        let members = self.all.iter().filter(|entry| self.has(entry));
+        if members
+            .filter(|entry| family::of(&entry.name) == family)
+            .count()
+            < 2
+        {
+            self.group = None;
+        }
+        self.fill(current);
+        let is_of_family = |row: &ThemeRow| match row {
+            ThemeRow::Theme(index) => family::of(&self.all[*index].name) == family,
+            ThemeRow::Group { name, .. } => *name == family,
+        };
+        // Inside of the group they are all of the family: the focus is where `fill` left it.
+        if self.group.is_none()
+            && let Some(row) = self.rows.iter().position(is_of_family)
+        {
+            self.selected = row;
+        }
+    }
+
+    /// The theme is of the kind that is listed. One that cannot be used is in both.
+    #[must_use]
+    pub fn has(&self, entry: &Entry) -> bool {
+        entry
+            .theme
+            .as_ref()
+            .map_or(true, |theme| Tone::of(theme) == self.tone)
+    }
+
     /// Makes the rows, and puts the focus on the theme called `focus`, or on the first that can be
     /// used.
     fn fill(&mut self, focus: &str) {
@@ -235,6 +314,7 @@ impl ThemePicker {
         let plain = |text: &str| text.to_lowercase().replace([' ', '_'], "-");
         let part = plain(typed);
         let all = self.all.iter().enumerate();
+        let all = all.filter(|(_, entry)| self.has(entry));
         if !part.is_empty() {
             let found = all.filter(|(_, entry)| plain(&entry.name).contains(&part));
             return found.map(|(index, _)| ThemeRow::Theme(index)).collect();

@@ -18,6 +18,7 @@ use telescope_rs_core::model::Languages;
 use telescope_rs_core::{query, scan, source};
 use telescope_rs_tui::action::{Action, Direction};
 use telescope_rs_tui::app::{self, themes};
+use telescope_rs_tui::state::dialogs::Tone;
 use telescope_rs_tui::state::{App, ColumnFocus, Effect, Screen};
 use telescope_rs_tui::theme::file::{self, Entry};
 use telescope_rs_tui::theme::{self, NEON, Theme};
@@ -248,13 +249,29 @@ fn a_group_is_chosen_before_its_theme() {
     assert_eq!(opened.theme, named(&entries, "gruvbox-light"));
     render(&opened);
 
+    // A light theme opens the light ones, and walking stays among them.
+    assert_eq!(picker.tone, Tone::Light);
+    let walked = [Action::Edge(false), Action::Edge(true), DOWN];
+    for action in walked {
+        assert!(press(opened.clone(), &[action]).theme.is_light());
+    }
+    let dark = press(opened.clone(), &[Action::CycleFolder(true)]);
+    let picker = dark.picker.as_ref().unwrap();
+    assert_eq!(picker.tone, Tone::Dark);
+    assert!(!dark.theme.is_light());
+    // The focus stays on the group.
+    let entered = press(dark, &[Action::Enter]);
+    assert_eq!(entered.picker.unwrap().group.as_deref(), Some("gruvbox"));
+
     let inside = press(opened.clone(), &[Action::Enter]);
     let picker = inside.picker.as_ref().unwrap();
     assert_eq!(picker.group.as_deref(), Some("gruvbox"));
     assert!(picker.rows.len() > 1 && picker.rows.len() < 10);
     render(&inside);
     let tried = press(inside, &[Action::Edge(false)]);
-    assert_eq!(tried.theme, named(&entries, "gruvbox-dark"));
+    assert_eq!(tried.theme, named(&entries, "gruvbox-light"));
+    let tried = press(tried, &[Action::Edge(true)]);
+    assert_eq!(tried.theme, named(&entries, "gruvbox-light-soft"));
 
     // Back to the groups, and only from there out of the list.
     let groups = press(tried.clone(), &[Action::Back]);
@@ -265,8 +282,22 @@ fn a_group_is_chosen_before_its_theme() {
     assert_eq!((cancelled.theme, cancelled.picker), (NEON, None));
 
     let (chosen, effects) = app::update(tried, Action::Enter);
-    assert_eq!(chosen.theme_name, "gruvbox-dark");
-    assert_eq!(effects, [Effect::SaveTheme("gruvbox-dark".into())]);
+    assert_eq!(chosen.theme_name, "gruvbox-light-soft");
+    assert_eq!(effects, [Effect::SaveTheme("gruvbox-light-soft".into())]);
+}
+
+/// The kind comes from the background, and it has to agree with what the names say.
+#[test]
+fn the_names_and_the_colors_agree_on_what_is_light() {
+    for entry in file::list(None) {
+        let words: Vec<&str> = entry.name.split('-').collect();
+        let theme = entry.theme.unwrap();
+        for (word, is_light) in [("light", true), ("dark", false)] {
+            if words.contains(&word) {
+                assert_eq!(theme.is_light(), is_light, "{}", entry.name);
+            }
+        }
+    }
 }
 
 #[test]

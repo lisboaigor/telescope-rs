@@ -125,11 +125,15 @@ fn draw_themes(buffer: &mut Buffer, app: &App, picker: &ThemePicker) {
             .map_or_else(|| "Themes".into(), |group| format!("Themes › {group}")),
     };
     let inside = canvas::draw_window(buffer, area, &title, None, true, accents, theme);
+    let tabs = popup::theme_tabs(area).into_iter();
+    let tabs = tabs.map(|(tone, place)| (tone.name(), tone == picker.tone, place));
+    draw_tabs(buffer, tabs, theme);
+    let listed = picker.all.iter().filter(|entry| picker.has(entry)).count();
     let themes = picker.rows.iter().map(|row| match row {
         ThemeRow::Group { of, .. } => of.len(),
         ThemeRow::Theme(_) => 1,
     });
-    let count = match (themes.sum::<usize>(), picker.all.len()) {
+    let count = match (themes.sum::<usize>(), listed) {
         (0, _) => " nothing found ".into(),
         (found, all) if found == all => format!(" {all} "),
         (found, all) => format!(" {found} of {all} "),
