@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 repository = "https://github.com/lisboaigor/tscope"
 license = "MIT OR Apache-2.0"
@@ -18,8 +18,8 @@ expect_used = "deny"
 
 [workspace.dependencies]
 # Internal
-tscope-core = { path = "crates/core", version = "0.1.0" }
-tscope-editor = { path = "crates/editor", version = "0.1.0" }
+tscope-core = { path = "crates/core", version = "0.1.1" }
+tscope-editor = { path = "crates/editor", version = "0.1.1" }
 
 # Core
 ignore = "0.4.35"
