@@ -53,6 +53,31 @@ pub fn languages() -> Option<PathBuf> {
     Some(folder()?.join("languages"))
 }
 
+/// `file` itself or, if it is not there, the one that came with the program: so
+/// `languages/csharp.toml` works from any folder.
+#[must_use]
+pub fn shipped(file: &Path) -> PathBuf {
+    // It may be a link in a folder of the `PATH`.
+    let program = std::env::current_exe()
+        .and_then(|program| tscope_core::paths::canonical(&program))
+        .ok();
+    let beside = program.as_deref().and_then(Path::parent);
+    beside
+        .and_then(|beside| shipped_in(beside, file))
+        .unwrap_or_else(|| file.to_path_buf())
+}
+
+/// Where `file` came with the program that is in `beside`, if it is not on the disk as asked.
+fn shipped_in(beside: &Path, file: &Path) -> Option<PathBuf> {
+    if file.is_absolute() || file.exists() {
+        return None;
+    }
+    // Beside it in the packages and in the installer of Windows, in `share` on Linux.
+    [beside.join(file), beside.join("../share/tscope").join(file)]
+        .into_iter()
+        .find(|path| path.is_file())
+}
+
 /// Name of the file with what the user chose, inside of [`folder`].
 pub const FILE: &str = "config.toml";
 
@@ -194,6 +219,31 @@ mod tests {
         assert_eq!(of_the_program(&base), at("telescope-rs"));
         std::fs::create_dir_all(at("tscope")).unwrap();
         assert_eq!(of_the_program(&base), at("tscope"));
+        std::fs::remove_dir_all(&base).unwrap();
+    }
+
+    #[test]
+    fn a_language_that_came_with_the_program_is_found_from_any_folder() {
+        let base = std::env::temp_dir().join(format!("tscope-shipped-{}", std::process::id()));
+        let file = Path::new("languages/of-the-test.toml");
+        let (beside, bin) = (base.join("app"), base.join("usr/bin"));
+        let share = base.join("usr/share/tscope");
+        std::fs::create_dir_all(&bin).unwrap();
+        for folder in [&beside, &share] {
+            std::fs::create_dir_all(folder.join("languages")).unwrap();
+            std::fs::write(folder.join(file), "").unwrap();
+        }
+
+        assert_eq!(shipped_in(&beside, file), Some(beside.join(file)));
+        let found = shipped_in(&bin, file).unwrap();
+        assert_eq!(
+            found.canonicalize().unwrap(),
+            share.join(file).canonicalize().unwrap()
+        );
+        // What is on the disk as asked comes first, and a missing one stays missing.
+        assert_eq!(shipped_in(&beside, Path::new("Cargo.toml")), None);
+        assert_eq!(shipped_in(&beside, &beside.join("missing.toml")), None);
+        assert_eq!(shipped_in(&beside, Path::new("missing.toml")), None);
         std::fs::remove_dir_all(&base).unwrap();
     }
 }

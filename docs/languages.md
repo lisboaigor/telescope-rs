@@ -9,7 +9,13 @@ in common, until the user adds a description of it. Why: [ADR 0004](adr/0004-lan
 | `tscope language add languages/go.toml` | Adds a language, or replaces it                 |
 | `tscope language remove go`             | Removes it, by the name of its file             |
 
-They are kept in `~/.config/tscope/languages`, or below `$XDG_CONFIG_HOME`. An open
+A path that is not in the current folder is looked for where the program was installed, so
+`languages/go.toml` works from any folder and on every system, if the package brought the
+[ready ones](../languages). `cargo install` brings only the program: download the file, and give its
+path.
+
+They are kept in `~/.config/tscope/languages`, or below `$XDG_CONFIG_HOME`; on Windows, in
+`%APPDATA%\tscope\languages`. An open
 explorer needs to be opened again. One that is not valid is reported and left out. If two want the
 same extension, the first file name wins; the built-in languages cannot be replaced.
 
