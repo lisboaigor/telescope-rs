@@ -351,7 +351,7 @@ fn language(command: &LanguageCommand) -> Result<ExitCode, RunError> {
             print(&report::languages(&folder, &languages, &invalid))?;
         }
         LanguageCommand::Add { file } => {
-            let added = languages::add(&folder, file)?;
+            let added = languages::add(&folder, &settings::shipped(file))?;
             let files = added.files.join(", ");
             let mut text = format!("added {}: {files}", added.name);
             if let Some(server) = &added.server {
