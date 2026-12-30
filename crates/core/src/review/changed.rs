@@ -143,7 +143,7 @@ pub(super) fn read<'a>(
     let paths = changes.added.iter().chain(&changes.modified);
     let paths: Vec<&PathBuf> = paths
         .chain(&changes.deleted)
-        .filter(|path| !skipped.contains(path.as_path()))
+        .filter(|path| !skipped.contains(path.as_path()) && !changes.has_moved(path))
         .collect();
     let touched = touched(&changes.lines);
     let read = imports::map_in_parallel(&paths, |&path| {
@@ -155,9 +155,9 @@ pub(super) fn read<'a>(
             None => return None,
         };
         let code = |text: &str| Code::new(&project.languages, language, text);
-        let before = (!changes.added.contains(path))
-            .then(|| git::text_at(&project.root, since, path).ok())
-            .flatten();
+        let from = changes.moved.get(path);
+        let from = from.or_else(|| (!changes.added.contains(path)).then_some(path));
+        let before = from.and_then(|from| git::text_at(&project.root, since, from).ok());
         let lines = changes.new_lines.iter().find(|(other, _)| other == path);
         Some(Changed {
             path: path.clone(),

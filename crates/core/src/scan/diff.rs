@@ -101,13 +101,17 @@ fn since_read(project: &Project, readings: &[Reading], base: &str) -> Result<Dif
         new_lines: new_lines(&found.patch),
         lines: found.patch.lines,
         added: found.added,
+        moved: found.moved,
         modified: found.modified,
         deleted: found.deleted,
         uncommitted: found.uncommitted,
     };
     let (mut files, mut others) = (Vec::new(), Vec::new());
     let paths = changes.added.iter().chain(&changes.modified);
-    for path in paths.chain(&changes.deleted) {
+    // One that moved is told once, where it is now.
+    let deleted = changes.deleted.iter();
+    let deleted = deleted.filter(|path| !changes.has_moved(path));
+    for path in paths.chain(deleted) {
         match query::file_at(project, Path::new(path)) {
             Some(file) => files.push(file),
             None => others.push(PathBuf::from(path)),

@@ -103,7 +103,9 @@ fn the_review_says_what_to_look_at() {
     };
     assert_eq!(skipped("src/layout.ts"), Some(Skip::Formatting));
     assert_eq!(skipped("src/new/place.ts"), Some(Skip::Moved));
-    assert_eq!(skipped("src/old.ts"), Some(Skip::Moved));
+    // It is told once, where it is now.
+    assert_eq!(skipped("src/old.ts"), None);
+    assert!(!diff.others.contains(&"src/old.ts".into()));
     assert_eq!(skipped("src/total.ts"), None);
 
     let total = review.api.iter().find(|change| change.name == "total");

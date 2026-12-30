@@ -40,11 +40,18 @@ pub(super) fn by_file(lines: &[PatchLine]) -> BTreeMap<PathBuf, Sides<'_>> {
 }
 
 /// The files of the patch that need no reading. `root` is where they are now.
-pub(super) fn skipped(root: &Path, files: &BTreeMap<PathBuf, Sides<'_>>) -> Vec<(PathBuf, Skip)> {
+/// `moved` says where the ones that git saw moving were.
+pub(super) fn skipped(
+    root: &Path,
+    files: &BTreeMap<PathBuf, Sides<'_>>,
+    moved: &BTreeMap<PathBuf, PathBuf>,
+) -> Vec<(PathBuf, Skip)> {
     let mut skipped: BTreeMap<PathBuf, Skip> = BTreeMap::new();
     for (path, sides) in files {
         if is_generated(root, path) {
             skipped.insert(path.clone(), Skip::Generated);
+        } else if moved.contains_key(path) && essence(&sides.added) == essence(&sides.removed) {
+            skipped.insert(path.clone(), Skip::Moved);
         } else if !sides.added.is_empty() && squeezed(&sides.added) == squeezed(&sides.removed) {
             skipped.insert(path.clone(), Skip::Formatting);
         } else if signals::is_code(path)

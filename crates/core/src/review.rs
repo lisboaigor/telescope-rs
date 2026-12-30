@@ -35,6 +35,8 @@ mod words;
 pub struct Changes {
     /// Files that did not exist in the base.
     pub added: BTreeSet<PathBuf>,
+    /// Where each file that moved was, by where it is now. They are also in `deleted` and `added`.
+    pub moved: BTreeMap<PathBuf, PathBuf>,
     /// Files that are in both and differ.
     pub modified: BTreeSet<PathBuf>,
     /// Files that are gone.
@@ -45,6 +47,13 @@ pub struct Changes {
     pub new_lines: Vec<(PathBuf, BTreeSet<u32>)>,
     /// The changes themselves, all of them.
     pub lines: Vec<PatchLine>,
+}
+
+impl Changes {
+    /// Whether a file that is gone is somewhere else now.
+    pub(crate) fn has_moved(&self, path: &Path) -> bool {
+        self.moved.values().any(|from| from == path)
+    }
 }
 
 /// Looks at `files`, the changed ones of the project. `readings` is what was already read of
@@ -66,7 +75,7 @@ pub fn analyze(
     let mut added_by_file: BTreeMap<PathBuf, u32> = BTreeMap::new();
     let mut lines_by_file: BTreeMap<PathBuf, (u32, u32)> = BTreeMap::new();
     let sides = reading::by_file(&changes.lines);
-    let skipped = reading::skipped(&project.root, &sides);
+    let skipped = reading::skipped(&project.root, &sides, &changes.moved);
     // Only of code: data and texts would make any change look huge.
     for part in parts::parts(&changes.lines) {
         if signals::is_code(&part.path) && !skipped.iter().any(|(path, _)| *path == part.path) {
