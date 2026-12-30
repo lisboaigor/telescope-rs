@@ -38,6 +38,7 @@ pub(super) fn find(
         let mut files = changed.iter().filter(|file| file.path == **path);
         is_test(path)
             && !skipped.contains(path.as_path())
+            && !changes.has_moved(path)
             && is_code(path)
             && files.all(|file| file.rules.is_none())
     });

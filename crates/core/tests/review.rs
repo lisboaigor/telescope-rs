@@ -153,3 +153,79 @@ fn what_a_branch_does_to_the_structure_is_told() {
     );
     fs::remove_dir_all(&root).unwrap();
 }
+
+#[test]
+fn a_file_that_moved_only_has_what_changed_on_the_way() {
+    let root = std::env::temp_dir().join(format!("trs-moved-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    let long: String = (0..40)
+        .map(|n| format!("export const n{n} = {n};\n"))
+        .collect();
+    let user =
+        format!("import {{ n1 }} from '../b';\n{long}export function run(a) {{ return n1; }}\n");
+    write(&root, "src/b.ts", "export const n1 = 1;\n");
+    write(&root, "src/old/a.ts", &user);
+    git(&root, &["init", "-q"]);
+    // Whatever the user prefers, it is the same.
+    git(&root, &["config", "diff.renames", "false"]);
+    git(&root, &["add", "."]);
+    git(&root, &["commit", "-qm", "base"]);
+    git(&root, &["switch", "-qc", "work"]);
+    fs::create_dir_all(root.join("src/new")).unwrap();
+    git(&root, &["mv", "src/old/a.ts", "src/new/a.ts"]);
+    write(&root, "src/new/a.ts", &user.replace("n7 = 7", "n7 = 70"));
+    git(&root, &["commit", "-qam", "move"]);
+
+    let project = scan(&root);
+    let found = diff::since(&project, "main").unwrap();
+    let review = &found.review;
+    let now = PathBuf::from("src/new/a.ts");
+    assert_eq!(paths(&project, &found.files), std::slice::from_ref(&now));
+    assert_eq!(found.others, Vec::<PathBuf>::new());
+    assert_eq!(review.lines_by_file[&now], (1, 1));
+    assert_eq!(review.added_lines, 1);
+    // It is the same file: nothing is new nor gone.
+    assert_eq!(review.added_imports, []);
+    assert_eq!(review.removed_imports, []);
+    assert!(review.api.is_empty(), "{:?}", review.api);
+    let whole = tscope_core::git::whole(&root, &review.since, &now).unwrap();
+    let added = whole.lines.iter();
+    let added = added.filter(|line| line.kind == tscope_core::git::PatchKind::Added);
+    assert_eq!(added.count(), 1);
+    fs::remove_dir_all(&root).unwrap();
+}
+
+#[test]
+fn another_line_break_does_not_make_a_line_new() {
+    let root = std::env::temp_dir().join(format!("trs-breaks-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&root);
+    let text = "export const a = 1;\r\nexport const b = 2;\r\n";
+    write(&root, "src/edited.ts", text);
+    write(&root, "src/same.ts", text);
+    git(&root, &["init", "-q"]);
+    git(&root, &["config", "core.autocrlf", "false"]);
+    git(&root, &["add", "."]);
+    git(&root, &["commit", "-qm", "base"]);
+    let text = text.replace('\r', "");
+    write(&root, "src/same.ts", &text);
+    write(
+        &root,
+        "src/edited.ts",
+        &format!("{text}export const c = 3;\n"),
+    );
+
+    let project = scan(&root);
+    let found = diff::since(&project, "HEAD").unwrap();
+    let edited = PathBuf::from("src/edited.ts");
+    assert_eq!(paths(&project, &found.files), std::slice::from_ref(&edited));
+    assert_eq!(
+        paths(&project, &found.review.uncommitted),
+        std::slice::from_ref(&edited)
+    );
+    assert_eq!(found.review.lines_by_file[&edited], (1, 0));
+    let whole = tscope_core::git::whole(&root, &found.review.since, &edited).unwrap();
+    let added = whole.lines.iter();
+    let added = added.filter(|line| line.kind == tscope_core::git::PatchKind::Added);
+    assert_eq!(added.count(), 1);
+    fs::remove_dir_all(&root).unwrap();
+}

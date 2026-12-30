@@ -1,6 +1,6 @@
 //! Builds the imports of the project as it was in the base, and compares them with those of now.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use super::Changes;
@@ -19,11 +19,13 @@ pub fn compare(
     review: Review,
 ) -> Review {
     let before = as_it_was(project, readings, &review.since, changes);
+    let moved = changes.moved.iter();
+    let moved: Moved<'_> = moved.map(|(to, from)| (&**from, &**to)).collect();
     let old_imports = used(&before);
     let new_imports = used(project);
     let old_pairs: BTreeSet<_> = old_imports
         .iter()
-        .map(|&pair| paths(&before, pair))
+        .map(|&pair| now_at(&moved, paths(&before, pair)))
         .collect();
     let new_pairs: BTreeSet<_> = new_imports
         .iter()
@@ -39,9 +41,9 @@ pub fn compare(
     Review {
         added_imports: added_imports.collect(),
         removed_imports: removed_imports.collect(),
-        new_cycles: new_cycles(project, &before),
+        new_cycles: new_cycles(project, &before, &moved),
         new_module_links: new_module_links(project, &before),
-        new_violations: new_violations(project, &before),
+        new_violations: new_violations(project, &before, &moved),
         new_libraries: new_libraries(project, &before),
         ..review
     }
@@ -114,13 +116,27 @@ fn paths(project: &Project, (from, to): (FileId, FileId)) -> (PathBuf, PathBuf) 
     (path(from), path(to))
 }
 
-fn new_cycles(project: &Project, before: &Project) -> Vec<Vec<FileId>> {
-    let old: Vec<HashSet<&Path>> = query::file_cycles(before)
+/// Where each file of the base that moved is now: it is still the same file.
+type Moved<'a> = HashMap<&'a Path, &'a Path>;
+
+fn place_now(moved: &Moved<'_>, path: PathBuf) -> PathBuf {
+    match moved.get(path.as_path()) {
+        Some(now) => now.to_path_buf(),
+        None => path,
+    }
+}
+
+fn now_at(moved: &Moved<'_>, (from, to): (PathBuf, PathBuf)) -> (PathBuf, PathBuf) {
+    (place_now(moved, from), place_now(moved, to))
+}
+
+fn new_cycles(project: &Project, before: &Project, moved: &Moved<'_>) -> Vec<Vec<FileId>> {
+    let old: Vec<HashSet<PathBuf>> = query::file_cycles(before)
         .into_iter()
         .map(|cycle| {
             let files = cycle.into_iter();
             files
-                .map(|file| before.files[file.0 as usize].path.as_path())
+                .map(|file| place_now(moved, before.files[file.0 as usize].path.clone()))
                 .collect()
         })
         .collect();
@@ -149,7 +165,7 @@ fn new_module_links(project: &Project, before: &Project) -> Vec<(ModuleId, Modul
     added.collect()
 }
 
-fn new_violations(project: &Project, before: &Project) -> Vec<NewViolation> {
+fn new_violations(project: &Project, before: &Project, moved: &Moved<'_>) -> Vec<NewViolation> {
     // Without rules, or with ones that `check` refuses, there is nothing to break.
     let Ok(rules) = rules::read(&project.root) else {
         return Vec::new();
@@ -160,7 +176,7 @@ fn new_violations(project: &Project, before: &Project) -> Vec<NewViolation> {
     let old: BTreeSet<_> = rules::check(before, &rules)
         .unwrap_or_default()
         .into_iter()
-        .map(|violation| paths(before, (violation.from, violation.to)))
+        .map(|violation| now_at(moved, paths(before, (violation.from, violation.to))))
         .collect();
     now.into_iter()
         .filter(|violation| !old.contains(&paths(project, (violation.from, violation.to))))

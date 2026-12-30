@@ -180,8 +180,11 @@ paths relative to the root and the filters of the repository turned off:
 | What differs from there        | `git diff --name-status --no-renames <commit> --`        |
 | Files git does not know        | `git ls-files --others --exclude-standard`               |
 | What is not committed          | `git diff --name-only HEAD --`, and the ones above       |
-| The new lines                  | `git diff --patch --no-renames <commit> --`              |
+| The new lines                  | `git diff --patch --find-renames <commit> --`            |
+| What moved                     | `git diff --name-status --diff-filter=R <commit> --`     |
 | A file as it was               | `git cat-file blob <commit>:./<file>`                    |
+
+These comparisons use `--ignore-cr-at-eol`: a file that only changed from CRLF to LF did not change.
 
 `--end-of-options` keeps a base that starts with `-` from being obeyed as an option.
 

@@ -1,6 +1,6 @@
 //! What differs between where the current branch left another one and the disk.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::thread;
@@ -21,6 +21,9 @@ pub struct Since {
     pub commit: String,
     /// Files that did not exist there, also the ones git does not know.
     pub added: BTreeSet<PathBuf>,
+    /// Where each file that moved was, by where it is now. The first is also in `deleted`, and the
+    /// second in `added`; the patch only has what changed on the way.
+    pub moved: BTreeMap<PathBuf, PathBuf>,
     /// Files that differ.
     pub modified: BTreeSet<PathBuf>,
     /// Files that are gone.
@@ -45,6 +48,7 @@ pub fn since(root: &Path, base: &str) -> Result<Since, GitError> {
     // `--raw` also has files where only the date changed, which `--numstat` leaves out: asking git
     // to look better would make it write to the index.
     list.args(["diff", "--raw", "--numstat", "--no-renames", "--relative"]);
+    list.arg(ANY_LINE_BREAK);
     list.args(["-z", &commit, "--"]);
     let list = output(&mut list)?;
     let mut statuses = Vec::new();
@@ -83,6 +87,7 @@ pub fn since(root: &Path, base: &str) -> Result<Since, GitError> {
         "--numstat",
         "--no-renames",
         "--relative",
+        ANY_LINE_BREAK,
         "-z",
         "HEAD",
         "--",
@@ -92,7 +97,9 @@ pub fn since(root: &Path, base: &str) -> Result<Since, GitError> {
     let uncommitted = dirty.filter_map(counted).chain(unknown.iter().cloned());
 
     let mut diff = reading_disk(root);
-    diff.arg("diff").args(patch_options()).arg("--no-renames");
+    diff.arg("diff")
+        .args(patch_options())
+        .args([RENAMES, ANY_LINE_BREAK]);
     diff.args([&commit, "--"]);
     // All of it: what is analyzed cannot miss the end. The dialog cuts what it shows.
     let (mut lines, mut is_cut) = parse_diff(&output(&mut diff)?, usize::MAX);
@@ -100,9 +107,12 @@ pub fn since(root: &Path, base: &str) -> Result<Since, GitError> {
         is_cut |= !append(root, path, &mut lines, usize::MAX);
     }
 
+    let moved = moved(root, &commit)?;
+
     Ok(Since {
         commit,
         added,
+        moved,
         modified,
         deleted,
         uncommitted: uncommitted.collect(),
@@ -113,6 +123,28 @@ pub fn since(root: &Path, base: &str) -> Result<Since, GitError> {
             is_cut,
         },
     })
+}
+
+/// Said every time: the configuration of the user may turn it off.
+const RENAMES: &str = "--find-renames";
+
+/// On Windows, `core.autocrlf` compares the disk without `\r` with commits that may have it: every
+/// line of the file would look new.
+const ANY_LINE_BREAK: &str = "--ignore-cr-at-eol";
+
+/// See [`Since::moved`].
+fn moved(root: &Path, commit: &str) -> Result<BTreeMap<PathBuf, PathBuf>, GitError> {
+    let mut list = reading_disk(root);
+    list.args(["diff", "--name-status", "--diff-filter=R", RENAMES]);
+    list.args(["--relative", "-z", commit, "--"]);
+    let list = output(&mut list)?;
+    let mut fields = list.split('\0').filter(|field| !field.is_empty());
+    let mut moved = BTreeMap::new();
+    // How much is the same, where it was and where it is.
+    while let (Some(_), Some(from), Some(to)) = (fields.next(), fields.next(), fields.next()) {
+        moved.insert(PathBuf::from(to), PathBuf::from(from));
+    }
+    Ok(moved)
 }
 
 /// The path of a row of `--numstat`: `added`, `removed` and `path`, with tabs between them.
@@ -126,10 +158,23 @@ fn counted(row: &str) -> Option<PathBuf> {
 ///
 /// See [`GitError`].
 pub fn whole(root: &Path, commit: &str, path: &Path) -> Result<Patch, GitError> {
-    let mut diff = reading_disk(root);
-    diff.arg("diff").args(patch_options()).arg("--no-renames");
-    diff.args(["--unified=1000000", commit, "--"]).arg(path);
-    let (mut lines, mut is_cut) = parse_diff(&output(&mut diff)?, usize::MAX);
+    let read = |from: Option<&Path>| {
+        let mut diff = reading_disk(root);
+        diff.arg("diff").args(patch_options());
+        diff.args([RENAMES, ANY_LINE_BREAK]);
+        diff.args(["--unified=1000000", commit, "--"]);
+        diff.args(from).arg(path);
+        Ok::<_, GitError>(parse_diff(&output(&mut diff)?, usize::MAX))
+    };
+    let (mut lines, mut is_cut) = read(None)?;
+    // Alone, one that moved looks new. Finding where it was takes longer, so only then.
+    let is_new =
+        |line: &PatchLine| line.kind == PatchKind::Note && line.text.starts_with("new file mode");
+    if lines.iter().any(is_new)
+        && let Some(from) = moved(root, commit)?.get(path)
+    {
+        (lines, is_cut) = read(Some(from))?;
+    }
     // One git does not know has no diff: it is all new.
     if lines.is_empty() {
         is_cut = !append(root, path, &mut lines, usize::MAX);
